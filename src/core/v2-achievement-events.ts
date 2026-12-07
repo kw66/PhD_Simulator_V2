@@ -1,3 +1,4 @@
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import type { GameState, ResolvedEventRecord } from "./v2-types";
 import type { AchievementRunProgress } from "./v2-achievement-runtime-types";
 
@@ -76,7 +77,7 @@ function updateEventFacts(previous: GameState, next: GameState, run: Achievement
 /** Call after every committed engine transition. */
 export function observeEventAchievements(previous: GameState, next: GameState, run: AchievementRunProgress): void {
   updateEventFacts(previous, next, run);
-  if ((run.counters["master-advisor-funding"] ?? 0) >= 100) satisfy(run, "global:advisor-funding-user");
+  if (!usesGameplayRulesFrom("20261207-r68") && (run.counters["master-advisor-funding"] ?? 0) >= 100) satisfy(run, "global:advisor-funding-user");
   if ((run.counters["rest-san"] ?? 0) >= 50) satisfy(run, "global:deep-sleep");
   const awardedYear = next.scholarshipState.lastAwardYear;
   if (awardedYear !== null && awardedYear !== previous.scholarshipState.lastAwardYear

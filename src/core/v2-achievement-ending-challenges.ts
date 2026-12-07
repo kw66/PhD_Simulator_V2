@@ -1,4 +1,4 @@
-import { roundMoney } from "./v2-money";
+import { getTotalLabSpending } from "./v2-lab-finance-ledger";
 import type { GameState } from "./v2-types";
 
 /** Derive new challenges from existing complete records only at settlement.
@@ -6,11 +6,9 @@ import type { GameState } from "./v2-types";
 export function evaluateEndingChallenges(state: GameState): string[] {
   if (state.phase !== "finished" || !state.ending) return [];
   const result: string[] = [];
-  // cumulativeFunding includes the initial balance and every funding receipt;
-  // its difference from the balance includes all lab spending, even overdrafts.
-  const { cumulativeFunding, funding } = state.advisorProgressState;
-  if (Number.isFinite(cumulativeFunding) && Number.isFinite(funding)
-    && roundMoney(cumulativeFunding - funding) >= 1000) result.push("global:advisor-spending-thousand");
+  const spent = getTotalLabSpending(state);
+  if (spent >= 200) result.push("global:advisor-funding-user");
+  if (spent >= 800) result.push("global:advisor-spending-thousand");
 
   const rejectedMonths = new Set<string>();
   for (const record of state.eventHistory) {

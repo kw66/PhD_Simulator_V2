@@ -68,9 +68,11 @@ function settleAchievementEvidence(account: AccountProfile, state: GameState, ti
     achievementExperienceMultipliers: { ...account.achievementExperienceMultipliers },
     achievementTalentPoints: { ...account.achievementTalentPoints },
   };
+  // Older ongoing saves can carry a flag for the former personal spending rule.
+  const observed = run.satisfied.filter(id => id !== "global:advisor-funding-user");
   const candidates = new Set(ending
-    ? [...run.satisfied, ...evaluateEndingResearchAchievements(state), ...evaluateEndingChallenges(state)]
-    : run.satisfied.filter(id => !requiresEnding(id)));
+    ? [...observed, ...evaluateEndingResearchAchievements(state), ...evaluateEndingChallenges(state)]
+    : observed.filter(id => !requiresEnding(id)));
   const newlyCompleted: string[] = [];
   let experienceForCurrentRole = 0;
   for (const definition of getAllAchievementDefinitions()) {

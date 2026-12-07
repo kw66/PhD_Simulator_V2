@@ -10,6 +10,13 @@ export interface GameAnnouncement {
 
 export const GAME_ANNOUNCEMENTS: readonly GameAnnouncement[] = [
   {
+    date: "2026-12-07",
+    title: "实验室经费成就调整",
+    changes: [
+      { category: "平衡", title: "按全实验室支出解锁经费成就", description: "同一局内，实验室累计支出满200科研经费获得「经费大户」，满800获得「经费燃烧」。单笔支出跨过门槛也算。硕博阶段连续累计，可在导师卡的「经费收支」中查看当前累计支出。" },
+    ],
+  },
+  {
     date: "2026-11-20",
     title: "诅咒难度调整与地狱通关录像",
     changes: [

@@ -3,6 +3,7 @@ import { createInitialState, dispatchAction } from "../src/core/v2-engine";
 import { createEventQueueItem } from "../src/core/v2-event-queue";
 import { observeEventAchievements, evaluateEventAchievements } from "../src/core/v2-achievement-events";
 import { createAchievementRunProgress } from "../src/core/v2-achievement-runtime-types";
+import { withGameplayRuleset } from "../src/core/v2-rule-context";
 import { recordLabFinance } from "../src/core/v2-lab-finance-ledger";
 import { applyRoleTalentRest } from "../src/core/v2-role-talent-rest";
 import { createSocialCampusRandomEvent } from "../src/core/v2-random-events-campus-social";
@@ -215,7 +216,7 @@ describe("event achievement committed evidence", () => {
     expect(current.achievementProgress?.counters["rest-san"]).toBe(2);
   });
 
-  it("includes own masters expenses and excludes fellow expenses, income, and doctoral spending", () => {
+  it("replays the original personal spending evidence through r67", () => withGameplayRuleset("20261120-r67", () => {
     let current = state();
     for (const [category, amount, own] of [
       ["player-experiment", -40, false], ["student-reimbursement", -20, false],
@@ -227,5 +228,5 @@ describe("event achievement committed evidence", () => {
     expect(current.achievementProgress?.counters["master-advisor-funding"]).toBe(100);
     observeEventAchievements(state(), current, current.achievementProgress!);
     expect(evaluateEventAchievements(current, current.achievementProgress!)).toContain("global:advisor-funding-user");
-  });
+  }));
 });

@@ -236,7 +236,8 @@ export function createAchievementStats(options: AchievementStatsOptions = {}) {
       mergeStorage();
       if (acknowledgedRuns.has(record.runId)) return persistPending();
       if (!queue.some(item => item.p_run_id === record.runId)) {
-        const ids = [...new Set([...(record.state.runAchievementIds ?? []), ...(record.state.achievementProgress?.satisfied ?? [])])].filter(id => {
+        const observed = (record.state.achievementProgress?.satisfied ?? []).filter(id => id !== "global:advisor-funding-user");
+        const ids = [...new Set([...(record.state.runAchievementIds ?? []), ...observed])].filter(id => {
           const definition = DEFINITIONS.get(id);
           return definition && isAchievementAvailableToRole(definition.scope, record.state.selectedRoleId);
         });

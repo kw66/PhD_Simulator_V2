@@ -50,7 +50,7 @@ import { getSanTimeline } from "../core/v2-san-history";
 import { getFellowCurrentPaper } from "../core/v2-fellow-research";
 import { getFellowAcademicLabel, getFellowResearchScore, getStudentAcademicLabel } from "../core/v2-fellow-academic";
 import { getNextMonthLabPayroll } from "../core/v2-lab-payroll";
-import { getLabFinanceMonthSummary } from "../core/v2-lab-finance-ledger";
+import { getLabFinanceMonthSummary, getTotalLabSpending } from "../core/v2-lab-finance-ledger";
 import { renderJournalAcceptanceEvent, renderPaperReviewEvent } from "./v2-render-paper-review";
 import { renderGraduationCards, renderThesisReviewReports } from "./v2-render-graduation";
 import { getGraduationPreparationYear } from "../core/v2-thesis-rules";
@@ -2488,7 +2488,7 @@ function renderRelationshipGridCard(state: GameState, card: RelationshipRenderCa
         </div>
       </div>
       ${card.type === "lover" ? `<div class="rel-fellow-academic-row rel-attributes-row">${renderAttributes()}</div>` : ""}
-      ${advisor ? `<div class="rel-fellow-academic-row"><span ${relationshipTooltip(`用于工资、实验、论文和报销，低于0破产\n经费＜${LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD}：同学只做横向，不做纵向\n经费≥${LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD}：硕士工资+0.5、博士+1，可触发导师经费事件`, "left")}>${renderRelationshipIcon("💰")}科研经费 <strong aria-label="科研经费">${renderAnimatedNumber("person:advisor:funding", roundMoney(state.advisorProgressState.funding), formatMoney(state.advisorProgressState.funding))}</strong></span><span class="rel-finance-summary" ${relationshipTooltip(monthFinanceHint)}>${renderRelationshipIcon("📊")}经费收支 <strong>${signedMoney(monthFinance!.net)}</strong></span><span ${relationshipTooltip(payrollHint, "right")}>${renderRelationshipIcon("💸")}工资支出 <strong>${formatMoney(payroll.advisorCost)}</strong></span></div>` : ""}
+      ${advisor ? `<div class="rel-fellow-academic-row"><span ${relationshipTooltip(`用于工资、实验、论文和报销，低于0破产\n经费＜${LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD}：同学只做横向，不做纵向\n经费≥${LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD}：硕士工资+0.5、博士+1，可触发导师经费事件`, "left")}>${renderRelationshipIcon("💰")}科研经费 <strong aria-label="科研经费">${renderAnimatedNumber("person:advisor:funding", roundMoney(state.advisorProgressState.funding), formatMoney(state.advisorProgressState.funding))}</strong></span><span class="rel-finance-summary" ${relationshipTooltip(`${monthFinanceHint}\n本局实验室累计支出：${formatMoney(getTotalLabSpending(state))}`)}>${renderRelationshipIcon("📊")}经费收支 <strong>${signedMoney(monthFinance!.net)}</strong></span><span ${relationshipTooltip(payrollHint, "right")}>${renderRelationshipIcon("💸")}工资支出 <strong>${formatMoney(payroll.advisorCost)}</strong></span></div>` : ""}
       ${fellow ? `<div class="rel-fellow-academic-row rel-attributes-row">
         ${renderAttributes()}
         <span class="rel-detail-item rel-wallet" ${relationshipTooltip("用于生活费、自费实验和订阅AI", "right")}>${renderRelationshipIcon("💰")}<strong>${formatMoney(finance?.money ?? 0)}</strong>${fellowAi ? `<span class="rel-type rel-ai-label" ${relationshipTooltip(`本月订阅${fellowAi.name}`, "right")}>AI</span>` : ""}</span>

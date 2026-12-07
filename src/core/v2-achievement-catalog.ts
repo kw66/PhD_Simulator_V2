@@ -79,8 +79,8 @@ export const ACHIEVEMENT_CATALOG: CatalogAchievement[] = [
   { id: "global:great-fortune-ii", icon: "💰", title: "家财万贯Ⅱ", description: "金币达到200", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
 
   // 学业与论文
-  { id: "global:advisor-funding-user", icon: "💳", title: "经费大户", description: "硕士期间自身累计使用100导师经费", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
-  { id: "global:advisor-spending-thousand", icon: "💸", title: "经费燃烧", description: "实验室累计支出1000科研经费", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
+  { id: "global:advisor-funding-user", icon: "💳", title: "经费大户", description: "本局实验室累计支出200科研经费", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
+  { id: "global:advisor-spending-thousand", icon: "💸", title: "经费燃烧", description: "本局实验室累计支出800科研经费", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:clear-minded", icon: "🧭", title: "人间清醒", description: "两次达到转博条件，但都拒绝了", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:young-genius", icon: "🎓", title: "天才少年", description: "转博时科研分已达博士毕业要求", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:three-a-master", icon: "📚", title: "三A在手", description: "硕士期间一作发表≥3篇A类论文", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },

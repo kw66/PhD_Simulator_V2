@@ -5717,13 +5717,14 @@ describe("v2 render lobby shell", () => {
     { amounts: {}, net: "0", hint: "本月暂无经费收支" },
   ])("renders current-month finance $net between funding and payroll", ({ amounts, net, hint }) => {
     const state = createRelationshipCardTestState();
+    state.advisorProgressState.cumulativeFunding = state.advisorProgressState.funding + 210.5;
     state.labFinanceLedger = { totalMonths: state.totalMonths, amounts };
     const before = structuredClone(state);
     const advisor = getRelationshipCardHtml(renderApp(state), "advisor");
     const row = advisor.match(/<div class="rel-fellow-academic-row">([\s\S]*?)<\/div>/)?.[1] ?? "";
     const summary = row.match(/<span class="rel-finance-summary"[^>]*>[\s\S]*?<\/span>/)?.[0] ?? "";
     expect(summary).toContain(`经费收支 <strong>${net}</strong>`);
-    expect(summary).toContain(`data-tooltip="${hint}"`);
+    expect(summary).toContain(`data-tooltip="${hint}\n本局实验室累计支出：210.5"`);
     expect(summary).toContain('data-relationship-tooltip');
     expect(summary).toContain('tabindex="0"');
     expect(row.indexOf('科研经费')).toBeLessThan(row.indexOf('rel-finance-summary'));
@@ -5731,7 +5732,7 @@ describe("v2 render lobby shell", () => {
     expect(state).toEqual(before);
     state.labFinanceLedger.totalMonths -= 1;
     const nextCard = getRelationshipCardHtml(renderApp(state), "advisor");
-    expect(nextCard).toContain('data-tooltip="本月暂无经费收支"');
+    expect(nextCard).toContain('data-tooltip="本月暂无经费收支\n本局实验室累计支出：210.5"');
     expect(nextCard).toContain('经费收支 <strong>0</strong>');
   });
 

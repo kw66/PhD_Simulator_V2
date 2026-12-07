@@ -1,3 +1,4 @@
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { roundMoney } from "./v2-money";
 import { recordAchievementCounter } from "./v2-achievement-runtime-types";
 import type { GameState, LabFinanceCategory } from "./v2-types";
@@ -19,12 +20,18 @@ const CATEGORY_LABELS: Record<LabFinanceCategory, string> = {
   other: "其他收支",
 };
 
+export function getTotalLabSpending(state: Pick<GameState, "advisorProgressState">): number {
+  const { cumulativeFunding, funding } = state.advisorProgressState;
+  return Number.isFinite(cumulativeFunding) && Number.isFinite(funding)
+    ? Math.max(0, roundMoney(cumulativeFunding - funding)) : 0;
+}
+
 export function recordLabFinance(state: GameState, category: LabFinanceCategory, amount: number, ownExpense = false): GameState {
   const change = roundMoney(amount);
   if (!Number.isFinite(change) || change === 0) return state;
   const isPlayerExpense = ownExpense || category === "player-experiment"
     || category === "student-reimbursement" || category === "conference-travel";
-  if (change < 0 && state.degree === "master" && isPlayerExpense) {
+  if (!usesGameplayRulesFrom("20261207-r68") && change < 0 && state.degree === "master" && isPlayerExpense) {
     state = recordAchievementCounter(state, "master-advisor-funding", -change);
   }
   const amounts = state.labFinanceLedger?.totalMonths === state.totalMonths ? state.labFinanceLedger.amounts : {};
