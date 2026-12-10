@@ -211,20 +211,34 @@ export function shouldScheduleCareerRecruitment(state: GameState): boolean {
     && !state.eventQueue.some((event) => event.chainId === `career-recruitment-${state.totalMonths}`);
 }
 
-/** Refresh payment eligibility without rebuilding jobs or rerolling interview results. */
+/** Refresh costs and eligibility without rebuilding jobs or rerolling interview results. */
 export function refreshCareerRecruitmentEvent<T extends PendingEvent>(state: GameState, event: T): T {
   if (!usesGameplayRulesFrom("20261110-r63") || event.source !== "career"
     || !event.chainId?.startsWith("career-recruitment-")
-    || (event.stage !== "act1" && event.stage !== "act2")) return event;
+    || (event.stage !== "act1" && event.stage !== "act2"
+      && !(event.stage === "result" && usesGameplayRulesFrom("20261210-r69")))) return event;
+  if (event.stage === "result") {
+    const type = event.choices[0]?.effects.careerRecruitment?.type;
+    if (!type) return event;
+    const sanChange = getActualSanChange(-CAREER_INTERVIEW_SAN_COST[type], state.month, state.eventSupport, state.buffs);
+    const updateText = (text: string): string => text.replace(/SAN -?\d+(?:\.\d+)?/gu, `SAN ${sanChange}`);
+    const choices = event.choices.map(choice => choice.effects.san === sanChange ? choice : {
+      ...choice, outcome: updateText(choice.outcome), effects: { ...choice.effects, san: sanChange },
+    });
+    const description = updateText(event.description);
+    return description === event.description && choices.every((choice, index) => choice === event.choices[index])
+      ? event : { ...event, choices, description };
+  }
   const choices = event.choices.map(choice => {
-    if (event.stage === "act1") {
+    if (event.stage === "act1" || usesGameplayRulesFrom("20261210-r69")) {
       const children = choice.effects.enqueueEvents;
       if (!children) return choice;
       const refreshed = children.map(child => refreshCareerRecruitmentEvent(state, child));
-      return refreshed.every((child, index) => child === children[index]) ? choice
+      choice = refreshed.every((child, index) => child === children[index]) ? choice
         : { ...choice, effects: { ...choice.effects, enqueueEvents: refreshed } };
+      if (event.stage === "act1") return choice;
     }
-    // The result already stores the exact cost that will be charged at confirmation.
+    // Eligibility and settlement use the same refreshed result cost.
     const result = choice.effects.enqueueEvents?.find(child => child.source === "career" && child.stage === "result");
     const sanChange = result?.choices[0]?.effects.san;
     if (typeof sanChange !== "number" || (choice.disabledReason && !choice.disabledReason.startsWith("SAN 不足，需要 "))) return choice;

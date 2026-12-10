@@ -3,6 +3,8 @@ import { CAREER_JOBS, type CareerType } from "../src/core/v2-career-rules";
 import { dispatchAction } from "../src/core/v2-engine";
 import { getResolvableQueuedEvent, refreshPendingEventDecisions } from "../src/core/v2-engine-event-resolution";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
+import { enqueuePendingEvents } from "../src/core/v2-event-enqueue";
+import { createIllnessRandomEvent } from "../src/core/v2-random-events-core-health";
 import { enqueueEventQueueItem } from "../src/core/v2-event-queue";
 import * as randomSource from "../src/core/v2-game-random";
 import { CAREER_INTERVIEW_SAN_COST, createCareerRecruitmentEvent, refreshCareerRecruitmentEvent } from "../src/core/v2-monthly-career-events";
@@ -103,7 +105,7 @@ describe("career recruitment payment refresh", () => {
     expect(career(selected).choices.every(choice => !choice.disabledReason)).toBe(true);
   });
 
-  it("uses the frozen result cost when current seasonal modifiers differ", () => {
+  it("preserves frozen seasonal costs in r68 recordings", () => withGameplayRuleset("20261207-r68", () => {
     const initial = ready(4);
     const event = direction(createCareerRecruitmentEvent(initial, () => 0), "internet");
     const differentMonth = { ...initial, month: 12, totalMonths: 72 };
@@ -112,7 +114,7 @@ describe("career recruitment payment refresh", () => {
     const refreshed = refreshCareerRecruitmentEvent(enough, event);
     expect(refreshed.choices[0]!.disabledReason).toBeUndefined();
     expect(refreshed.choices[0]!.effects.enqueueEvents).toBe(event.choices[0]!.effects.enqueueEvents);
-  });
+  }));
 
   it("updates gold payment eligibility when the switch or available coins change", () => {
     const initial = ready(0);
@@ -159,5 +161,56 @@ describe("career recruitment payment refresh", () => {
         expect(getResolvableQueuedEvent(recovered, career(recovered))).toEqual(career(recovered));
       });
     }
+  });
+});
+
+describe("career costs after hospital treatment", () => {
+  it.each(["act1", "act2", "result"] as const)("refreshes a rewinder's queued %s after real hospital settlement", stage => {
+    let state: GameState = { ...ready(20), selectedRoleId: "rewinder" };
+    state = enqueuePendingEvents(state, [createIllnessRandomEvent(state, () => 0, "flu")]).nextState;
+    state = enqueueEventQueueItem(state, createCareerRecruitmentEvent(state, () => 0));
+    if (stage !== "act1") state = choose(state, "choose-internet");
+    if (stage === "result") state = choose(state, career(state).choices[0]!.id);
+    const illness = () => state.eventQueue.find(event => event.chainId === "illness-flu")!;
+    const resolveIllness = (choiceId: string) => {
+      state = dispatchAction(state, "resolve-event", { eventId: illness().id, eventChoiceId: choiceId });
+    };
+    resolveIllness(illness().choices[0]!.id);
+    resolveIllness(illness().choices.find(choice => choice.id.includes("hospital"))!.id);
+    expect(state.buffs.some(buff => buff.id.startsWith("illness-work-penalty"))).toBe(true);
+    resolveIllness(illness().choices[0]!.id);
+    expect(state.buffs.some(buff => buff.id.startsWith("illness-work-penalty"))).toBe(false);
+    state = refreshPendingEventDecisions(JSON.parse(JSON.stringify(state)));
+    if (stage === "act1") state = choose(state, "choose-internet");
+    if (stage !== "result") state = choose(state, career(state).choices[0]!.id);
+    const result = getResolvableQueuedEvent(state, career(state));
+    expect(result.choices.every(choice => choice.effects.san === -6)).toBe(true);
+    expect(result.description).toContain("SAN -6");
+    expect(result.choices.every(choice => choice.outcome.includes("SAN -6"))).toBe(true);
+    const before = state.player.san;
+    state = choose(state, "accept-offer");
+    expect(state.player.san).toBe(before - 6);
+    expect(state.careerInterviewExperience.internet).toBe(5);
+    expect(state.careerOffers.internet).toBeDefined();
+  });
+
+  it.each(["internet", "stateOwned", "civilService", "academic"] as const)("refreshes %s costs, restrictions and text without rerolling", type => {
+    const initial = ready(CAREER_INTERVIEW_SAN_COST[type]);
+    const root = createCareerRecruitmentEvent(initial, () => 0.9);
+    const frozen = structuredClone(root);
+    const sick = { ...initial, buffs: [{ id: "illness-work-penalty-test", name: "flu", source: "test",
+      timing: "monthly" as const, remainingMonths: 1, activeOperationSanMultiplier: 2 }] };
+    const random = vi.spyOn(randomSource, "gameRandom").mockImplementation(() => { throw new Error("rerolled"); });
+    const changed = refreshCareerRecruitmentEvent(sick, root);
+    const jobs = direction(changed, type);
+    expect(jobs.choices[0]!.disabledReason).toBe(`SAN 不足，需要 ${2 * CAREER_INTERVIEW_SAN_COST[type]}`);
+    expect(jobs.choices[0]!.effects.enqueueEvents![0]!.choices[0]!.effects.san).toBe(-2 * CAREER_INTERVIEW_SAN_COST[type]);
+    expect(refreshCareerRecruitmentEvent(initial, changed)).toEqual(root);
+    expect(refreshCareerRecruitmentEvent(sick, changed)).toBe(changed);
+    expect(root).toEqual(frozen);
+    expect(random).not.toHaveBeenCalled();
+    withGameplayRuleset("20261207-r68", () => {
+      expect(refreshCareerRecruitmentEvent(sick, root)).toBe(root);
+    });
   });
 });
