@@ -101,7 +101,7 @@ function loadFromRecords(records: Record<string, string>): AccountProfile {
       const max = isRecord(lobby.curseDifficultyUnlocked) ? lobby.curseDifficultyUnlocked[roleId] : undefined;
       if (max === normalizeCurseDifficulty(max)) unlocked[roleId] = max as CurseDifficulty;
       const choice = isRecord(lobby.curseDifficultyByRole) ? lobby.curseDifficultyByRole[roleId] : undefined;
-      if (choice === normalizeCurseDifficulty(choice)) selected[roleId] = Math.min(choice as number, unlocked[roleId] ?? 1) as CurseDifficulty;
+      if (choice === normalizeCurseDifficulty(choice)) selected[roleId] = choice as CurseDifficulty;
     }
     if (Object.keys(unlocked).length) account = { ...account, curseDifficultyUnlocked: unlocked };
     if (Object.keys(selected).length) account = { ...account, curseDifficultyByRole: selected };

@@ -1533,7 +1533,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       statistics.enqueue(result.kind, runKey, result.fingerprint, result.payload, record.runId);
     }
     await visitStats.trackGamePhase("finished", { runKey, roleId: finished.selectedRoleId,
-      ending: finished.ending, totalMonths: finished.totalMonths, degree: finished.degree,
+      ending: finished.ending, totalMonths: finished.totalMonths, degree: finished.degree, curseDifficulty: finished.curseState?.difficulty,
       finalized: true, finalizedRunId: record.runId, disqualifiedByDebug: false });
     if (statistics.persistPending() && achievementQueued && achievementStats.persistPending()) store.acknowledgeFinalizedRun(record.runId);
     void statistics.flush();
@@ -1591,6 +1591,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       runKey: JSON.stringify([state.conferenceLocationSeed, state.selectedRoleId]),
       roleId: state.selectedRoleId,
       ending: state.ending,
+      curseDifficulty: state.curseState?.difficulty,
       disqualifiedByDebug: debugUsed,
     }).then(() => {
       visitStats.render(root);

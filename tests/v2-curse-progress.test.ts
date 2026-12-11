@@ -27,20 +27,41 @@ function ending(roleId: RoleId, difficulty: CurseDifficulty, phd = true) {
 }
 
 describe("curse account progression", () => {
-  it.each(CURSED_ROLE_IDS)("unlocks %s ranks independently and only in order", roleId => {
-    let profile = account();
-    expect(getUnlockedCurseDifficulty(profile, roleId)).toBe(1);
-    expect(selectCurseDifficulty(profile, roleId, 2)).toBe(profile);
-    expect(settleCurseDifficultyProgress(profile, ending(roleId, 2))).toBe(profile);
-    expect(settleCurseDifficultyProgress(profile, ending(roleId, 1, false))).toBe(profile);
-    for (const rank of [1, 2, 3] as const) {
-      profile = settleCurseDifficultyProgress(profile, ending(roleId, rank));
-      expect(getUnlockedCurseDifficulty(profile, roleId)).toBe(rank + 1);
+  it.each(CURSED_ROLE_IDS)("persists previews of every rank for %s without granting achievement rewards", roleId => {
+    let profile = createDefaultAccountProfile();
+    profile.roleProgress[roleId].unlocked = false;
+    const storage = memoryStorage();
+    for (const rank of [1, 2, 3, 4] as const) {
+      profile = selectCurseDifficulty(profile, roleId, rank);
+      saveAccountProfile(profile, storage);
+      const loaded = loadAccountProfile(storage).account;
+      expect(getSelectedCurseDifficulty(loaded, roleId)).toBe(rank);
+      expect(getUnlockedCurseDifficulty(loaded, roleId)).toBe(4);
+      expect(loaded.roleProgress[roleId].unlockedAchievementIds).toEqual([]);
     }
-    const completed = profile;
-    expect(settleCurseDifficultyProgress(profile, ending(roleId, 4))).toBe(completed);
-    expect(settleCurseDifficultyProgress(profile, ending(roleId, 1))).toBe(completed);
-    for (const other of CURSED_ROLE_IDS.filter(id => id !== roleId)) expect(getUnlockedCurseDifficulty(profile, other)).toBe(1);
+    for (const invalid of [0, 5, -1, 1.5, "2", null]) expect(selectCurseDifficulty(profile, roleId, invalid)).toBe(profile);
+  });
+
+  it("starts directly at hell after role unlock without earlier difficulty completions", async () => {
+    const storage = memoryStorage();
+    saveAccountProfile(account(), storage);
+    const saves = createRunSaveRepository({ storage, adapter: createMemoryRunSaveAdapter() });
+    const store = createStore({ storage, saves });
+    await store.ready();
+    store.selectCurseDifficulty("cursed-frail", 4);
+    store.dispatch("start-game", { roleId: "cursed-frail" });
+    expect(store.getState().phase).toBe("playing");
+    expect(store.getState().curseState?.difficulty).toBe(4);
+    expect(saves.get("cursed-frail")).toBeDefined();
+  });
+
+  it.each(CURSED_ROLE_IDS)("opens all %s difficulties without requiring sequential graduation", roleId => {
+    const profile = account();
+    expect(getUnlockedCurseDifficulty(profile, roleId)).toBe(4);
+    expect(getSelectedCurseDifficulty(selectCurseDifficulty(profile, roleId, 4), roleId)).toBe(4);
+    for (const rank of [1, 2, 3, 4] as const) {
+      expect(settleCurseDifficultyProgress(profile, ending(roleId, rank))).toBe(profile);
+    }
   });
 
   it("persists rank and selection in the current account envelope and rejects malformed rank data", () => {
@@ -49,7 +70,7 @@ describe("curse account progression", () => {
     profile = selectCurseDifficulty(profile, "cursed-frail", 2);
     const storage = memoryStorage();
     saveAccountProfile(profile, storage);
-    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(3);
+    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(4);
     expect(getSelectedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(2);
     const raw = JSON.parse(storage.getItem(ACCOUNT_STORAGE_KEY)!);
     const lobby = JSON.parse(raw.records[ACCOUNT_LOBBY_STORAGE_KEY]);
@@ -59,7 +80,7 @@ describe("curse account progression", () => {
     storage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(raw));
     const loaded = loadAccountProfile(storage).account;
     expect(loaded.curseDifficultyUnlocked).toEqual({ "cursed-debt": 2 });
-    expect(loaded.curseDifficultyByRole).toEqual({ "cursed-frail": 1, "cursed-debt": 2 });
+    expect(loaded.curseDifficultyByRole).toEqual({ "cursed-frail": 4, "cursed-debt": 3 });
   });
 
   it.each(CURSED_ROLE_IDS)("awards the %s hell achievement once to all roles", roleId => {
@@ -74,7 +95,7 @@ describe("curse account progression", () => {
     expect(settleRunAchievements(settled.account, state).account.achievementTalentPoints).toEqual(settled.account.achievementTalentPoints);
   });
 
-  it("delays difficulty unlock until formal settlement, keeps previews and debug runs out", async () => {
+  it("keeps all difficulties open through normal and debug settlement", async () => {
     const storage = memoryStorage();
     saveAccountProfile(account(), storage);
     const saves = createRunSaveRepository({ storage, adapter: createMemoryRunSaveAdapter() });
@@ -88,10 +109,10 @@ describe("curse account progression", () => {
     replay.checkpoints.at(-1)!.digest = replayStateDigest(state);
     saves.commit(state, { runId: record.runId, replay });
     expect(store.loadRunSave("latest")).toBe(true);
-    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(1);
+    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(4);
     store.dispatch("settle-and-return");
-    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(2);
-    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(2);
+    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(4);
+    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(4);
     store.dispatch("reset-game");
     store.selectCurseDifficulty("cursed-frail", 2);
     // The next challenge begins only after the explicit start, and remains
@@ -100,7 +121,7 @@ describe("curse account progression", () => {
     store.dispatch("debug-trigger-ending", { eventId: "phd" });
     expect(store.isCurrentRunDebugged()).toBe(true);
     store.dispatch("settle-and-return");
-    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(2);
-    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(2);
+    expect(getUnlockedCurseDifficulty(store.getLobbyState(), "cursed-frail")).toBe(4);
+    expect(getUnlockedCurseDifficulty(loadAccountProfile(storage).account, "cursed-frail")).toBe(4);
   });
 });

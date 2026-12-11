@@ -103,6 +103,6 @@
   .captain-tags-card .captain-tag-effects p { font-size: 12px; }
 }
 
-.is-cursed-choice-tree .lobby-talent-tree-node.is-locked { opacity: 0.55; cursor: not-allowed; }
-.is-cursed-choice-tree .lobby-talent-tree-node.is-locked .lobby-talent-tree-node-ring { color: #8a8a87; border-color: #b4b4ad; background: #e5e5df; box-shadow: none; }
+.is-cursed-choice-tree .lobby-talent-tree-node.is-locked { opacity: 0.55; cursor: pointer; }
+.is-cursed-choice-tree .lobby-talent-tree-node.is-locked:not(.is-selected) .lobby-talent-tree-node-ring { color: #8a8a87; border-color: #b4b4ad; background: #e5e5df; box-shadow: none; }
 .is-cursed-choice-tree[data-curse-read-only] .lobby-talent-tree-node { cursor: default; }

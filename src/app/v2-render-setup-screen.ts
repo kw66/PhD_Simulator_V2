@@ -309,9 +309,9 @@ function renderGrowthProgress(
 ): string {
   const expTarget = pointSummary.nextExp;
   const usesTalentPoints = !SPECIAL_ROLE_IDS.has(viewModel.role.id) && !isCursedRole(viewModel.role.id);
-  const passiveLevelHint = isCursedRole(viewModel.role.id) ? "选择已解锁的诅咒难度，无需加点" : "";
+  const passiveLevelHint = isCursedRole(viewModel.role.id) ? "四个诅咒难度均可自由选择，无需加点" : "";
   const passiveTalentHint = viewModel.role.id === "research-captain" ? "标签等级跟随对应基础角色等级"
-    : viewModel.role.id === "rewinder" ? "每次挑战一个学年，8月归档，9月承接上一年成果" : "选择已解锁的诅咒难度";
+    : viewModel.role.id === "rewinder" ? "每次挑战一个学年，8月归档，9月承接上一年成果" : "四个诅咒难度均可自由选择";
   const levelTooltip = usesTalentPoints ? `每级+${ROLE_TALENT_POINTS_PER_LEVEL}天赋点` : passiveLevelHint;
   const expProgressPercent = expTarget === null
     ? 100
@@ -348,7 +348,7 @@ function renderGrowthProgress(
   `;
 }
 
-function renderProfileInfoPanel(viewModel: LobbySelectedRoleViewModel, allocation?: Record<string, number>, bonusPoints = 0, experienceMultiplier = DEFAULT_ROLE_EXP_GAIN_MULTIPLIER, hasRoleSave = false, isSaveLoading = false, roleHistoryPageIndex = 0, rewinderStartYear = 1): string {
+function renderProfileInfoPanel(viewModel: LobbySelectedRoleViewModel, allocation?: Record<string, number>, bonusPoints = 0, experienceMultiplier = DEFAULT_ROLE_EXP_GAIN_MULTIPLIER, hasRoleSave = false, isSaveLoading = false, roleHistoryPageIndex = 0, rewinderStartYear = 1, selectedCurseDifficulty = 1): string {
   const pointSummary = buildTalentPointSummary(viewModel, allocation, bonusPoints);
   const historyPage = roleHistoryPageIndex === 1 ? 1 : 0;
   const historyStats = historyPage === 0 ? viewModel.historyStats : ([
@@ -370,7 +370,7 @@ function renderProfileInfoPanel(viewModel: LobbySelectedRoleViewModel, allocatio
           <a class="lobby-official-replays-button" href="?replay=official" target="_blank" rel="noopener"><strong>录像与攻略</strong></a>
           ${viewModel.unlockState.owned
             ? `<button class="lobby-start-button" type="button" data-action="start-game" data-role-id="${escapeHtml(viewModel.role.id)}"${viewModel.role.id === "rewinder" ? ` data-rewinder-start-year="${rewinderStartYear}"` : ""}${isSaveLoading ? ' disabled aria-busy="true"' : ""}><span class="lobby-start-button-label">${isSaveLoading ? "读取中…" : hasRoleSave ? viewModel.role.id === "rewinder" ? "继续本学年" : "继续游戏" : viewModel.role.id === "rewinder" ? `开始第${rewinderStartYear}学年` : "开始游戏"}</span><i class="lobby-start-button-arrow" data-lucide="arrow-right" aria-hidden="true"></i></button>`
-            : `<span class="lobby-start-lock" role="group" tabindex="0" aria-label="${escapeHtml(unlockHint)}" data-tooltip="${escapeHtml(unlockHint)}"><button class="lobby-start-button is-disabled" type="button" disabled aria-label="角色尚未解锁"><i data-lucide="lock" aria-hidden="true"></i></button></span>`}
+            : `<span class="lobby-start-lock" role="group" tabindex="0" aria-label="${escapeHtml(unlockHint)}" data-tooltip="${escapeHtml(unlockHint)}"><button class="lobby-start-button is-disabled" type="button" disabled aria-label="角色尚未解锁"><span class="lobby-start-button-label">未解锁</span><i data-lucide="lock" aria-hidden="true"></i></button></span>`}
         </div>
       </div>
       <p class="lobby-profile-summary">${escapeHtml(viewModel.lobby.summary)}</p>
@@ -397,7 +397,7 @@ function renderProfileInfoPanel(viewModel: LobbySelectedRoleViewModel, allocatio
             ${viewModel.statistics.map((stat) => `
               <div class="lobby-profile-stat-row">
                 <span class="play-tooltip" role="note" tabindex="0" data-tooltip="${escapeHtml(stat.tooltip)}">${escapeHtml(stat.label)}</span>
-                <strong data-role-stat="${stat.id}" data-role-id="${viewModel.role.id}">${Number.isFinite(Number(stat.value)) ? renderAnimatedNumber(`role:${viewModel.role.id}:statistics:${stat.id}`, Number(stat.value), stat.value) : escapeHtml(stat.value)}</strong>
+                <strong data-role-stat="${stat.id}" data-role-id="${viewModel.role.id}"${isCursedRole(viewModel.role.id) ? ` data-stat-curse-difficulty="${selectedCurseDifficulty}"` : ""}>${Number.isFinite(Number(stat.value)) ? renderAnimatedNumber(`role:${viewModel.role.id}:statistics:${stat.id}`, Number(stat.value), stat.value) : escapeHtml(stat.value)}</strong>
               </div>
             `).join("")}
           </div>
@@ -567,14 +567,14 @@ export function renderDesignedGrowthBoard(roleId: keyof typeof DESIGNED_TALENT_T
   return `
     <section class="lobby-profile-growth-card lobby-profile-section is-designed-growth-card">
       ${!showPoints || points === null || exclusiveChallenge ? "" : `<div class="character-talent-points"><span>天赋点 <strong>${points}</strong></span><button type="button" data-ui-talent-reset="${roleId}"${Object.keys(allocation ?? {}).length === 0 ? " disabled" : ""} title="重置天赋点" aria-label="重置天赋点"><i data-lucide="rotate-ccw" aria-hidden="true"></i></button></div>`}
-      <div class="lobby-talent-tree is-designed-tree is-${roleId}-tree${nodes.some((node) => node.fixed) ? " is-fixed-tree" : ""}${exclusiveChallenge ? " is-cursed-choice-tree" : ""}" role="group" aria-label="${exclusiveChallenge ? "诅咒难度，逐级挑战" : "天赋树预览"}" data-active-page="0" ${exclusiveChallenge ? `data-selection-mode="exclusive"${curseOptions?.readOnly ? ' data-curse-read-only="true"' : ""}` : 'data-prerequisite-mode="any" data-prerequisite-min-level="1"'}>
+      <div class="lobby-talent-tree is-designed-tree is-${roleId}-tree${nodes.some((node) => node.fixed) ? " is-fixed-tree" : ""}${exclusiveChallenge ? " is-cursed-choice-tree" : ""}" role="group" aria-label="${exclusiveChallenge ? "诅咒难度，自由选择" : "天赋树预览"}" data-active-page="0" ${exclusiveChallenge ? `data-selection-mode="exclusive"${curseOptions?.readOnly ? ' data-curse-read-only="true"' : ""}` : 'data-prerequisite-mode="any" data-prerequisite-min-level="1"'}>
         <div class="lobby-talent-tree-pages">
           <div class="lobby-talent-tree-page is-active is-designed-page" data-tree-page="0">
             <svg class="lobby-normal-tree-connections" viewBox="0 0 600 ${viewBoxHeight}" preserveAspectRatio="none" aria-hidden="true">
               ${paths.map((path) => `<path d="${path}" />`).join("")}
             </svg>
             ${nodes.map((node, index) => `
-              <button class="lobby-talent-tree-node${index === activeIndex ? " is-selected" : ""}${node.fixed ? " is-fixed" : ""}${node.challenge && node.tier + 1 > (curseOptions?.unlockedDifficulty ?? 4) ? " is-locked" : ""}" type="button" data-ui-talent-tree-node="0-${index}" ${node.challenge ? `data-curse-difficulty="${node.tier + 1}"` : `data-talent-id="${node.id}"`} data-tier="${node.fixed ? "fixed" : node.tier}" data-fixed="${node.fixed ? "true" : "false"}" aria-label="${escapeHtml(`${node.name}：${node.effect}，${nodeLabel(node)}${node.challenge || isRoleTalentImplemented(roleId) ? "" : "，仅预览"}`)}" aria-pressed="${index === activeIndex}"${node.challenge && node.tier + 1 > (curseOptions?.unlockedDifficulty ?? 4) ? ' disabled aria-disabled="true" title="完成前一难度博士毕业后解锁"' : ""} style="grid-column:${node.column};grid-row:${node.row}" data-cost="${node.cost}" data-initial-level="${node.initialLevel ?? 0}" data-prerequisite-ids="${node.prerequisiteIds.join(" ")}" data-current-level="${allocation?.[node.id] ?? node.initialLevel ?? 0}">
+              <button class="lobby-talent-tree-node${index === activeIndex ? " is-selected" : ""}${node.fixed ? " is-fixed" : ""}" type="button" data-ui-talent-tree-node="0-${index}" ${node.challenge ? `data-curse-difficulty="${node.tier + 1}"` : `data-talent-id="${node.id}"`} data-tier="${node.fixed ? "fixed" : node.tier}" data-fixed="${node.fixed ? "true" : "false"}" aria-label="${escapeHtml(`${node.name}：${node.effect}，${nodeLabel(node)}${node.challenge || isRoleTalentImplemented(roleId) ? "" : "，仅预览"}`)}" aria-pressed="${index === activeIndex}" style="grid-column:${node.column};grid-row:${node.row}" data-cost="${node.cost}" data-initial-level="${node.initialLevel ?? 0}" data-prerequisite-ids="${node.prerequisiteIds.join(" ")}" data-current-level="${allocation?.[node.id] ?? node.initialLevel ?? 0}">
                 <span class="lobby-talent-tree-node-ring"><i data-lucide="${node.icon}" aria-hidden="true"></i></span>
                 ${node.fixed || node.challenge ? "" : `<span class="lobby-normal-tree-node-level">${allocation?.[node.id] ?? node.initialLevel ?? 0}/${node.maxLevel}</span>`}
               </button>
@@ -583,7 +583,7 @@ export function renderDesignedGrowthBoard(roleId: keyof typeof DESIGNED_TALENT_T
               ${nodes.map((node, index) => `
                 <div class="lobby-normal-tree-detail" data-detail-index="${index}"${index === activeIndex ? "" : " hidden"}>
                   <div class="lobby-normal-tree-detail-heading"><strong>${escapeHtml(node.name)}${node.challenge ? `（${challengeDifficultyNames[node.tier]}）` : ""}</strong></div>
-                  <p>${escapeHtml(node.effect)}${node.hint ? ` <span class="lobby-normal-tree-detail-hint" role="note" tabindex="0" aria-label="查看补充说明" data-relationship-tooltip data-tooltip="${escapeHtml(node.hint)}"><i data-lucide="info" aria-hidden="true"></i></span>` : ""}${node.challenge ? node.tier < challengeDifficultyNames.length - 1 ? "；博士毕业解锁下一难度" : "" : `<span class="lobby-normal-tree-detail-cost">${nodeLabel(node)}</span>`}</p>
+                  <p>${escapeHtml(node.effect)}${node.hint ? ` <span class="lobby-normal-tree-detail-hint" role="note" tabindex="0" aria-label="查看补充说明" data-relationship-tooltip data-tooltip="${escapeHtml(node.hint)}"><i data-lucide="info" aria-hidden="true"></i></span>` : ""}${node.challenge ? "" : `<span class="lobby-normal-tree-detail-cost">${nodeLabel(node)}</span>`}</p>
                 </div>
               `).join("")}
             </div>
@@ -636,7 +636,7 @@ function renderSelectedRoleDetail(
         <div class="lobby-profile-main">
           <section class="lobby-profile-top">
             ${renderLobbyPortrait(getRoleDetailPortraitUrl(viewModel.role.id), viewModel.role.name, viewModel.role.id)}
-            ${renderProfileInfoPanel(viewModel, allocation, bonusPoints, experienceMultiplier, hasRoleSave, isSaveLoading, roleHistoryPageIndex, selectedYear)}
+            ${renderProfileInfoPanel(viewModel, allocation, bonusPoints, experienceMultiplier, hasRoleSave, isSaveLoading, roleHistoryPageIndex, selectedYear, getSelectedCurseDifficulty(accountProfile, selectedRoleId))}
           </section>
           ${selectedRoleId === "rewinder" ? renderRewinderPreview(talentTreeSelectedNodeByPage[0] === 6 ? 6 : selectedYear - 1, getNextRewinderCycleNumber(accountProfile), selectedYear, false, { availableYears, hasRoleSave, statusByYear: rewinderYearStatuses }) : selectedRoleId === "research-captain" ? renderCaptainTags(accountProfile.roleProgress, talentTreeSelectedNodeByPage[0] ?? 0) : hasDesignedTalentTree(selectedRoleId)
             ? renderDesignedGrowthBoard(selectedRoleId, isCursedRole(selectedRoleId) ? getSelectedCurseDifficulty(accountProfile, selectedRoleId) - 1 : talentTreeSelectedNodeByPage[0] ?? 0, allocation, allocation ? viewModel.progress.level : undefined, false, bonusPoints, isCursedRole(selectedRoleId) ? { unlockedDifficulty: getUnlockedCurseDifficulty(accountProfile, selectedRoleId) } : undefined)

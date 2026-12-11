@@ -1,3 +1,4 @@
+import { CURSED_ROLE_IDS, isCursedRole, type CurseDifficulty } from "../core/v2-curse-system";
 import { getRoleOptions } from "../core/v2-progression";
 import type { Degree, EndingId, GamePhase, RoleId } from "../core/v2-types";
 import { DATA_EPOCH } from "../core/v2-data-epoch";
@@ -20,6 +21,7 @@ interface RoleRunResult {
   /** Actual game month at final settlement; absent for historical receipts. */
   totalMonths?: number;
   degree?: Degree;
+  curseDifficulty?: CurseDifficulty;
 }
 interface VisitSnapshot {
   version: 2;
@@ -32,6 +34,7 @@ interface VisitSnapshot {
   games: number;
   todayGames: number;
   roles: Record<RoleId, RoleCounters>;
+  curseRoles?: Partial<Record<RoleId, Record<CurseDifficulty, RoleCounters>>>;
 }
 interface VisitStatsOptions {
   recordVisit: boolean;
@@ -67,7 +70,22 @@ function parseSnapshot(value: unknown, day: string): VisitSnapshot {
       || role.phd > role.clears || role.clears > role.finished) throw new Error("Invalid role activity statistics");
     return [roleId, { games: role.games, finished: role.finished, clears: role.clears, phd: role.phd }];
   })) as Record<RoleId, RoleCounters>;
-  return { version: 2, epoch: DATA_EPOCH, day, views: data.views, todayViews: data.todayViews, visitors: data.visitors,
+  let curseRoles: VisitSnapshot["curseRoles"];
+  if (data.curseRoles !== undefined) {
+    if (!data.curseRoles || typeof data.curseRoles !== "object" || Array.isArray(data.curseRoles)) throw new Error("Invalid curse statistics");
+    curseRoles = {};
+    for (const roleId of CURSED_ROLE_IDS) {
+      const ranks = {} as Record<CurseDifficulty, RoleCounters>;
+      for (const difficulty of [1, 2, 3, 4] as const) {
+        const row = data.curseRoles[roleId]?.[difficulty];
+        if (!row || !count(row.games) || !count(row.finished) || !count(row.clears) || !count(row.phd)
+          || row.phd > row.clears || row.clears > row.finished) throw new Error("Invalid curse difficulty statistics");
+        ranks[difficulty] = { games: row.games, finished: row.finished, clears: row.clears, phd: row.phd };
+      }
+      curseRoles[roleId] = ranks;
+    }
+  }
+  return { curseRoles, version: 2, epoch: DATA_EPOCH, day, views: data.views, todayViews: data.todayViews, visitors: data.visitors,
     todayVisitors: data.todayVisitors, games: data.games, todayGames: data.todayGames, roles };
 }
 
@@ -137,8 +155,9 @@ export function createVisitStats(options: VisitStatsOptions) {
     return { visitors: `${data.visitors}（${today ? data.todayVisitors : "--"}）`,
       views: `${data.views}（${today ? data.todayViews : "--"}）`, games: `${data.games}（${today ? data.todayGames : "--"}）` };
   };
-  const getRoleDisplayValues = (roleId: RoleId): Record<"global-completed-runs" | "global-played-runs" | "phd-rate", string> => {
-    const counters = getSnapshot()?.roles[roleId];
+  const getRoleDisplayValues = (roleId: RoleId, difficulty?: CurseDifficulty): Record<"global-completed-runs" | "global-played-runs" | "phd-rate", string> => {
+    const data = getSnapshot();
+    const counters = isCursedRole(roleId) && difficulty !== undefined ? data?.curseRoles?.[roleId]?.[difficulty] : data?.roles[roleId];
     if (!counters) return { "global-completed-runs": "--", "global-played-runs": "--", "phd-rate": "--" };
     return { "global-completed-runs": String(counters.clears), "global-played-runs": String(counters.games),
       "phd-rate": counters.finished > 0 ? `${(counters.phd / counters.finished * 100).toFixed(1)}%` : "--" };
@@ -157,7 +176,7 @@ export function createVisitStats(options: VisitStatsOptions) {
         currentRun = null;
       }
     },
-    trackGamePhase(phase: GamePhase, result?: RoleRunResult): Promise<void> {
+    async trackGamePhase(phase: GamePhase, result?: RoleRunResult): Promise<void> {
       if (disposed) return Promise.resolve();
       const run = result?.runKey;
       const validRun = typeof run === "string" && run.length > 0 && run.length <= 160
@@ -171,7 +190,11 @@ export function createVisitStats(options: VisitStatsOptions) {
         client.markDebug(`activity-start:${run}`);
       }
       if (options.recordVisit && validRun && !result.disqualifiedByDebug && !client.isDebugRun(run)) {
-        const payload = { p_day: getBeijingDay(now()), p_run_key: run, p_role_id: result.roleId };
+        // Check deployment capability before adding metadata to receipt hashes.
+        if (result.curseDifficulty !== undefined && !getSnapshot()?.curseRoles) await refresh();
+        if (disposed) return;
+        const payload = { p_day: getBeijingDay(now()), p_run_key: run, p_role_id: result.roleId,
+          ...(isCursedRole(result.roleId) && result.curseDifficulty !== undefined && getSnapshot()?.curseRoles ? { p_curse_difficulty: result.curseDifficulty } : {}) };
         if (started) client.enqueue("activity", run, "start", { ...payload, p_event: "start" });
         if (finished && result.ending && !result.disqualifiedByDebug) {
           client.enqueue("activity", run, "finish", { ...payload, p_event: "finish", p_ending: result.ending,
@@ -194,7 +217,12 @@ export function createVisitStats(options: VisitStatsOptions) {
         root.querySelectorAll(`[data-community-stat="${metric}"]`).forEach((target) => { target.textContent = value; });
       }
       for (const roleId of ROLE_IDS) for (const [metric, value] of Object.entries(getRoleDisplayValues(roleId))) {
-        root.querySelectorAll(`[data-role-stat="${metric}"][data-role-id="${roleId}"]`).forEach((target) => { target.textContent = value; });
+        root.querySelectorAll(`[data-role-stat="${metric}"][data-role-id="${roleId}"]`).forEach((target) => {
+          const raw = target.getAttribute?.("data-stat-curse-difficulty");
+          const difficulty = Number(raw);
+          target.textContent = raw && [1, 2, 3, 4].includes(difficulty)
+            ? getRoleDisplayValues(roleId, difficulty as CurseDifficulty)[metric as "global-completed-runs" | "global-played-runs" | "phd-rate"] : value;
+        });
       }
     },
   };

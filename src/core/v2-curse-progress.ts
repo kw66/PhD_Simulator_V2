@@ -1,21 +1,18 @@
 ﻿import { isCursedRole, normalizeCurseDifficulty, type CurseDifficulty } from "./v2-curse-system";
 import type { AccountProfile, GameState, RoleId } from "./v2-types";
 
-/** Difficulties are numbered 1–4; every curse starts with only the first unlocked. */
-export function getUnlockedCurseDifficulty(account: AccountProfile, roleId: RoleId): CurseDifficulty {
-  return isCursedRole(roleId) ? normalizeCurseDifficulty(account.curseDifficultyUnlocked?.[roleId]) : 1;
+/** All four difficulties are available; role ownership still gates starting a run. */
+export function getUnlockedCurseDifficulty(_account: AccountProfile, roleId: RoleId): CurseDifficulty {
+  return isCursedRole(roleId) ? 4 : 1;
 }
 
 export function getSelectedCurseDifficulty(account: AccountProfile, roleId: RoleId): CurseDifficulty {
-  return Math.min(getUnlockedCurseDifficulty(account, roleId),
-    normalizeCurseDifficulty(account.curseDifficultyByRole?.[roleId])) as CurseDifficulty;
+  return isCursedRole(roleId) ? normalizeCurseDifficulty(account.curseDifficultyByRole?.[roleId]) : 1;
 }
 
 /** Lobby selection is a preference, never evidence of beating a challenge. */
 export function selectCurseDifficulty(account: AccountProfile, roleId: RoleId, difficulty: unknown): AccountProfile {
-  if (!isCursedRole(roleId) || !account.roleProgress[roleId].unlocked
-    || difficulty !== normalizeCurseDifficulty(difficulty)
-    || (difficulty as number) > getUnlockedCurseDifficulty(account, roleId)) return account;
+  if (!isCursedRole(roleId) || difficulty !== normalizeCurseDifficulty(difficulty)) return account;
   if (getSelectedCurseDifficulty(account, roleId) === difficulty) return account;
   return { ...account, curseDifficultyByRole: { ...account.curseDifficultyByRole, [roleId]: difficulty as CurseDifficulty } };
 }

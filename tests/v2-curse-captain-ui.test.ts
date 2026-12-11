@@ -18,7 +18,26 @@ function enroll(roleId: RoleId) {
 }
 
 describe("curse and captain UI", () => {
-  it("uses persisted difficulty selection, locks later ranks and offers no allocation controls", () => {
+  it.each([false, true])("shows all difficulty previews with start gated only by role ownership (role owned: %s)", owned => {
+    const account = createDefaultAccountProfile();
+    account.selectedLobbyRoleId = "cursed-debt";
+    account.roleProgress["cursed-debt"].unlocked = owned;
+    for (const difficulty of [2, 3, 4] as const) {
+      account.curseDifficultyByRole = { "cursed-debt": difficulty };
+      const html = renderApp(createInitialState(), account);
+      expect(html).toMatch(new RegExp(`is-selected[^>]*data-curse-difficulty="${difficulty}"`));
+      if (owned) expect(html).toContain('data-action="start-game"');
+      else {
+        expect(html).toContain('class="lobby-start-button-label">未解锁</span>');
+        expect(html).not.toContain('data-action="start-game"');
+      }
+      for (const node of html.split("<button").filter(part => part.includes("data-curse-difficulty="))) {
+        expect(node.split(">")[0]).not.toContain(" disabled");
+      }
+    }
+  });
+
+  it("uses persisted difficulty selection, previews later ranks and offers no allocation controls", () => {
     const account = createDefaultAccountProfile();
     account.selectedLobbyRoleId = "cursed-debt";
     account.roleProgress["cursed-debt"].unlocked = true;
@@ -29,7 +48,7 @@ describe("curse and captain UI", () => {
     expect(nodes).toHaveLength(4);
     expect(nodes[1]).toContain("is-selected");
     expect(nodes[1].split(">")[0]).not.toContain(" disabled");
-    expect(nodes[2].split(">")[0]).toContain('disabled aria-disabled="true"');
+    expect(nodes[2].split(">")[0]).not.toContain(' disabled');
     expect(html).not.toContain('data-ui-talent-reset=');
     expect(html).not.toContain('class="lobby-talent-points-hint"');
     expect(nodes.some(part => part.split(">")[0].includes("data-talent-id="))).toBe(false);

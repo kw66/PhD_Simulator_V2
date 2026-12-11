@@ -120,6 +120,9 @@ function validPayload(kind: StatisticsKind, value: unknown): value is Payload {
   if (!value || typeof value !== "object") return false;
   const p = value as Payload;
   if (typeof p.p_id !== "string" || !UUID_PATTERN.test(p.p_id)) return false;
+  if (p.p_curse_difficulty !== undefined && (kind !== "activity" || !["start", "finish"].includes(String(p.p_event))
+    || !["cursed-frail", "cursed-debt", "special-finite-life", "special-fading-genius"].includes(String(p.p_role_id))
+    || ![1, 2, 3, 4].includes(p.p_curse_difficulty as number))) return false;
   if (p.p_total_months !== undefined || (kind === "activity" && p.p_degree !== undefined)) {
     if (kind !== "activity" || p.p_event !== "finish"
       || !Number.isSafeInteger(p.p_total_months) || Number(p.p_total_months) < 0 || Number(p.p_total_months) > 70
@@ -314,7 +317,7 @@ export function createStatisticsClient(options: StatisticsClientOptions = {}): S
   // This also discards responses cached by the superseded historical-starts
   // endpoint, which did not read the current epoch counters.
   const cacheKey = (name: string, key: object): string => JSON.stringify(
-    name === ACTIVITY_RPC ? [name, key, `activity-${DATA_EPOCH}`] : [name, key]);
+    name === ACTIVITY_RPC ? [name, key, `activity-${DATA_EPOCH}-curse-difficulty`] : [name, key]);
   const activityCachePrefix = `["${ACTIVITY_RPC}",`;
   const readCached: StatisticsClient["read"] = (name, key, parse) => {
     if (!enabled || disposed) return { status: "unavailable", data: null };
