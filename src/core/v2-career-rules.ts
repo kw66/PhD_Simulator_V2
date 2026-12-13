@@ -1,3 +1,4 @@
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { gameRandom } from "./v2-game-random";
 import { getEffectiveResearch } from "./v2-effective-attributes";
 import type { GameState } from "./v2-types";
@@ -133,7 +134,9 @@ export function getCareerCandidates(state: GameState, type: CareerType): CareerJ
   const firstAbove = distinctThresholds.findIndex((threshold) => threshold > ability);
   const center = firstAbove === -1 ? distinctThresholds.length - 1 : Math.max(0, firstAbove - 1);
   const start = Math.min(Math.max(0, center - 1), distinctThresholds.length - 3);
-  return CAREER_JOBS[type].slice(start, start + 3);
+  const candidates = CAREER_JOBS[type].slice(start, start + 3);
+  const held = state.careerOffers[type]?.jobId;
+  return held && usesGameplayRulesFrom("20261213-r70") ? candidates.filter(job => job.id !== held) : candidates;
 }
 
 const chanceCurves: Record<CareerType, { atThreshold: number; perTenPoints: number }> = {

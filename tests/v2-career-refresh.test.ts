@@ -34,6 +34,21 @@ function choose(state: GameState, choiceId: string): GameState {
 afterEach(() => vi.restoreAllMocks());
 
 describe("career recruitment payment refresh", () => {
+  it.each(["internet", "stateOwned", "civilService", "academic"] as const)("skips only the held %s offer", type => {
+    const state = ready(20);
+    state.careerProgress[type] = 1000;
+    const jobs = CAREER_JOBS[type].slice(-3);
+    const { id, ...job } = jobs[1]!;
+    state.careerOffers[type] = { ...job, jobId: id, score: 1000 };
+    const draw = vi.fn(() => 0);
+    const listing = () => direction(createCareerRecruitmentEvent(state, draw), type);
+    const current = listing();
+    expect(current.choices.map(choice => choice.label)).toEqual([jobs[0]!.name, jobs[2]!.name]);
+    expect(current.description).not.toContain(job.name);
+    expect(draw).toHaveBeenCalledTimes(22);
+    expect(withGameplayRuleset("20261210-r69", listing).choices.map(choice => choice.label)).toEqual(jobs.map(j => j.name));
+  });
+
   it("lets an upright genius rest from SAN 4 to 6 and complete the existing civil-service interview", () => {
     const initial = ready();
     const root = createCareerRecruitmentEvent(initial, () => 0);

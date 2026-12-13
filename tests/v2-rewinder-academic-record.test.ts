@@ -1,3 +1,4 @@
+import { settleJournalPublicationFees } from "../src/core/v2-lab-publication-costs";
 import { describe, expect, it } from "vitest";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { createCustomFellowProgressProfile } from "../src/core/v2-fellow-progression";
@@ -28,6 +29,18 @@ function fellow(id: string, name = id) {
 function archive(s: GameState) { return captureAcademicYear(s); }
 
 describe("academic-year record", () => {
+  it.each(["current", "previous"] as const)("keeps journal payments with %s papers when switching advisors", source => {
+    const paid = { ...state(), degree: "phd" as const, year: 5, totalMonths: 60 };
+    paid.papers = [paper("paid", { target: null, journalTarget: "pami" })];
+    paid.advisorProgressState.paidJournalPaperIds = ["paid"];
+    const other = { ...paid, papers: [], advisorProgressState: { ...paid.advisorProgressState, paidJournalPaperIds: [] } };
+    const merged = mergeAcademicYear(archive(source === "current" ? paid : other), archive(source === "current" ? other : paid),
+      { paperSource: source, personKeys: [source === "current" ? "previous:advisor" : "current:advisor"] });
+    const next = { ...restoreAcademicYear(state(), merged), year: 6, month: 1, totalMonths: 61 };
+    next.papers.push(paper("unpaid", { target: null, journalTarget: "pami" }));
+    expect(settleJournalPublicationFees(next).eventQueue.flatMap(e => e.journalFeePreview?.paperId ?? [])).toEqual(["unpaid"]);
+  });
+
   it("clears transient work and active internships while retaining permanent earned state and equipment", () => {
     const s = state();
     s.papers = [paper("accepted"), paper("draft", { status: "draft" }), paper("reviewing", { status: "reviewing" })];

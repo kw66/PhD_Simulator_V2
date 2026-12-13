@@ -252,6 +252,11 @@ export function mergeAcademicYear(current: AcademicYearRecord, previous?: Academ
     seen.add(identity); seenIds.add(fellow.profile.id); fellows.push(clone(fellow));
   }
   const people = { advisor: clone(advisorSource.people.advisor), lover: clone(loverSource?.people.lover ?? null), fellows };
+  // Journal receipts belong to the selected papers, even when the advisor comes from another run.
+  const paperRecord = choices.paperSource === "previous" ? previous : current;
+  if (usesGameplayRulesFrom("20261213-r70") && paperRecord !== advisorSource) {
+    people.advisor.progress.paidJournalPaperIds = [...(paperRecord.people.advisor.progress.paidJournalPaperIds ?? [])];
+  }
   const growth = current.growth, old = previous.growth;
   const coffeeSource = choices.coffeeSource === "previous" ? previous : current;
   const fallbackCoffee = coffeeSource === current ? previous : current;
@@ -269,7 +274,7 @@ export function mergeAcademicYear(current: AcademicYearRecord, previous?: Academ
     || previousBike.bikeLevel === currentBike.bikeLevel && previousBike.investment > currentBike.investment) ? previousBike : currentBike;
   return { ...clone(current), identity, attributes: maxima(current.attributes, previous.attributes), people,
     permanentBuffs: canonicalPermanentBuffs([...buffs.values()]), conference: mergeConference(current.conference, previous.conference),
-    papers: clone(choices.paperSource === "previous" ? previous.papers : current.papers),
+    papers: clone(paperRecord.papers),
     equipment: { coffee, bike: { ...clone(bikeAsset), ...maxima({ bikeSanSpent: current.equipment.bike.bikeSanSpent,
       bikeSanCapGains: current.equipment.bike.bikeSanCapGains }, previous.equipment.bike),
       ebikeOwned: usesGameplayRulesFrom("20261105-r61") && (currentBike.ebikeOwned || previousBike.ebikeOwned) },
