@@ -1,7 +1,7 @@
 import { randomOutcome } from "./v2-event-choice-random";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import { getRoleTalentLevel } from "./v2-role-talent-state";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { getAttributeTier } from "./v2-random-event-rules";
 import { BADMINTON_VICTORY_THRESHOLD, getBadmintonStrength, getPokerWinRate } from "./v2-growth-system";
 import {
@@ -126,15 +126,12 @@ export function createSocialCampusRandomEvent(state: GameState, getRoll: RandomR
   };
 
   const badmintonDescription = badmintonChampion
-    ? state.eventSupport.hasStrongBodyTalent
-      ? [
-          "你赢下比赛。🏸前几分还在试探，后半段已经跑得满场都是汗；最后一球落地，大家一起笑着复盘刚才那几个回合。",
-          "你和同门约好下周继续锻炼。输赢是一回事，出汗以后整个人都松快了；😌这次运动也让生病概率下降。",
-        ].join("\n\n")
-      : [
-          "你赢下比赛。🏸前几分还在试探，后半段已经跑得满场都是汗；最后一球落地，大家一起笑着复盘刚才那几个回合。",
-          "你和同门约好每周锻炼，强身健体。出汗以后整个人都松快了，😌规律运动也让生病概率下降。",
-        ].join("\n\n")
+    ? [
+        `你赢下比赛。🏸前几分还在试探，后半段已经${r71Text("跑得满身是汗", "跑得满场都是汗")}；最后一球落地，大家一起笑着复盘刚才那几个回合。`,
+        state.eventSupport.hasStrongBodyTalent
+          ? "你和同门约好下周继续锻炼。输赢是一回事，出汗以后整个人都松快了；😌这次运动也让生病概率下降。"
+          : "你和同门约好每周锻炼，强身健体。出汗以后整个人都松快了，😌规律运动也让生病概率下降。",
+      ].join("\n\n")
     : [
         "你没能赢下比赛。对方几次回球压得很准，你也有几个球救得漂亮；最后一球落地时，🏸场边还是先响起了笑声和掌声。",
         "输球不等于白来，来回跑动让你出了身汗。💦你和同门约好下次再来，运动把身体练起来，生病概率也会下降。",
@@ -147,7 +144,7 @@ export function createSocialCampusRandomEvent(state: GameState, getRoll: RandomR
     ].join("\n\n"),
     decisionTitle: "活动选择",
     decisionDescription: [
-      `羽毛球刚多一票，🏸就有人约双打搭子。${badmintonChampion ? "掂掂球拍，想起最近练熟的几招，你真想上场比一比。" : "你挥了两下，身体还没活动开。想打赢，平时的练习、今天的精神和手里的球拍，都不能只靠临场发挥。"}同门的下一条语音已经在选 KTV 曲目了。`,
+      `羽毛球刚多一票，🏸就有人约双打搭子。${badmintonChampion ? "掂掂球拍，想起最近练熟的几招，你真想上场比一比。" : r71Text("你挥了两下，身体还没活动开。想打赢，光靠临场发挥可不够，还得看平时练得怎么样、今天精神好不好，还有手里的球拍。", "你挥了两下，身体还没活动开。想打赢，平时的练习、今天的精神和手里的球拍，都不能只靠临场发挥。")}同门的下一条语音已经在选 KTV 曲目了。`,
       (pokerStake === 0
         ? "打牌的同门也在招呼人。你说没有本金，对方回道：“只用筹码记输赢，一样玩。”"
         : `打牌这次押注 ${pokerStake} 金币。想起上次那手看着稳赢的牌，你还是摸了摸钱包。`) + "聚餐菜单也来了，大家还在等导师最后确认是否请客；如果各自结账，每人得出 2 金币。歌还没选好，🍲菜倒先看饿了。",
@@ -254,7 +251,10 @@ export function createFundingCampusRandomEvent(state: GameState, getRoll: Random
         id: `random-8-ai-${serial}`,
         ...randomOutcome(),
         label: "报销 AI 费用",
-        outcome: reimbursementOutcome(aiApproved, `AI报销：下${aiReimbursementUses}次免单，使用时扣科研经费`),
+        outcome: reimbursementOutcome(aiApproved, r71Text(
+          `AI报销：仅下月可用${aiReimbursementUses}次，付费购买或续费时扣科研经费`,
+          `AI报销：下${aiReimbursementUses}次免单，使用时扣科研经费`,
+        )),
         effects: aiApproved ? {
           addBuffs: [{
             id: `ai-reimbursement-${state.totalMonths + 1}`,
@@ -267,7 +267,10 @@ export function createFundingCampusRandomEvent(state: GameState, getRoll: Random
               aiCostsCoveredAtTotalMonths: state.totalMonths + 1,
               aiCostsCoveredUses: aiReimbursementUses,
             },
-            description: `下${aiReimbursementUses}次 AI 购买或续费由科研经费支付，经费不足时暂停。`,
+            description: r71Text(
+              `仅获批次月有效，最多报销${aiReimbursementUses}次付费 AI 购买或续费，经费不足时暂停。`,
+              `下${aiReimbursementUses}次 AI 购买或续费由科研经费支付，经费不足时暂停。`,
+            ),
           }],
         } : {},
       },
@@ -326,7 +329,7 @@ export function createFundingCampusRandomEvent(state: GameState, getRoll: Random
         title: "报销 AI 费用",
         description: aiApproved ? [
           "你指着清单上的 AI 费用说：“查资料、改代码都能用上，想报销下个月的费用。”导师点头，🤖把这一项记进了经费表。",
-          `接下来${aiReimbursementUses}次购买和续费都能报销，这个月已经订好的也不白花。你在日历上记下这件事，📅总算不用再盯着免费额度倒计时。`,
+          `${r71Text(`下个月能报销${aiReimbursementUses}次付费购买或续费，过了月底就用不了了。`, `接下来${aiReimbursementUses}次购买和续费都能报销，这个月已经订好的也不白花。`)}你在日历上记下这件事，📅总算不用再盯着免费额度倒计时。`,
         ].join("\n\n") : [
           "你说想报销下个月的 AI 费用，导师反问：“免费版不也能用吗？先用着，真离不开再说。”你想解释几种工具的区别，看老师已低头核对表格，😶又把话咽了回去。",
           "回到工位，页面正好提示免费额度已用完。😵你看了看订阅价格，决定先去接杯水，回来再算。",

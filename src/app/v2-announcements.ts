@@ -5,10 +5,24 @@ export interface GameAnnouncement {
     category: "更新" | "平衡" | "优化" | "修复";
     title: string;
     description: string;
+    readmeLink?: { anchor: string; label: string };
   }[];
 }
 
 export const GAME_ANNOUNCEMENTS: readonly GameAnnouncement[] = [
+  {
+    date: "2026-12-14",
+    title: "首届 AI 读研大赛与文案润色",
+    changes: [
+      {
+        category: "更新", title: "🏆 首届 AI 读研大赛开赛",
+        description: "给 AI 60 分钟读源码、写策略。用「大多数」零天赋开局，100 局里能拿几次博士学位？全部成绩核验后，博士毕业率和平均科研分将分别出榜。",
+        readmeLink: { anchor: "ai-grad-cup", label: "查看赛制与成绩发布页 ↗" },
+      },
+      { category: "优化", title: "Gemini 4 参与文案润色", description: "这次请 Gemini 4 Neon 和 Hydrogen 分别校对，Neon 再做匿名复审，最后由 Codex 对照游戏规则修改了 48 处文案。比如，约会时的最后一块🍰蛋糕终于不用推两遍了。" },
+      { category: "修复", title: "毕业、实习与报销提示", description: "欠债延毕会显示未结清的债务。已有实习安排时，导师约谈不再提示重复申请。免费 AI 不再显示为经费报销，本月和下月的报销次数也会分开说明。" },
+    ],
+  },
   {
     date: "2026-12-11",
     title: "诅咒四难度自由挑战",
@@ -310,13 +324,7 @@ export const GAME_ANNOUNCEMENTS: readonly GameAnnouncement[] = [
       { category: "更新", title: "伙伴也在完成自己的研究", description: "同学有固定研究方向，独立完成idea、实验、写作、投稿和审稿，复用论文评分、衰减与引用规则。帮助同学完成的论文可成为你的合作成果。" },
       { category: "更新", title: "论文记录每个人的贡献", description: "自身分与协作分分别积累，作者和贡献保留在论文中，停止合作不会抹去已有成果。不同类型伙伴提供不同方向的帮助，成果显示彼此合作的痕迹。" },
       { category: "更新", title: "论文竞争与新SOTA事件", description: "竞争事件针对具体论文展开，提供不同应对方式，影响投入、分数与后续安排。没有合适目标时等待，论文状态变化后实时更新，避免误伤其他稿件。" },
-    ],
-  },
-  {
-    date: "2026-09-10",
-    title: "关系名额与告别",
-    changes: [
-      { category: "更新", title: "自由经营人际关系", description: "导师、恋人和普通同学分别管理名额。可停止同学合作或结束恋爱，之后再建立新的关系；新增事件会提示满员，人物姓名与身份持续保留。" },
+      { category: "更新", title: "9月10日 · 自由经营人际关系", description: "导师、恋人和普通同学分别管理名额。可停止同学合作或结束恋爱，之后再建立新的关系；新增事件会提示满员，人物姓名与身份持续保留。" },
     ],
   },
   {

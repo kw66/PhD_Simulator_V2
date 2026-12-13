@@ -551,6 +551,7 @@ export function applyMonthStartSubscriptions(
         ? "模型已更新，自动续费已关闭"
         : item.reason === "insufficient-funding" ? "科研经费不足，本月暂停"
           : item.reason === "insufficient-money" ? "金币不足，本月暂停"
+          : item.model.price === 0 && usesGameplayRulesFrom("20261213-r71") ? "免费"
           : usesGift ? "恋人赠礼，本次免费" : reimbursement ? `导师经费报销，科研经费 -${fundingCost}`
             : talentFunding ? `经费护航，科研经费 -${fundingCost}` : undefined;
       appendMonthlyEffect(nextState, resolution, {

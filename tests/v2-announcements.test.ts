@@ -7,7 +7,10 @@ import { createDefaultAccountProfile } from "../src/core/v2-lobby";
 
 describe("game announcements", () => {
   it("summarizes the latest mechanisms within the six-item page limit", () => {
-    expect(GAME_ANNOUNCEMENTS.slice(0, 6).map((entry) => entry.date)).toEqual(["2026-12-11", "2026-12-07", "2026-11-20", "2026-11-19", "2026-11-18", "2026-11-17"]);
+    expect(GAME_ANNOUNCEMENTS.slice(0, 6).map((entry) => entry.date)).toEqual(["2026-12-14", "2026-12-11", "2026-12-07", "2026-11-20", "2026-11-19", "2026-11-18"]);
+    const contestPage = renderAnnouncementPage(GAME_ANNOUNCEMENTS.findIndex(entry => entry.date === "2026-12-14"));
+    expect(contestPage).toContain('href="https://github.com/kw66/PhD_Simulator_V2#ai-grad-cup"');
+    expect(contestPage).toContain("Gemini 4 Neon 和 Hydrogen");
     for (const page of [0, 1, 2]) {
       const entry = GAME_ANNOUNCEMENTS[page]!;
       expect(entry.changes.length).toBeLessThanOrEqual(6);

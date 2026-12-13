@@ -12,8 +12,10 @@ import {
   createScholarshipEvent,
   getScholarshipRequirement,
   getScholarshipReward,
+  refreshScholarshipEvent,
   resolveScholarshipApplication,
 } from "../src/core/v2-fixed-events-scholarship";
+import { withGameplayRuleset } from "../src/core/v2-rule-context";
 import {
   createYearSummaryEvent,
   resolveYearSummaryFixedEvent,
@@ -62,6 +64,39 @@ describe("audited fixed-event rules", () => {
     expect(scoreEvent?.description).toContain("这次能计入 0 分");
     expect(scoreEvent?.description).toContain("本年度国奖奖金为 **6金币**");
     expect(scoreEvent?.description).not.toContain("SAN");
+  });
+
+  it.each([
+    ["master", 3, 1, "硕士"],
+    ["phd", 6, 6, "博士"],
+    ["phd", 6, 0, "博士"],
+  ] as const)("avoids promising another scholarship for %s in year %i at score %i", (degree, year, score, label) => {
+    const state = playingState({ degree, year, month: 2, totalMonths: (year - 1) * 12 + 2, totalResearchScore: score });
+    const decision = createScholarshipEvent(state, () => 0).choices[0]!.effects.enqueueEvents![0]!;
+    const skip = decision.choices[1]!;
+    const skipped = skip.effects.enqueueEvents![0]!;
+    expect(decision.description).toContain(`${label}阶段最后一次申报国奖`);
+    expect([decision.description, skip.outcome, skipped.description, skipped.choices[0]!.outcome].join("")).not.toMatch(/留到以后|明年/);
+    const result = resolveScholarshipApplication(state, decision.choices[0]!.effects.fixedEventResolution!, () => 0).enqueueEvents![0]!;
+    expect(result.title).toContain("落选");
+    expect([result.description, result.choices[0]!.label, result.choices[0]!.outcome].join("")).not.toMatch(/明年|下次|累计/);
+    expect(result.choices[0]!.effects).toEqual({ san: -2 });
+    expect(refreshScholarshipEvent(state, result)).toBe(result);
+  });
+
+  it("keeps next-year prompts for continuing students and r70 replays only", () => {
+    const state = playingState({ degree: "phd", year: 6, month: 2, totalMonths: 62, totalResearchScore: 0 });
+    const resolution = { kind: "scholarship-apply" } as const;
+    const legacy = withGameplayRuleset("20261213-r70", () => resolveScholarshipApplication(state, resolution, () => 0).enqueueEvents![0]!);
+    expect(legacy.choices[0]!.label).toBe("明年再战");
+    expect(legacy.description).toContain("原本准备好的安慰自己的话");
+    const refreshed = refreshScholarshipEvent(state, legacy);
+    expect(refreshed.choices[0]!.id).toBe(legacy.choices[0]!.id);
+    expect(refreshed.choices[0]!.label).toBe("确定");
+    expect(refreshed.scholarshipContext).toEqual(legacy.scholarshipContext);
+    const earlier = resolveScholarshipApplication({ ...state, year: 5, totalMonths: 50 }, resolution, () => 0).enqueueEvents![0]!;
+    expect(earlier.description).toContain("原本想好怎么安慰自己");
+    expect(earlier.choices[0]!.label).toBe("明年再战");
   });
 
   it("resets scholarship accumulation only after an award", () => {

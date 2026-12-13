@@ -42,7 +42,7 @@ export function renderRunSaves(state: GameState, uiState: PlayRenderUiState): st
         return `<div class="run-save-item" role="listitem"><button type="button" class="run-save-card${isLatest ? " is-latest" : ""}" data-ui-load-run-save="${escape(save.id)}" aria-label="${escape(label)}" title="${escape(label)}">
           <strong class="run-save-title">${month}</strong>
           <span class="run-save-position"><span>${save.totalMonths > 0 ? `第${save.totalMonths}月` : "入学"}</span><span class="run-save-timing">${timing}</span></span>
-          <span class="run-save-detail"><span>SAN ${formatAttribute(save.san, [0, 2, 3, 5, 6, 12, 18, 20, save.sanCap])}/${formatAttribute(save.sanCap)}</span><span>科研 ${save.researchScore}</span></span>
+          <span class="run-save-detail"><span>SAN ${formatAttribute(save.san, [0, 2, 3, 5, 6, 12, 18, 20, save.sanCap])}/${formatAttribute(save.sanCap)}</span><span>科研分 ${save.researchScore}</span></span>
         </button></div>`;
       }).join("") : '<p class="run-saves-empty">当前角色尚无存档</p>'}
     </div>

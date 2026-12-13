@@ -119,7 +119,7 @@ export function getAdvisorApplicationSummary(state: GameState): string {
       ? `${name}结果已公布` : `${name}申请中 · 8月公布`;
   }
   const highest = getHighestAdvisorAwardIndex(advisor);
-  if (highest === ADVISOR_GRANTS.length - 1) return "已获院士";
+  if (highest === ADVISOR_GRANTS.length - 1) return "已当选院士";
   const year = getAcademicCalendarYear(state.year, state.month);
   const applicationYear = year + (getAcademicCalendarMonth(state.month) >= 3 ? 1 : 0);
   const eligible = getEligibleAdvisorGrant(advisor, applicationYear);

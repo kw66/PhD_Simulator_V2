@@ -663,12 +663,17 @@ function buildEffectBuckets(state: GameState): {
     && (buff.shopEffects.aiCostsCoveredUses === undefined || buff.shopEffects.aiCostsCoveredUses > 0)
   ));
   if (aiCoverageBuffs.length > 0 || hasAiReimbursement(state)) {
-    const uses = aiCoverageBuffs.reduce((total, buff) => total + (buff.shopEffects?.aiCostsCoveredUses ?? 1), 0) || 1;
+    const uses = (month: number) => aiCoverageBuffs.reduce((total, { shopEffects }) =>
+      (shopEffects?.aiCostsCoveredAtTotalMonths ?? state.totalMonths) === month
+        ? total + (shopEffects?.aiCostsCoveredUses ?? 1) : total, 0);
+    const current = uses(state.totalMonths) || (hasAiReimbursement(state) ? 1 : 0);
+    const upcoming = uses(state.totalMonths + 1);
+    const schedule = [current && `本月${current}次`, upcoming && `下月${upcoming}次`].filter(Boolean).join("、");
     upsertBucketItem(
       single,
       "single-ai-reimbursement",
-      `AI报销 ×${uses}`,
-      `导师经费：接下来${uses}次 AI 购买或续费由科研经费承担，经费不足时暂停`,
+      `AI报销 ×${current + upcoming}`,
+      `导师经费：${schedule}，仅限付费购买或续费 AI，次数不跨月，经费不足时暂停`,
       false,
       "money",
     );
@@ -3610,7 +3615,7 @@ function buildGrowthTalentItems(state: GameState, gameGrowthPage = 0): TalentPan
       icon: "🃏",
       name: "牌局策略",
       active: true,
-      description: "胜率 = 40 + 参加次数 × 10%",
+      description: "胜率 = 40% + 参加次数 × 10%，最高100%",
       metrics: [
         { label: "赚取金币", value: formatSignedNumber(roundMoney(pokerProfit)), animation: { template: "{profit}", values: { profit: roundMoney(pokerProfit) }, displays: { profit: formatSignedNumber(roundMoney(pokerProfit)) } } },
         { label: "参加", value: `${pokerCount} 次`, animation: { template: "{count} 次", values: { count: pokerCount } } },
@@ -3826,7 +3831,7 @@ function renderQuitConfirmationOverlay(): string {
         </header>
         <div class="game-confirm-copy" id="quit-confirm-description">
           <p>确定结束这段读研生活吗？</p>
-          <p>确认后将进入<strong>主动退学</strong>结局，可在结局页重新开始</p>
+          <p>确认后将进入<strong>主动退学</strong>结局，可在结局页点击“结算并返回”</p>
         </div>
         <div class="game-confirm-actions">
           <button class="game-confirm-button" type="button" data-ui-cancel-quit data-quit-initial-focus>继续游戏</button>

@@ -1,6 +1,6 @@
 import { gameRandom } from "./v2-game-random";
 import { getKnownPersonNames } from "./v2-person-names";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { randomOutcome } from "./v2-event-choice-random";
 import { createConferenceScholarContact, replaceConferenceScholarContact } from "./v2-conference-contacts";
 import { activateLover, getOppositeGender } from "./v2-lover-system";
@@ -118,7 +118,7 @@ function createLoverResult(input: LoverDevelopmentContext, decision: "accept" | 
         "你打出一句“最近还好吗”，又想起彼此已经没有按原来的节奏联系。字删掉后，屏幕仍亮了一会儿；那顿饭最终没有约成。",
       ]
       : [
-        `你向${context.contact.name}说明了近况。${unavailable}你斟酌了一下措辞，还是把话说清楚，免得对方继续等一个含糊的回答。`,
+        r71Text(`你斟酌了一下措辞，告诉${context.contact.name}自己已经有了恋人，没答应这次单独见面的邀约。你不想让对方继续等一个含糊的回答。`, `你向${context.contact.name}说明了近况。${unavailable}你斟酌了一下措辞，还是把话说清楚，免得对方继续等一个含糊的回答。`),
         "对方回了句“明白”，还叮嘱你别再忙得忘记吃饭。你谢过这份关心，却也知道那顿单独的晚饭不会再约了。",
       ]
     : decision === "accept"
@@ -169,7 +169,7 @@ function createLoverDevelopmentAct2(input: LoverDevelopmentContext): PendingEven
       ? `饭后，${context.contact.name}指着菜单说下次还想试另一道甜点，接着又问：“下次也只约我们俩，可以吗？”见你愣住，对方笑着补了一句：“别紧张，我只是想多见你几次。”`
       : `和${context.contact.name}坐下后，你们从学校附近哪家店关门最晚聊到周末想去的地方。对方说本来准备了几句开场白，结果一句也用不上：“我想多了解你，平时也能约出来走走吗？”`;
   const reflection = context.type === "beautiful"
-    ? "你想起那些不赶时间的饭后散步，也想起自己忙起来总忘记回消息。对方把🍰最后一块蛋糕推过来，没催你，只问要不要再坐一会儿。"
+    ? `你想起那些不赶时间的饭后散步，也想起自己忙起来总忘记回消息。${r71Text("对方看了眼🍰最后一块蛋糕", "对方把🍰最后一块蛋糕推过来")}，没催你，只问要不要再坐一会儿。`
     : "你转着☕杯子，想起几次散场后明明可以直接回去，却还是一起绕了远路。你想认真回答，又怕一句话说得太郑重，反而让两个人都不自在。";
   return {
     id: `lover-development-act2-${context.type}-${context.totalMonths}`, title: "发展关系 ➜ 你的心意",

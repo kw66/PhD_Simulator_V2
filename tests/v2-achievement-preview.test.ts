@@ -222,7 +222,7 @@ describe("achievement catalog and presentation", () => {
       ["公费旅游", "开会选择旅游≥3次"],
       ["顺便展出", "在VALSE做Poster展示"],
       ["Buff之神", "同时拥有至少10类Buff效果"],
-      ["事件爆发", "同时有至少6件待办事件"],
+      ["事件爆发", "同时有至少6件不同的待办事件"],
       ["失之交臂", "被举报导致错失国奖"],
       ["命悬一线", "SAN上限不超过6"],
       ["群英荟萃", "单篇论文作者≥6人"],
@@ -244,7 +244,7 @@ describe("achievement catalog and presentation", () => {
       item.description.startsWith("取得") && !/毕业|保留/.test(item.description))).toBe(true);
     expect(find("学术之星").description).toBe("毕业时发表≥5篇A类论文");
     expect(find("未来院士").description).toBe("发表≥2篇Nature");
-    expect(find("诺奖之始").description).toBe("论文总分达1000");
+    expect(find("诺奖之始").description).toBe("单篇论文总分达1000");
     for (const [title, description] of [["别样心动", "分手后交往另一类型恋人"],
       ["另开眼界", "参加联培"], ["职场熟客", "完成3段实习"]]) {
       expect(find(title)).toMatchObject({ description, scope: { audiences: ["upright", "reversed"] }, rewardText: "经验+5" });
@@ -323,7 +323,7 @@ describe("achievement catalog and presentation", () => {
     expect(collectorRewards.map(item => item.id)).toEqual(collectorIds);
     for (const item of collectorRewards) expect(item).toMatchObject({ rewardText: "经验倍率+0.2", scope: { audiences: ["all"] } });
     expect(ACHIEVEMENT_CATALOG.find(item => item.id === "global:conference-three-years"))
-      .toMatchObject({ title: "年年赴约", description: "连续3年发表同一个会议", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] } });
+      .toMatchObject({ title: "年年赴约", description: "连续3年在同一会议发表论文", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] } });
   });
 
   it("distinguishes missing statistics from measured zero and never invents a rate", () => {

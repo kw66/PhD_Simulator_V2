@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { gameRandom } from "./v2-game-random";
 import { getGraduationPreparationYear, prepareThesisBlindReview } from "./v2-thesis-rules";
 import type { GameState, PendingEvent } from "./v2-types";
@@ -18,8 +19,8 @@ export function collectThesisEventForMonth(
   const result = !review.submitted ? "未能送审" : review.passed ? "盲审通过" : "盲审未通过";
   const settlement = `机制结算\n结果：${result}${review.excellent ? `\n结果：${excellentTitle}` : ""}`;
   const delay = review.degree === "master"
-    ? "若五月没有转入博士培养，六月将按本硕士培养阶段延毕处理。"
-    : "六月将按本博士培养阶段延毕处理。";
+    ? r71Text("若五月没有转博，六月就得延期毕业。", "若五月没有转入博士培养，六月将按本硕士培养阶段延毕处理。")
+    : r71Text("六月就得延期毕业。", "六月将按本博士培养阶段延毕处理。");
   const narrative = !review.submitted
     ? `你在送审名单上没找到自己的名字，回头核对科研分，📋材料确实还没达到要求。\n\n${review.reason}${delay}你把缺项记在目录旁，📝重新安排后续工作。`
     : review.excellent

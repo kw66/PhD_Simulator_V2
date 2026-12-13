@@ -131,6 +131,7 @@
   .lobby-page .lobby-profile-rail-tab { min-height: 44px; font-size: 13px; padding-inline: 4px; gap: 5px; }
 
   .lobby-page .lobby-profile-section.lobby-announcement-rail-view { height: auto; }
+  .lobby-page .announcement-heading { grid-template-columns: auto minmax(0, 1fr) auto; }
   .lobby-page .announcement-body { font-size: 13px; line-height: 1.5; }
   .lobby-page .announcement-card [data-announcement-toggle] { min-height: 40px; padding-inline: 10px; font-size: 13px; }
   .lobby-page .community-message-feed { min-height: 180px; max-height: 400px; }

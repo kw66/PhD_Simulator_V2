@@ -1,6 +1,6 @@
 import { gameRandom } from "./v2-game-random";
 import { getKnownPersonNames } from "./v2-person-names";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { randomOutcome } from "./v2-event-choice-random";
 import { createConferenceMentorContact, replaceConferenceMentorContact } from "./v2-conference-contacts";
 import { getJointTrainingCitationCapBonus } from "./v2-joint-training-system";
@@ -92,7 +92,7 @@ function createJointTrainingResult(input: JointTrainingContext, decision: "accep
       `你告诉${context.contact.name}，自己愿意接下联培。接着与那边的团队聊具体安排，发现他们能给你${(context.supportLevel ?? 1) === 2 ? "较多讨论时间和实验资源" : (context.supportLevel ?? 1) === 1 ? "固定的讨论时间和一部分实验资源" : "定期讨论与基础实验资源"}。你把最想追问的实验问题写在纸上，🤝这回不必只在会场匆匆讲几分钟。`,
       "回到组里，你和导师一起核对两边的进度。想做的事情忽然多了，组会也得参加两边的；你在日历上留了整理材料的时间，免得第一次讨论就被自己没写清的设置难住。",
     ] : [
-      `你感谢${context.contact.name}想到你，也说了眼下两篇稿子都在推进，暂时顾不上两边的课题。对方没有勉强，转来另一位学者${context.replacement.name}的一篇相关工作，说对方也在想类似的问题。`,
+      `你感谢${context.contact.name}想到你，也说了${r71Text("眼下正忙着手头的研究", "眼下两篇稿子都在推进")}，暂时顾不上两边的课题。对方没有勉强，转来另一位学者${context.replacement.name}的一篇相关工作，说对方也在想类似的问题。`,
       `你读到实验部分时圈出一处疑问，便给${context.replacement.name}写了封信，💬从这个具体问题聊起。联培先放下，新的联系却有了开头。`,
     ]),
     "机制结算", resultText].join("\n\n"),

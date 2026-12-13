@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { gameRandom } from "./v2-game-random";
 import { randomOutcome } from "./v2-event-choice-random";
 import { activateInternship, createInternshipLead, createInternshipOffer, getInternshipMonthlyIncome, getPublishedAPaperCount, hasOngoingInternship, type InternshipLead } from "./v2-internship-system";
@@ -50,7 +51,7 @@ function createInternshipDeclineResult(context: InternshipInviteContext): Pendin
   const result = "结果：婉拒实习";
   const description = [
         `${context.offer.company}后来发来了${context.offer.position}的具体安排。你看完仍觉得眼下无法兼顾，于是给联系人发出📩回信，感谢他们认真考虑你的研究经历。`,
-        "对方表示理解，也说以后还有机会。你收好联系人，回到没分析完的实验记录前；刚才犹豫的那几分钟，倒帮你想清了手头最该先做什么。",
+        `对方表示理解，也说以后还有机会。${r71Text("你存好对方的联系方式", "你收好联系人")}，回到没分析完的实验记录前；刚才犹豫的那几分钟，倒帮你想清了手头最该先做什么。`,
         "机制结算",
         result,
       ].join("\n\n");
@@ -131,7 +132,7 @@ function createInternshipAcceptResult(context: InternshipInviteContext): Pending
     chainId: "internship-invite",
     stage: "result",
     internshipInvitePreview: { context, decision: "accept" },
-    completionLog: `你接受了${context.offer.company}的${context.offer.position}岗位实习，持续6个月，每月金币 +${context.currentMonthlyIncome}、SAN -${context.offer.monthlySanCost}，每次实验 +${context.offer.experimentBonus}、×1.25，实验费用 -2。`,
+    completionLog: `你接受了${context.offer.company}的${context.offer.position}岗位实习，持续6个月，每月金币 +${context.currentMonthlyIncome}、SAN -${context.offer.monthlySanCost}，${r71Text(`每次实验 ×1.25、+${context.offer.experimentBonus}`, `每次实验 +${context.offer.experimentBonus}、×1.25`)}，实验费用 -2。`,
     choices: [{
       id: "close",
       label: "确定",

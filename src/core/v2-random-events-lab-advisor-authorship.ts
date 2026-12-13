@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { randomOutcome } from "./v2-event-choice-random";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import { createJuniorDelegationTalent, getJuniorDelegationSocialChange } from "./v2-role-talent-relationships";
@@ -104,16 +105,16 @@ export function createAdvisorAuthorshipRandomEvent(state: GameState, _getRoll: R
           `你提议把让出一作的要求转到${familiarJunior ? `${getFellowName(familiarJunior)}的另一篇论文` : "一位不太熟的师弟师妹的另一篇论文"}上。导师说会找对方谈谈。`,
           transferSocialChange < 0
             ? hasJunior
-              ? "对方来问你为什么替自己作主。你解释了半天自己的难处，才发现每句话都在说自己有多着急。原本能随口聊的实验进展，😶这回谁也没再提。"
+              ? `对方来问你${r71Text("为什么擅自作主", "为什么替自己作主")}。你解释了半天自己的难处，才发现每句话都在说自己有多着急。原本能随口聊的实验进展，😶这回谁也没再提。`
               : "消息传过去，对方托人问你：“离毕业远，就该我让吗？”你们本来就没说过几句话，这下还没熟起来，😒先有了芥蒂。"
-            : "对方听完并没有答应让出一作，只让你别替自己作主。你认真道了歉，答应接下来当面把各自的安排说清楚，😮‍💨谈话总算没有变成争吵。",
+            : `对方听完并没有答应让出一作，只让你${r71Text("别擅自作主", "别替自己作主")}。你认真道了歉，答应接下来当面把各自的安排说清楚，😮‍💨谈话总算没有变成争吵。`,
         ].join("\n\n"),
       },
       [`random-12-argue-${serial}`]: {
         title: "据理力争",
         description: !lowFavor
           ? [
-              "你打开分工记录，把已经做的事和后续由谁负责逐项对齐。准备这份说明，📝比你预计的还要仔细。",
+              `你打开分工记录，把已经做的事和后续由谁负责逐项对齐。${r71Text("准备这份说明时，📝你比自己预想的还要仔细。", "准备这份说明，📝比你预计的还要仔细。")}`,
               "导师听完点了头，说会按规范重新核对署名。你低头收电脑，💧才发现水杯一直没顾上碰。",
             ].join("\n\n")
           : [

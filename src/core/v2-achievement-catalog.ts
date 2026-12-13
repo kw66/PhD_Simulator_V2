@@ -102,7 +102,7 @@ export const ACHIEVEMENT_CATALOG: CatalogAchievement[] = [
   { id: "global:future-academician", icon: "🔬", title: "未来院士", description: "发表≥2篇Nature", rewardText: "经验+5", scope: { audiences: ["all"] } },
   { id: "global:high-score-paper-i", icon: "💯", title: "高分论文Ⅰ", description: "单篇一作论文自身分数达到100", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:high-score-paper-ii", icon: "💯", title: "高分论文Ⅱ", description: "单篇一作论文自身分数达到150", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
-  { id: "global:nobel-beginning", icon: "🏅", title: "诺奖之始", description: "论文总分达1000", rewardText: "经验+5", scope: { audiences: ["all"] } },
+  { id: "global:nobel-beginning", icon: "🏅", title: "诺奖之始", description: "单篇论文总分达1000", rewardText: "经验+5", scope: { audiences: ["all"] } },
   { id: "global:all-publicity", icon: "📣", title: "全网开花", description: "单篇一作论文完成全部适用宣传", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:perfect-start", icon: "🎯", title: "百发百中", description: "前5次一作投稿全部录用", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:double-hit", icon: "🏹", title: "一箭双雕", description: "同一届会议录用至少2篇论文", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
@@ -127,7 +127,7 @@ export const ACHIEVEMENT_CATALOG: CatalogAchievement[] = [
   { id: "global:funded-travel", icon: "🧳", title: "公费旅游", description: "开会选择旅游≥3次", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:valse-poster", icon: "🖼️", title: "顺便展出", description: "在VALSE做Poster展示", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:reported-scholarship", icon: "⚠️", title: "失之交臂", description: "被举报导致错失国奖", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
-  { id: "global:event-burst", icon: "🎲", title: "事件爆发", description: "同时有至少6件待办事件", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
+  { id: "global:event-burst", icon: "🎲", title: "事件爆发", description: "同时有至少6件不同的待办事件", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:buff-god", icon: "✨", title: "Buff之神", description: "同时拥有至少10类Buff效果", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:expanded-cohort", icon: "👥", title: "大扩招", description: "人际栏集齐3个同门", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
   { id: "global:junior-rescue", icon: "🙋‍♀️", title: "师妹救我", description: "人际栏集齐3个师妹", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
@@ -191,7 +191,7 @@ export const ACHIEVEMENT_CATALOG: CatalogAchievement[] = [
   { id: "global:conference-collector", icon: "🏛️", title: "会议收集者", description: "跨局跨角色中过所有会议的论文", rewardText: "经验倍率+0.2", scope: { audiences: ["all"] } },
   { id: "global:travel-collector", icon: "🧳", title: "旅行收集者", description: "跨局跨角色去过所有会议地点", rewardText: "经验倍率+0.2", scope: { audiences: ["all"] } },
   { id: "global:direction-collector", icon: "🧭", title: "方向收集者", description: "跨局跨角色发表过所有研究方向的论文", rewardText: "经验倍率+0.2", scope: { audiences: ["all"] } },
-  { id: "global:conference-three-years", icon: "📅", title: "年年赴约", description: "连续3年发表同一个会议", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
+  { id: "global:conference-three-years", icon: "📅", title: "年年赴约", description: "连续3年在同一会议发表论文", rewardText: "经验+5", scope: { audiences: ["upright", "reversed"] }, rewardScope: { audiences: ["all"] } },
 ];
 
 export function getDesignedAchievements(roleId: RoleId): CatalogAchievement[] {

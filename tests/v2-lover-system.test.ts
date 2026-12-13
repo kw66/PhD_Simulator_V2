@@ -243,7 +243,7 @@ describe("v2 lover system", () => {
     state = dispatchAction(state, "resolve-event", { eventId: act2.id, eventChoiceId: "accept" });
     const result = getResolvableQueuedEvent(state, state.eventQueue[0]!);
     expect(result.title).toContain("暂时放下");
-    expect(result.description).toContain("你已有恋人");
+    expect(result.description).toContain("自己已经有了恋人，没答应这次单独见面的邀约");
     expect(result.description.split("机制结算")[1]?.trim()).toBe("结果：无事发生");
     state = dispatchAction(state, "resolve-event", { eventId: result.id, eventChoiceId: "close" });
 

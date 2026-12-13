@@ -324,7 +324,7 @@ describe("v2 research rule details and publication metrics", () => {
     const help = getHelpPageText({ activePlayTab: "relationship" }, "经费报销");
     expect(help).toContain("按购买时的实际费用扣科研经费，已支付的费用不退");
     expect(help).toContain("经费不足时暂停报销，不自动改为自费");
-    expect(help).toContain("AI报销可留待后续购买或续费");
+    expect(help).toContain("AI报销仅限获批次月的付费购买或续费，未用完的次数月底失效");
     expect(help).not.toContain("四档好感对应报销率");
   });
 
@@ -389,7 +389,7 @@ describe("v2 research rule details and publication metrics", () => {
     expect(help).toContain("SAN变化中稿或拒稿均生效");
     expect(help).toContain("实际门槛=基础门槛×会议影响力÷等级均值，四舍五入");
     expect(help).toContain("期刊送审后分数不衰减，仍可修改和接受协作");
-    expect(help).toContain("达到达标分后可继续修改，再次点击该期刊按钮才发表");
+    expect(help).toContain("分数达标后可继续修改，再次点击该期刊按钮才发表");
     expect(help).not.toContain("PAMI75125");
     expect(help).toContain("有效分门槛");
     const reviewHelp = getHelpPageText({ activePlayTab: "workstation" }, "毕业盲审");

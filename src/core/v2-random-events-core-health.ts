@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { formatActualSanChange, getActualSanChange } from "./v2-sanity-rules";
 import { getActiveOperationAllowance } from "./v2-ai-shop";
 import { getRoleRestSanGain } from "./v2-role-talent-rest";
@@ -62,10 +63,10 @@ const ILLNESS_COPY: Record<IllnessType, {
         "你去药店咨询后买了药，回宿舍照着说明服用，把今天的安排往后挪了挪。💊药盒和水杯就放在床边。",
         "症状没有立刻消失，你仍时不时抽张纸巾擦鼻子。🤧等不适逐渐减轻，才有精神重新打开电脑。",
       ],
-      hospital: [
-        "你去医院做了检查，确认是流感后挂上输液，🏥按医生的安排完成治疗。",
+      get hospital() { return [
+        `你去医院做了检查，${r71Text("确认是流感后挂上了吊瓶", "确认是流感后挂上输液")}，🏥按医生的安排完成治疗。`,
         "输液结束后，你按医嘱记好用药时间，把口罩和纸巾放在手边。😷原本准备带去工位的书包，今天没有再打开。",
-      ],
+      ]; },
       rest: [
         "你在群里请了假，把电脑合上。窗帘拉到一半，🛏️水杯和纸巾都放在枕边。",
         "醒了就喝水，困了又继续睡。💤晚上鼻塞和咳嗽轻了一些，你看了看还没做的事，决定等精神好些再说。",

@@ -47,8 +47,8 @@ describe("conference and invitation help", () => {
   it("keeps enterprise counts and checks published conference papers or internship experience", () => {
     const text = pageText(relationshipHelp.pages, "企业交流与邀请");
     expect(text).toContain("企业交流第2次起");
-    expect(text).toContain("已有A类会议论文，或有实习经历");
-    expect(text).toContain("当前没有进行中的实习");
+    expect(text).toContain("已发表A类会议论文或有实习经历");
+    expect(text).toContain("没有进行中或待开始的实习");
     expect(text).toContain("可无限拒绝，拒绝不清空企业交流计数");
   });
 

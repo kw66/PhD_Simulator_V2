@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../src/app/v2-render";
+import { finishTrainingIfReady } from "../src/core/v2-ending-system";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { createEventQueueItem } from "../src/core/v2-event-queue";
 import { createCustomFellowProgressProfile } from "../src/core/v2-fellow-progression";
@@ -9,6 +10,7 @@ import { getCalendarForTotalMonths, getMonthLimitByDegree } from "../src/core/v2
 import { attachPaperPublication } from "../src/core/v2-publication-rules";
 import type { PlayTabId } from "../src/app/v2-render-types";
 import type { EndingId, GameState, Paper } from "../src/core/v2-types";
+import { withPassingThesisReview } from "./helpers/v2-thesis-fixtures";
 
 function finishedState(ending: EndingId): GameState {
   const base = createStartedGameState("normal");
@@ -458,6 +460,26 @@ describe("basic ending presentation", () => {
   it("differentiates score failure from missing blind review", () => {
     expect(endingCard(renderApp({ ...finishedState("delay"), totalResearchScore: 0 }))).toContain("科研分 0/1，未达标");
     expect(endingCard(renderApp(finishedState("delay")))).toContain("未完成盲审送审");
+  });
+
+  it("keeps a passed thesis separate from unpaid debt and displays simultaneous delays", () => {
+    const base = createStartedGameState("cursed-debt");
+    const ready = withPassingThesisReview({
+      ...base, year: 3, month: 10, totalMonths: base.maxMonths, eventQueue: [],
+      totalResearchScore: 100, graduationScoreTarget: 100, curseState: { ...base.curseState!, debt: 1 },
+    });
+    const debtOnly = finishTrainingIfReady(ready);
+    expect(debtOnly.ending).toBe("delay");
+    expect(debtOnly.log[0]?.text).toContain("科研分 100/100，盲审通过，债务尚未结清（1金币）");
+    const card = endingCard(renderApp(debtOnly));
+    expect(card).toContain("债务尚未结清（1金币）");
+    expect(card).not.toMatch(/盲审未通过|未完成盲审送审|未达标/);
+    const failed = finishTrainingIfReady({
+      ...ready, totalResearchScore: 99,
+      thesis: { ...ready.thesis, review: { ...ready.thesis.review!, passed: false, excellent: false } },
+    });
+    expect(endingCard(renderApp(failed))).toContain("科研分 99/100，未达标，盲审未通过，债务尚未结清（1金币）");
+    expect(finishTrainingIfReady({ ...ready, curseState: { ...ready.curseState!, debt: 0 } }).ending).toBe("master");
   });
 
   it.each<PlayTabId>(["events", "research", "workstation", "relationship", "shop", "talent", "settings"])("honors explicit %s browsing after finishing", (activePlayTab) => {

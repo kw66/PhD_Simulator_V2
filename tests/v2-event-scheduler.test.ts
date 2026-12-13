@@ -968,7 +968,7 @@ describe("v2 event scheduler", () => {
     const aiResult = choices[3]?.effects.enqueueEvents?.at(-1);
     expect(aiResult?.title).toContain("报销 AI 费用");
     expect(aiResult?.description).toContain("下个月的费用");
-    expect(aiResult?.description).toContain("AI报销：下3次免单");
+    expect(aiResult?.description).toContain("AI报销：仅下月可用3次");
   });
 
   it("waits for advisor funding to reach the shared threshold before showing event 8", () => {

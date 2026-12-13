@@ -22,6 +22,8 @@ describe("mobile navigation and readable status", () => {
     try {
       await page.goto(url);
       expect(await page.locator('[data-ui-role-rail-view="announcements"]').getAttribute('aria-selected')).toBe('true');
+      const announcements = page.locator("[data-announcement-content]");
+      expect(await announcements.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
       await page.locator('[data-ui-role-rail-view="achievements"]').tap();
       await page.locator('.lobby-profile-achievement').first().tap();
       expect(await page.locator('#relationship-tooltip').isVisible()).toBe(true);

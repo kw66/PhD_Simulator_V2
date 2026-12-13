@@ -8,6 +8,8 @@ import {
 } from "./v2-fixed-events-shared";
 import { formatActualSanChange, getActualSanChange } from "./v2-sanity-rules";
 import { hasScholarshipDisqualification, resolveScholarshipAwardChoice } from "./v2-academic-integrity";
+import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { getGraduationPreparationYear } from "./v2-thesis-rules";
 import type { FixedEventResolution, GameState, PendingEvent } from "./v2-types";
 
 type ScholarshipOutcomeContext = NonNullable<PendingEvent["scholarshipContext"]>;
@@ -46,8 +48,12 @@ function getEligiblePublishedPaperIds(state: GameState): string[] {
     .map((paper) => paper.id);
 }
 
+function isFinalScholarshipYear(state: GameState, context: ScholarshipOutcomeContext): boolean {
+  return usesGameplayRulesFrom("20261213-r71") && context.year >= getGraduationPreparationYear(state.degree);
+}
+
 function buildScholarshipResultEvent(state: GameState, context: ScholarshipOutcomeContext): PendingEvent {
-  let result = buildScholarshipAwardEvent(context, hasScholarshipDisqualification(state));
+  let result = buildScholarshipAwardEvent(state, context);
   const choices = result.choices.map(choice => resolveScholarshipAwardChoice(state, choice));
   if (choices.some((choice, index) => choice !== result.choices[index])) {
     result = { ...result, choices, title: "国奖评选 ➜ 申报决定 ➜ 已领取",
@@ -66,9 +72,9 @@ function buildScholarshipResultEvent(state: GameState, context: ScholarshipOutco
   };
 }
 
-function buildScholarshipAwardEvent(context: ScholarshipOutcomeContext, disqualified = false): PendingEvent {
+function buildScholarshipAwardEvent(state: GameState, context: ScholarshipOutcomeContext): PendingEvent {
   if (context.requirement === null) throw new Error("国奖分数线须在申报后抽取");
-  if (context.success && disqualified) {
+  if (context.success && hasScholarshipDisqualification(state)) {
     return createScholarshipScene(context, {
       id: `scholarship-result-y${context.year}-m${context.month}`,
       title: "国奖评选 ➜ 申报决定 ➜ 资格取消",
@@ -121,11 +127,15 @@ function buildScholarshipAwardEvent(context: ScholarshipOutcomeContext, disquali
   }
 
   const diff = context.requirement - context.score;
+  const finalYear = isFinalScholarshipYear(state, context);
+  const consolation = usesGameplayRulesFrom("20261213-r71")
+    ? "原本想好怎么安慰自己，这会儿却一句也想不起来。"
+    : "原本准备好的安慰自己的话，一时也没想起来。";
   const reaction = diff === 1
-    ? "你把分数又加了一遍，还是差那一点。计算器关了又打开，也算不出另一种结果。😔没用于获奖的成果能继续累计，只是眼下还不太甘心。"
+    ? `你把分数又加了一遍，还是差那一点。计算器关了又打开，也算不出另一种结果。😔${finalYear ? "你还是有点不甘心。" : "没用于获奖的成果能继续累计，只是眼下还不太甘心。"}`
     : diff <= 3
-      ? "你逐项核了一遍材料，没有漏算。申报页面停了好一会儿，最后还是关掉了；😞文件留在原处，未用于获奖的成果可以继续累计。"
-      : "你看着分数线，原本准备好的安慰自己的话，一时也没想起来。😔申报材料先收进文件夹，未用于获奖的成果仍能累计，下次再用得上。";
+      ? `你逐项核了一遍材料，没有漏算。申报页面停了好一会儿，最后还是关掉了；😞文件留在原处${finalYear ? "。" : "，未用于获奖的成果可以继续累计。"}`
+      : `你看着分数线，${consolation}😔${finalYear ? "你把申报材料收进文件夹。" : "申报材料先收进文件夹，未用于获奖的成果仍能累计，下次再用得上。"}`;
 
   return createScholarshipScene(context, {
     id: `scholarship-result-y${context.year}-m${context.month}`,
@@ -139,8 +149,8 @@ function buildScholarshipAwardEvent(context: ScholarshipOutcomeContext, disquali
     choices: [
       {
         id: `scholarship-fail-y${context.year}-m${context.month}`,
-        label: "明年再战",
-        outcome: "没有获奖，明年再来。",
+        label: finalYear ? "确定" : "明年再战",
+        outcome: finalYear ? "本年度没有获奖。" : "没有获奖，明年再来。",
         effects: {},
       },
     ],
@@ -149,16 +159,21 @@ function buildScholarshipAwardEvent(context: ScholarshipOutcomeContext, disquali
 
 function buildScholarshipDecisionEvent(state: GameState, context: ScholarshipOutcomeContext): PendingEvent {
   const range = context.year <= 2 ? "1分" : context.year === 3 ? "2～4分" : context.year === 4 ? "5～8分" : "8～12分";
+  const finalYear = isFinalScholarshipYear(state, context);
+  const reminder = finalYear
+    ? `这是${state.degree === "master" ? "硕士" : "博士"}阶段最后一次申报国奖的机会。`
+    : "没用于获奖的成果可以留到以后，不必这次就申报。";
+  const skipOutcome = finalYear ? "本年度未申报国奖。" : "暂不申报，成果留到以后。";
   const skipped = createFixedEvent({
     id: `scholarship-skip-result-y${context.year}-m${context.month}`,
     title: "国奖评选 ➜ 申报决定 ➜ 暂不申报",
     description: appendMechanismSettlement([
-      "你关掉申报页面，把论文和证明材料归进文件夹。📂这次先不交了，没用于获奖的成果还能留到以后。",
+      `你关掉申报页面，把论文和证明材料归进文件夹。📂${finalYear ? "今年就不交了。" : "这次先不交了，没用于获奖的成果还能留到以后。"}`,
       "群里还在追问附件格式，你把消息设成免打扰，重新打开手头的工作。😌至少今晚不用再和表格较劲。",
     ].join("\n\n"), "结果：不申报国奖"),
     chainId: "scholarship",
     stage: "result",
-    choices: [{ id: `scholarship-skip-finish-y${context.year}-m${context.month}`, label: "确定", outcome: "暂不申报，成果留到以后。", effects: {} }],
+    choices: [{ id: `scholarship-skip-finish-y${context.year}-m${context.month}`, label: "确定", outcome: skipOutcome, effects: {} }],
   });
 
   return createScholarshipScene(context, {
@@ -168,7 +183,7 @@ function buildScholarshipDecisionEvent(state: GameState, context: ScholarshipOut
       `细则写着：${getScholarshipGradeLabel(state)}共 5 个名额，按科研积分排名，已用于获奖的论文不能再次计入。你核对成果，这次能计入 ${context.score} 分；往年同年级的分数线在${range}，📊今年还要看大家提交的成果。`,
       `本年度国奖奖金为 **${context.reward}金币**。整理证明材料、准备答辩PPT，再上台讲清自己的成果，少不了一番忙碌。${context.score > 0
         ? "你翻着手里的成果，已经在想奖金能添置些什么，又赶紧收住心：材料还没交，😅钱倒先花上了。"
-        : "申报表的成果栏还空着，你盯着光标看了一会儿，📝又看向桌边没写完的论文。"}没用于获奖的成果可以留到以后，不必这次就申报。`,
+        : "申报表的成果栏还空着，你盯着光标看了一会儿，📝又看向桌边没写完的论文。"}${reminder}`,
     ].join("\n\n"),
     chainId: "scholarship",
     stage: "act2",
@@ -185,7 +200,7 @@ function buildScholarshipDecisionEvent(state: GameState, context: ScholarshipOut
       {
         id: `scholarship-skip-y${context.year}-m${context.month}`,
         label: "暂不申报",
-        outcome: "暂不申报，成果留到以后。",
+        outcome: skipOutcome,
         effects: { enqueueEvents: [skipped] },
       },
     ],

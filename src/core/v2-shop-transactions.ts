@@ -1,4 +1,5 @@
 import { recordPersonalIncome } from "./v2-money";
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { getRecoveredSan } from "./v2-san-recovery";
 import {
   AI_SLOT_IDS,
@@ -370,7 +371,12 @@ function buyAiMonth(state: GameState, slot: AiSlotId): GameState {
   const activated = applyAiActivationEffects(purchasedState, [model]);
   const effectDetails = [...activated.polishDetails, ...activated.readingDetails];
   const effectText = effectDetails.length > 0 ? `；${effectDetails.join("；")}` : "";
-  const costText = usesGift ? "恋人赠礼，本次免费" : hasAiReimbursement(state) ? "导师经费报销" : price === 0 && model.price > 0 ? "经费护航，金币 -0" : price === 0 ? "免费" : `金币 -${price}`;
+  const accurateBilling = usesGameplayRulesFrom("20261213-r71");
+  const costText = usesGift ? "恋人赠礼，本次免费"
+    : hasAiReimbursement(state) && (model.price > 0 || !accurateBilling) ? "导师经费报销"
+    : model.price === 0 ? "免费"
+    : price === 0 ? (accurateBilling ? "经费护航" : "经费护航，金币 -0")
+    : `金币 -${price}`;
   return pushLog(activated.nextState, `商店：购买${model.name}，${costText}，本月生效${effectText}。`);
 }
 

@@ -2,6 +2,7 @@ import { formatAttribute, formatAttributeDetail } from "../core/v2-attribute-for
 import "../styles/event-ending.css";
 import { getPlayerAttributeCap } from "../core/v2-player-attributes";
 import { getAcademicCalendarMonth, getAcademicCalendarYear } from "../core/v2-calendar";
+import { getGraduationStatus } from "../core/v2-ending-system";
 import type { CareerOffer } from "../core/v2-career-rules";
 import { ADVISOR_GRANTS, getAdvisorRankLabel } from "../core/v2-advisor-progress";
 import { getFellowName, getFellowRoleLabel } from "../core/v2-fellow-progression";
@@ -179,20 +180,27 @@ function renderEndingSummary(state: GameState, published: Paper[]): string {
   </section>`;
 }
 
+function describeGraduationDelay(state: GameState): string {
+  const { scoreMet, thesisPassed, thesisSummary, debtSummary } = getGraduationStatus(state);
+  const target = state.graduationScoreTarget;
+  return [
+    target === null ? "毕业要求尚未确定" : scoreMet ? "" : `科研分 ${state.totalResearchScore}/${target}，未达标`,
+    thesisPassed ? "" : thesisSummary,
+    debtSummary,
+  ].filter(Boolean).join("，");
+}
+
 export function renderEndingScreen(state: GameState, experienceAward?: RoleExperienceAward, saveStatus?: string): string {
   const ending = state.ending;
   const copy = ending ? ENDINGS[ending] : {
     title: "本轮结束", icon: "📖", tone: "pause",
   };
   const degree = state.degree === "phd" ? "博士" : "硕士";
-  const target = state.graduationScoreTarget;
   const failureStats = { burnout: ["SAN", state.player.san], poor: ["金币", state.player.money], expelled: ["导师好感", state.player.favor], isolated: ["社交", state.player.social], overthinking: ["科研能力", state.player.research] } as const;
   const failedStat = ending && ending in failureStats ? failureStats[ending as keyof typeof failureStats] : null;
   const reason = failedStat ? `${failedStat[0]} ${ending === "poor" ? formatMoney(failedStat[1]) : formatAttributeDetail(failedStat[1])}，低于0`
     : ending === "lab-bankrupt" ? `科研经费 ${formatMoney(state.advisorProgressState.funding)}，低于0`
-    : ending === "delay" ? target === null ? "毕业要求尚未确定"
-      : state.totalResearchScore < target ? `科研分 ${state.totalResearchScore}/${target}，未达标`
-        : state.thesis.review?.submitted ? "盲审未通过" : "未完成盲审送审"
+    : ending === "delay" ? describeGraduationDelay(state)
     : "";
   const cause = state.endingCause?.text.trim() || null;
   const role = getRoleDefinition(state.selectedRoleId);

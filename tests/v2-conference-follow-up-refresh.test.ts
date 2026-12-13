@@ -231,7 +231,7 @@ describe("conference follow-up invitation refresh", () => {
         refreshed = next(refreshed, "accept");
       }
       expect(refreshed.choices[0]!.effects).toEqual({});
-      expect(refreshed.description).toContain("你已有恋人");
+      expect(refreshed.description).toContain("自己已经有了恋人，没答应这次单独见面的邀约");
       expect(refreshed.description.split("机制结算")[1]?.trim()).toBe("结果：无事发生");
     }
     const resumed = refreshLoverDevelopmentEvent(state, refreshLoverDevelopmentEvent(occupied, result));

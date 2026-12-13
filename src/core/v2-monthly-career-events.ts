@@ -11,7 +11,7 @@ import {
 } from "./v2-career-rules";
 import { getActualSanChange } from "./v2-sanity-rules";
 import { quoteSanPayment } from "./v2-role-talent-costs";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import type { EventChoice, GameState, PendingEvent } from "./v2-types";
 
 export const CAREER_INTERVIEW_SAN_COST: Record<CareerType, number> = {
@@ -46,7 +46,7 @@ const CAREER_SCENES: Record<CareerType, {
   },
   civilService: {
     search: "招聘群里有人发了职位表。你一边筛专业和学历，一边把组会日程挪开，给行测和申论留出完整的练习时间。",
-    prepare: "职位表缩到只剩几行，你又把报考要求读了一遍。名额有限，岗位越靠上，对笔试和面试的把握就越不能只靠临场发挥。",
+    get prepare() { return `职位表缩到只剩几行，你又把报考要求读了一遍。名额有限，${r71Text("岗位越靠上，笔试和面试就越不能只靠临场发挥", "岗位越靠上，对笔试和面试的把握就越不能只靠临场发挥")}。`; },
     interview: "行测交卷时，你还惦记着一道没算完的题。面试里又被问到如何协调不同意见，你停了半拍，才把答案从熟悉的实验室场景里抽出来。",
     accepted: "公示名单上出现了你的名字。你对着准考证核了一遍，给家里打电话时，才发现自己一直捏着那张已经皱了的纸。",
     rejected: "成绩和名单都出了，你离录用线还差一截。合上网页前，你把这次失分最多的部分记下来，免得下回又在同一处赶时间。",

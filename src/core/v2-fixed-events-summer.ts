@@ -1,6 +1,6 @@
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import { formatAttributeDetail, roundAttribute } from "./v2-attribute-format";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import {
   appendMechanismSettlement,
   createFixedEvent,
@@ -145,7 +145,7 @@ export function resolveSummerVacationFixedEvent(
           month: state.month,
           title: "暑假 ➜ 暑假计划 ➜ 留校的夏天",
           description: [
-            "你留在校园，白天去图书馆和实验楼之间来回。树上的蝉叫得响，🌳空荡荡的教学楼里却凉快，傍晚还能绕到操场走一圈，看留校的人慢慢多起来。",
+            `你留在校园，${r71Text("白天在图书馆和实验楼之间来回跑", "白天去图书馆和实验楼之间来回")}。树上的蝉叫得响，🌳空荡荡的教学楼里却凉快，傍晚还能绕到操场走一圈，看留校的人慢慢多起来。`,
             "晚上回到实验室，你才把文献、实验记录和疑问摊开，沿着一个问题慢慢查。没有人催你立刻给出结果，几轮对照后，💡笔记里终于多了一条能继续试的思路。",
           ].join("\n\n"),
           outcome: "下次想idea +1 次，永久 idea +1 分。",
@@ -173,7 +173,7 @@ export function resolveSummerVacationFixedEvent(
           title: "暑假 ➜ 暑假计划 ➜ 难忘旅程",
           description: [
             "你和朋友去邻近城市，行程排得很松。🧳白天闲逛，晚上找小馆子，聊的从实验进度变成了明天去哪儿、哪家店好吃，话题终于不只围着课题转。",
-            "回程翻照片核对开销，拍得最多的还是吃的。📸你们约好下次再见；这趟花了钱，心情和熟络程度也确实往前走了一点。",
+            `回程翻照片核对开销，拍得最多的还是吃的。📸你们约好下次再见；这趟花了钱，${r71Text("心情倒是好了些，大家也更熟了", "心情和熟络程度也确实往前走了一点")}。`,
           ].join("\n\n"),
           outcome: `金币 -3，${sanSummary}。`,
           settlement: [

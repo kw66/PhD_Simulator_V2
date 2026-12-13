@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import { getRoleTalentLevel } from "./v2-role-talent-state";
 import {
@@ -67,7 +68,7 @@ export function resolveYearSummaryChoice(
           year: state.year,
           month: state.month,
           description: [
-            "日历上有几天空着，没记任务，也没记进度。你却记得，那几个周末把手机扔到枕头够不着的地方，睡醒了慢悠悠去吃饭，😴回来还有精神绕校园走一圈。原来空白的日子，也不是白过的。",
+            `日历上有几天空着，没记任务，也没记进度。你却记得，那几个周末把手机扔到${r71Text("躺着够不着的地方", "枕头够不着的地方")}，睡醒了慢悠悠去吃饭，😴回来还有精神绕校园走一圈。原来空白的日子，也不是白过的。`,
           ].join("\n\n"),
           closing: "你划掉“休养生息”，肩膀也跟着松下来。😌能在这一堆截止日期里把自己照顾好，也算完成了一件正经事。",
           outcome: `${summary}。`,

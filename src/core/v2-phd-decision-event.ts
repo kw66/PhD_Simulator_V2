@@ -1,6 +1,7 @@
 import { ADVISOR_REQUIREMENTS, ADVISOR_SALARY } from "./v2-content";
 import { attachFixedTreePreview } from "./v2-fixed-event-preview";
 import { createThreeStageEvent, type RandomEventResultCopy } from "./v2-random-events-core-shared";
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import type { EventChoice, GameState, PendingEvent } from "./v2-types";
 
 function normalizeDecisionYear(year: number): 2 | 3 {
@@ -22,6 +23,11 @@ export function createPhdDecisionEvent(state: GameState, requestedYear = state.y
     : ADVISOR_REQUIREMENTS.phdYear3;
   const currentScore = state.totalResearchScore;
   const canTransfer = state.degree === "master" && currentScore >= requiredScore;
+  const revisedCopy = usesGameplayRulesFrom("20261213-r71");
+  const review = state.thesis.degree === "master" && state.thesis.reviewResolved ? state.thesis.review : null;
+  const graduationOutlook = revisedCopy && review && !review.passed
+    ? `硕士论文${review.submitted ? "没通过盲审" : "没能送审"}，6月没法按期毕业了。`
+    : "能否按期毕业，还要看6月结束时的成果。";
   const continueLabel = "继续硕士";
   const choices: EventChoice[] = [];
   const results: Record<string, RandomEventResultCopy> = {};
@@ -38,7 +44,7 @@ export function createPhdDecisionEvent(state: GameState, requestedYear = state.y
     title: "转博结果",
     description: decisionYear === 2
       ? "你跟老师说，今年先不申请，想趁还有时间了解一下外面的工作。导师点点头，提醒你留意实习和秋招，📄也别落下手头的论文。\n\n明年还有一次机会。回到工位，你打开了收藏很久的招聘页面。岗位要求里又多了几个没接触过的AI工具，你找出旧简历，💼先改起了项目经历。"
-      : "你跟老师说，这次不再申请转博，先准备硕士毕业。老师把申请材料收到一边，问了问你找工作的打算，📄又提醒你把毕业论文收好尾。\n\n回到工位，你把毕业材料和招聘信息分别打开。💼能否按期毕业，还要看6月结束时的成果。外面的机会未必比去年多，你也没突然有了把握，只是不想再为了推迟找工作而多读几年。",
+      : `你跟老师说，这次不再申请转博，先准备硕士毕业。老师把申请材料收到一边，问了问你找工作的打算，📄又提醒你把毕业论文收好尾。\n\n回到工位，你把毕业材料和招聘信息分别打开。💼${graduationOutlook}外面的机会未必比去年多，你也没突然有了把握，只是不想再为了推迟找工作而多读几年。`,
   };
 
   if (canTransfer) {
@@ -65,6 +71,8 @@ export function createPhdDecisionEvent(state: GameState, requestedYear = state.y
       buttonLabel: "开始博士阶段",
     };
   } else if (state.degree === "master") {
+    const jobPressure = revisedCopy ? "原本想靠继续读书缓一缓，找工作的压力又回到了眼前。"
+      : "原本想靠继续读书缓一缓找工作的压力，又回到了眼前。";
     choices.push({
       id: "transfer-phd",
       label: "申请转博",
@@ -75,7 +83,7 @@ export function createPhdDecisionEvent(state: GameState, requestedYear = state.y
       title: "转博失败",
       description: decisionYear === 2
         ? "导师核对了你的成果，这次还没达到转博要求，申请材料只能先收回来。😞你原本想着，若能留下，至少可以晚些面对找工作的事，现在还定不下来。\n\n明年还有一次机会。回到工位，你重新打开没做完的论文，也问同门要了一份实习信息。💼下一年是继续申请还是出去工作，你想多了解一点再决定。"
-        : "导师核对了你的成果，这次仍未达到转博要求。最后一次申请机会过去了，你把材料收好，坐了一会儿才起身。😞原本想靠继续读书缓一缓找工作的压力，又回到了眼前。\n\n接下来转回硕士毕业准备。能否按期毕业，还要看6月结束时的成果。你翻出之前收藏的岗位，有些已经停止招聘，💬又去问同门有没有新的消息。",
+        : `导师核对了你的成果，这次仍未达到转博要求。最后一次申请机会过去了，你把材料收好，坐了一会儿才起身。😞${jobPressure}\n\n接下来转回硕士毕业准备。${graduationOutlook}你翻出之前收藏的岗位，有些已经停止招聘，💬又去问同门有没有新的消息。`,
     };
   }
 

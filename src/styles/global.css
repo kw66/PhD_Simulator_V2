@@ -3706,6 +3706,15 @@ button.pager-arrow:disabled {
   box-shadow: 0 2px 0 rgba(64, 72, 55, 0.06);
 }
 
+.announcement-readme {
+  justify-self: start;
+  padding-block: 4px;
+  color: var(--accent-deep);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .announcement-body {
   margin-top: 3px;
   font-size: 0.74rem;

@@ -20,6 +20,7 @@ import { buildInternshipInviteContext, createInternshipInviteAct1 } from "../src
 import { createAdvisorTalkRandomEvent } from "../src/core/v2-random-events-lab-advisor-talk";
 import { createEventQueueItem } from "../src/core/v2-event-queue";
 import { createDraftPaper } from "../src/core/v2-paper-rules";
+import { withGameplayRuleset } from "../src/core/v2-rule-context";
 import type { GameState, PendingEvent } from "../src/core/v2-types";
 
 function playingState(): GameState {
@@ -96,6 +97,22 @@ describe("v2 internship system", () => {
       rejectedInternshipCount: context.rejectedInternshipCount + 1,
       permanentlyBlockedInternship: false,
     } });
+  });
+
+  it.each([1, 2])("keeps the advisor's invitation consistent with scheduled and active internships at score %i", (totalResearchScore) => {
+    const initial = { ...playingState(), totalResearchScore };
+    const decision = (state: GameState) =>
+      createAdvisorTalkRandomEvent(state, () => 0).choices[0]!.effects.enqueueEvents![0]!;
+    const free = decision(initial);
+    expect(free.description).toContain(totalResearchScore >= 2 ? "时间表也大致排了一遍" : "又犹豫了一下");
+    for (const internshipState of [activateRemoteInternship(11), activateRemoteInternship(10), activateInternship()]) {
+      const state = { ...initial, internshipState };
+      const occupied = decision(state);
+      expect(occupied.choices[2]?.disabledReason).toContain("已有实习安排");
+      expect(occupied.description).toContain("已经有了实习安排");
+      expect(occupied.description).not.toMatch(/远程机会|提一提|又犹豫了一下/);
+      expect(withGameplayRuleset("20261213-r70", () => decision(state)).description).toContain("三个月的远程机会");
+    }
   });
 
   it("shows a shared internship duration while distinguishing monthly settlement from each experiment", () => {

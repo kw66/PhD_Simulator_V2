@@ -222,9 +222,7 @@ describe("thesis blind-review event snapshots", () => {
       const event = collectThesisEventForMonth(state, () => 0).event!;
       const result = stages(event)[2]!;
       expect(result.description).toContain(submitted ? "结果：盲审未通过" : "结果：未能送审");
-      expect(result.description).toContain("若五月没有转入博士培养");
-      expect(result.description).toContain("六月");
-      expect(result.description).toContain("延毕");
+      expect(result.description).toContain("若五月没有转博，六月就得延期毕业。");
       expect(event.description).not.toContain("已提交");
     }
   });

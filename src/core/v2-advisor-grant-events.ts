@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { appendMechanismSettlement, createFixedEvent } from "./v2-fixed-events-shared";
 import type { AdvisorGrantApplication, PendingEvent } from "./v2-types";
 
@@ -30,7 +31,7 @@ export function createAdvisorGrantResultEvent(context: AdvisorGrantResultContext
       ? [
           academician
             ? "组会还没开始，导师先把手机放到桌上，笑着说：“名单出了，我当选了。”你跟着大家鼓掌， 👏忽然觉得前阵子反复核对的那几页成果清单，终于有了点分量。"
-            : `组会刚坐下，导师就笑着宣布：“系统里查到结果了，今年的${grantName}中了，大家这阵子辛苦了。”你跟着鼓掌， 👏脑子里先闪过的不是项目名称，而是那张改到看不出第一版模样的技术路线图。`,
+            : `${r71Text("组会上，大家刚坐下", "组会刚坐下")}，导师就笑着宣布：“系统里查到结果了，今年的${grantName}中了，大家这阵子辛苦了。”你跟着鼓掌， 👏脑子里先闪过的不是项目名称，而是那张改到看不出第一版模样的技术路线图。`,
           `导师接着说，${academician ? "最近来谈合作的单位也多了" : `自己也评上了${rank}，最近来谈合作的单位也多了`}。经费到账后，实验室总算宽裕了一些，往后接横向项目也更有底气。你和旁边的同学对视一眼，🔬手里的实验总算能接着跑了。`,
         ].join("\n\n")
       : [

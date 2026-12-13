@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { gameRandom } from "./v2-game-random";
 import { getKnownPersonNames } from "./v2-person-names";
 import { getConferenceMentorContact, getConferenceScholarContact } from "./v2-conference-contacts";
@@ -43,11 +44,11 @@ export function createAdvancedConferenceActivityOptions(
       : `${scholar.name}隔着茶歇区向你挥手，笑着问起上次聊过的近况。这回不用绞尽脑汁找开场白，你们从刚听完的报告聊到各自组里的趣事。对方接连抛来的玩笑，😄让你暂时忘了还没改完的论文。`)
     : (scholar.encounterCount === 0
       ? `你向${scholar.name}问起刚才报告中的一个细节，对方翻开笔记，反问你的方法换一种数据分布还能不能成立。你们借着会务手册的空白处画起示意图，原本只是随口搭话，💬却越聊越不愿停下来。`
-      : `${scholar.name}还记得你上次提过的问题，见面便问后来有没有验证。你们挨着坐下，把新想到的假设写在同一页纸上。对方追问的一处反例让你愣了片刻，💡随即又想到了两种可以继续尝试的思路。`);
+      : `${scholar.name}还记得你上次提过的问题，见面便问后来有没有验证。你们挨着坐下，把新想到的假设写在同一页纸上。${r71Text("对方举的一个反例", "对方追问的一处反例")}让你愣了片刻，💡随即又想到了两种可以继续尝试的思路。`);
   const scholarEnding = loverInvite
     ? "下一场报告快开始了，你们却都没有立刻起身。对方收好笔记，试探着问会后能不能单独约个时间。💗你听出了这句话里不止是学术交流的意思。"
     : type === "beautiful"
-      ? "你们一直聊到下一场报告入场。告别时，你才发现自己已经很久没有这样轻松地笑过；紧绷了一路的肩膀放松下来，🌤️连下午拥挤的议程都没那么难熬了。"
+      ? `你们${r71Text("一直聊到下一场报告的听众开始入场", "一直聊到下一场报告入场")}。告别时，你才发现自己已经很久没有这样轻松地笑过；紧绷了一路的肩膀放松下来，🌤️连下午拥挤的议程都没那么难熬了。`
       : "谈话结束后，你把零散的箭头整理成几条新的问题，又圈出最值得试的两个切口。对方的追问还在脑中盘旋，回去之后，📝你想留出时间把这些念头好好展开。";
   const loverReaction = intimacyChange
     ? ((state.loverProgressState?.intimacy ?? 0) + intimacyChange.effectiveChange < 0

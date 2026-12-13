@@ -9,6 +9,7 @@ import { createEventQueueItem } from "../src/core/v2-event-queue";
 import { AI_SLOT_IDS, getAiModelForTotalMonths, hasAiReimbursement } from "../src/core/v2-ai-shop";
 import { applyMonthlyEffects, previewNextMonthEffects } from "../src/core/v2-monthly-effects";
 import { applyShopAction, getShopActionPrice } from "../src/core/v2-shop-transactions";
+import { withGameplayRuleset } from "../src/core/v2-rule-context";
 import { renderApp } from "../src/app/v2-render";
 import type { GameState } from "../src/core/v2-types";
 
@@ -130,8 +131,42 @@ describe("advisor funding reimbursements", () => {
     expect(expired.resolution.items.find(item => item.id === "ai-renewal-gpt")?.stats.money).toBe(-2);
     expect(expired.nextState.buffs.some(buff => buff.shopEffects?.aiCostsCovered)).toBe(false);
     expect(renderApp(funded)).toContain('data-effect-id="single-ai-reimbursement-');
+    expect(renderApp(funded)).toContain("下月1次，仅限付费购买或续费 AI");
     expect(renderApp(funded)).not.toContain('data-effect-id="next-month-ai-reimbursement-');
     expect(renderApp(next.nextState)).not.toContain('data-effect-id="single-ai-reimbursement-');
+  });
+
+  it.each([false, true])("labels free AI correctly and saves coverage for the next paid model (auto: %s)", (auto) => {
+    const initial = makeState();
+    const funded = applyChoiceEffectsToState(initial, choices(initial)[3]!).nextState;
+    funded.aiShopState.subscriptions.doubao.enabled = auto;
+    const next = applyMonthlyEffects({ ...funded, month: 7, totalMonths: 7 });
+    const free = auto ? next.nextState : applyShopAction(next.nextState, "buy-ai-month", { aiSlotId: "doubao" });
+    expect(free.aiShopState.subscriptions.doubao.active).toBe(true);
+    expect(hasAiReimbursement(free)).toBe(true);
+    if (auto) {
+      expect(previewNextMonthEffects(funded).items.find(item => item.id === "ai-renewal-doubao")?.note).toBe("免费");
+      expect(next.resolution.items.find(item => item.id === "ai-renewal-doubao")?.note).toBe("免费");
+    } else {
+      expect(free.log[0]?.text).toContain("，免费，本月生效");
+    }
+    const paid = applyShopAction(free, "buy-ai-month", { aiSlotId: "gpt" });
+    expect(paid.log.some(entry => entry.text.includes("，导师经费报销，本月生效"))).toBe(true);
+    expect(paid.advisorProgressState.funding).toBe(free.advisorProgressState.funding - getAiModelForTotalMonths(7, "gpt").price);
+    expect(paid.player.money).toBe(free.player.money);
+    expect(hasAiReimbursement(paid)).toBe(false);
+  });
+
+  it("keeps the original free-model log entries for older replays", () => {
+    withGameplayRuleset("20261213-r70", () => {
+      const initial = makeState();
+      const funded = applyChoiceEffectsToState(initial, choices(initial)[3]!).nextState;
+      const manual = applyShopAction({ ...funded, month: 7, totalMonths: 7 }, "buy-ai-month", { aiSlotId: "doubao" });
+      expect(manual.log[0]?.text).toContain("，导师经费报销，本月生效");
+      funded.aiShopState.subscriptions.doubao.enabled = true;
+      const auto = applyMonthlyEffects({ ...funded, month: 7, totalMonths: 7 });
+      expect(auto.resolution.items.find(item => item.id === "ai-renewal-doubao")?.note).toBe("导师经费报销，科研经费 -0");
+    });
   });
 
   it("preserves current coverage when another reimbursement is granted for next month", () => {
@@ -139,6 +174,7 @@ describe("advisor funding reimbursements", () => {
     const first = applyChoiceEffectsToState(initial, choices(initial)[3]!).nextState;
     const active = applyMonthlyEffects({ ...first, month: 7, totalMonths: 7 }).nextState;
     const second = applyChoiceEffectsToState(active, choices(active)[3]!).nextState;
+    expect(renderApp(second)).toContain("本月1次、下月1次，仅限付费购买或续费 AI");
     expect(hasAiReimbursement(second)).toBe(true);
     expect(hasAiReimbursement(applyMonthlyEffects({ ...second, month: 8, totalMonths: 8 }).nextState)).toBe(true);
   });

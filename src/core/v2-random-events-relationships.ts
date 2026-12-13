@@ -1,5 +1,5 @@
 import { getKnownPersonNames } from "./v2-person-names";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { getEffectiveResearch, getEffectiveSocial } from "./v2-effective-attributes";
 import {
   formatResearchMiscSanChange,
@@ -89,7 +89,7 @@ function createRandomEvent10(state: GameState, getRoll: RandomRollProvider, recr
     decisionTitle: "你的选择",
     decisionDescription: [
       `白板列了实验、写作和投稿，📋负责人还空着。${isLowSocial ? `你和${peerName}接话还不顺，解释一组实验就绕了几圈。只是聊清楚思路，也得多费些精力。` : `你和${peerName}越聊越顺，很快分清各自擅长的部分。`}`,
-      `可以只聊思路，也可以挤出时间先做一轮，之后有问题再互相帮忙；若约定长期合作，📅每个月就得留出固定讨论时间。${canAddPeer ? "你翻了翻日程，看看还能匀出多少精力。" : "已有合作排满了，人际栏已满，无精力新增。"}`,
+      `可以只聊思路，也可以挤出时间先做一轮，之后有问题再互相帮忙；若约定长期合作，📅每个月就得留出固定讨论时间。${canAddPeer ? "你翻了翻日程，看看还能匀出多少精力。" : r71Text("人际栏已满，你也腾不出精力再接一份合作了。", "已有合作排满了，人际栏已满，无精力新增。")}`,
     ].join("\n\n"),
     results: {
       [`random-10-exchange-${serial}`]: {
@@ -100,7 +100,7 @@ function createRandomEvent10(state: GameState, getRoll: RandomRollProvider, recr
               "几个箭头擦了又画，总算对上了意思。散场时你有些疲惫，还是认真拍下白板：下次想方案，💡至少不用再对着空白页发呆。",
             ].join("\n\n")
           : [
-              `先聊思路，${peerName}提醒你别漏一组对照，💬你也替${peerPronoun}补清实验设计里的一步。`,
+              `先聊思路，${peerName}提醒你别漏一组对照，💬你也${r71Text(`帮${peerPronoun}把实验设计里的一步说清楚了`, `替${peerPronoun}补清实验设计里的一步`)}。`,
               "聊到白板快写不下，原本绕不出的问题，换个人问几句就有了新方向。💡临走拍好照片，下次构思方案正好用。",
             ].join("\n\n"),
       },

@@ -42,24 +42,31 @@ export function evaluateCoreEndings(state: GameState): GameState {
   return protectedState;
 }
 
+export function getGraduationStatus(state: GameState) {
+  const target = state.graduationScoreTarget;
+  const scoreMet = target !== null && state.totalResearchScore >= target;
+  const thesisPassed = state.thesis.degree === state.degree && state.thesis.reviewResolved
+    && state.thesis.review?.passed === true;
+  const unpaidDebt = hasUnpaidCurseDebt(state);
+  const thesisSummary = thesisPassed ? "盲审通过"
+    : state.thesis.review?.submitted ? "盲审未通过" : "未完成盲审送审";
+  const debtSummary = unpaidDebt ? `债务尚未结清（${state.curseState!.debt}金币）` : "";
+  return { graduated: scoreMet && thesisPassed && !unpaidDebt, scoreMet, thesisPassed, thesisSummary, debtSummary };
+}
+
 export function finishTrainingIfReady(state: GameState): GameState {
   if (state.phase !== "playing" || state.totalMonths < state.maxMonths
     || state.eventQueue.some((event) => event.deadlineMonths <= 0)) return state;
   const target = state.graduationScoreTarget;
-  const thesisPassed = state.thesis.degree === state.degree && state.thesis.reviewResolved
-    && state.thesis.review?.passed === true;
-  const graduated = target !== null && state.totalResearchScore >= target && thesisPassed && !hasUnpaidCurseDebt(state);
+  const { graduated, thesisSummary, debtSummary } = getGraduationStatus(state);
   const ending = graduated ? state.degree : "delay";
   const label = graduated ? state.degree === "phd" ? "博士毕业" : "硕士毕业" : "延期毕业";
   const scoreSummary = target === null
     ? `科研分 ${state.totalResearchScore}，毕业要求尚未确定`
     : `科研分 ${state.totalResearchScore}/${target}`;
-  const thesisSummary = thesisPassed ? "盲审通过"
-    : state.thesis.review?.submitted ? "盲审未通过" : "未完成盲审送审";
   const excellent = graduated && state.thesis.review?.excellent
     ? `，优秀${state.degree === "phd" ? "博士" : "硕士"}论文` : "";
-  const debtSummary = hasUnpaidCurseDebt(state) ? `，债务尚未结清（${state.curseState!.debt}金币）` : "";
-  return pushLog({ ...state, phase: "finished", ending }, `${label}：${scoreSummary}，${thesisSummary}${excellent}${debtSummary}。`);
+  return pushLog({ ...state, phase: "finished", ending }, `${label}：${scoreSummary}，${thesisSummary}${excellent}${debtSummary ? `，${debtSummary}` : ""}。`);
 }
 
 export function quitGame(state: GameState): GameState {

@@ -1,3 +1,4 @@
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { getEffectiveResearch } from "./v2-effective-attributes";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import {
@@ -87,10 +88,13 @@ export function createAdvisorTalkRandomEvent(state: GameState, _getRoll: RandomR
         isHighFavor
           ? "常来讨论，导师记得你上次卡住的地方，拿起了白板笔。"
           : "你们很少单独聊，导师还在问课题何时做完。",
-        "招聘岗位很看重实习，💼你正好有份三个月的远程机会，还能留在实验室。",
-        hasInternshipScore
-          ? "手上已经有些论文成果，时间表也排开了冲突，你觉得可以提一提。"
-          : "只是能拿出来的论文成果还不多，最后一页的实习安排，你翻过去前又犹豫了一下。",
+        internshipUnavailable && usesGameplayRulesFrom("20261213-r71")
+          ? "你已经有了实习安排，💼翻到日程表，又对了一遍组会和实验的日期。"
+          : "招聘岗位很看重实习，💼你正好有份三个月的远程机会，还能留在实验室。" + (
+            hasInternshipScore
+              ? `手上已经有些论文成果，${r71Text("时间表也大致排了一遍", "时间表也排开了冲突")}，你觉得可以提一提。`
+              : "只是能拿出来的论文成果还不多，最后一页的实习安排，你翻过去前又犹豫了一下。"
+          ),
       ].join(""),
     ].join("\n\n"),
     results: {
@@ -125,7 +129,7 @@ export function createAdvisorTalkRandomEvent(state: GameState, _getRoll: RandomR
           : hasInternshipScore
           ? [
               "导师翻了翻你已经发表的论文，再看完时间表，点了点头：“可以，下个月开始，先做三个月。人还在实验室，组会和实验节点别耽误。”你松了口气，😮‍💨改好几处撞车的日期。",
-              "你回信确认，把实习和实验一起排进日历。📅面试终于能讲一段亲手做过的项目了；可看着挤在一起的待办，你又默默关掉了今晚想看的剧。",
+              `你回信确认，把实习和实验一起排进日历。📅${r71Text("等实习做完，面试时就有亲手做过的项目可讲了", "面试终于能讲一段亲手做过的项目了")}；可看着挤在一起的待办，你又默默关掉了今晚想看的剧。`,
             ].join("\n\n")
           : [
               "“老师，我想做一段远程实习……”导师没有接着问公司，而是翻回了你的论文进展。💼你准备好的实习介绍只好先停在第一页。",

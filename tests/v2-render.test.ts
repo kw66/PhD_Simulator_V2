@@ -847,7 +847,7 @@ describe("v2 render lobby shell", () => {
     expect(badmintonCard).toContain("实力：SAN×（参加次数+3）+球拍40，达100获胜");
     expect(badmintonCard).toMatch(/<span>每月 SAN \+1<\/span>\s*<strong>获胜 —<\/strong>/);
     expect(badmintonCard).toMatch(/role="progressbar" aria-label="实力 \d+\/100"/);
-    expect(pokerCard).toContain("胜率 = 40 + 参加次数 × 10%");
+    expect(pokerCard).toContain("胜率 = 40% + 参加次数 × 10%，最高100%");
     expect(pokerCard).toMatch(/<span>赚取金币<\/span>\s*<strong>\+0<\/strong>/);
     expect(pokerCard).toContain('role="progressbar" aria-label="胜率 40%"');
     expect(pokerCard).not.toContain("当前胜率");

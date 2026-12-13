@@ -1,3 +1,4 @@
+import { r71Text } from "./v2-rule-context";
 import { randomOutcome } from "./v2-event-choice-random";
 import { getEffectiveResearch } from "./v2-effective-attributes";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
@@ -105,11 +106,11 @@ export function createAdvisorMeetingRandomEvent(state: GameState, getRoll: Rando
         description: advisorPresentForSeries
           ? [
               "你把几篇论文按问题、整体思路、核心方法和创新点列成对比表。📊各看各的都有道理，放在一起才发现它们解决的根本不是同一个难题。",
-              "导师追问其中两篇方法为什么能得到相反结论，你顺着假设和实验设定讲下去，终于把差别说清。💡这张表以后也用得上。",
+              `导师追问其中${r71Text("两篇论文", "两篇方法")}为什么能得到相反结论，你顺着假设和实验设定讲下去，终于把差别说清。💡这张表以后也用得上。`,
             ].join("\n\n")
           : [
               "你熬夜把几篇论文列成对比表，连核心方法依赖的假设和实验设定里的小字也抄了上去。第二天刚接好投影，😶群里通知导师临时不来。",
-              "本以为会很快讲完，同门却围着那张表讨论了好一会儿，还补上两篇遗漏。你困得揉眼睛，🥱手上还是把几篇论文的创新点记了下来。",
+              `本以为会很快讲完，同门却围着那张表讨论了好一会儿，${r71Text("还补上了两篇漏掉的论文", "还补上两篇遗漏")}。你困得揉眼睛，🥱手上还是把几篇论文的创新点记了下来。`,
             ].join("\n\n"),
       },
       [`random-6-slack-${serial}`]: {

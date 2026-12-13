@@ -289,7 +289,7 @@ export function createRunSaveRepository(options: {
 
   function writeJournal(roleId: RoleId, journal: SaveJournal | null) {
     try { storage?.setItem(`${RUN_SAVE_JOURNAL_PREFIX}${roleId}`, JSON.stringify(journal)); }
-    catch (cause) { report("write", "最新进度的关闭恢复缓存未能写入，请保持页面打开等待自动存档", cause); }
+    catch (cause) { report("write", "最新进度未能写入恢复缓存，请保持页面打开，等待自动存档", cause); }
   }
 
   function enqueue(roleId: RoleId, record: RunSaveRecord | null, journal: SaveJournal) {

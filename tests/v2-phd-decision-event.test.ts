@@ -6,6 +6,8 @@ import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { createDraftPaper } from "../src/core/v2-paper-rules";
 import { createPhdDecisionEvent } from "../src/core/v2-phd-decision-event";
 import { attachPaperPublication } from "../src/core/v2-publication-rules";
+import { withGameplayRuleset } from "../src/core/v2-rule-context";
+import { prepareThesisBlindReview } from "../src/core/v2-thesis-rules";
 import type { GameState, Paper, PendingEvent } from "../src/core/v2-types";
 
 function decisionState(year: 2 | 3, score = 0): GameState {
@@ -141,6 +143,27 @@ describe("PhD decision copy", () => {
     const result = nextStage(nextStage(createPhdDecisionEvent(decisionState(2, 0))), choiceId);
     expect(result.description).toContain("明年还有一次机会");
     expect(result.description).not.toContain("最后一次转博机会");
+  });
+
+  it.each([false, true])("reflects April's final review in both year-three master outcomes (submitted: %s)", (submitted) => {
+    const april = prepareThesisBlindReview({
+      ...decisionState(3, submitted ? 1 : 0), month: 8, totalMonths: 32, graduationScoreTarget: 1,
+    }, () => 0);
+    expect(april.thesis.review).toMatchObject({ submitted, passed: false });
+    const may = { ...decisionState(3), thesis: { ...april.thesis, reviewResolved: true } };
+    const decision = nextStage(createPhdDecisionEvent(may));
+    for (const id of ["continue-master", "transfer-phd"]) {
+      const result = nextStage(decision, id);
+      expect(result.description).toContain(submitted ? "没通过盲审" : "没能送审");
+      expect(result.description).not.toContain("还要看6月结束时的成果");
+    }
+    expect(nextStage(decision, "transfer-phd").description).toContain("缓一缓，找工作的压力又回到了眼前");
+    const eligible = nextStage(createPhdDecisionEvent({ ...may, totalResearchScore: ADVISOR_REQUIREMENTS.phdYear3 }));
+    expect(nextStage(eligible, "continue-master").description).toContain("6月没法按期毕业了");
+    expect(nextStage(eligible, "transfer-phd").description).not.toContain("6月没法按期毕业了");
+    const legacy = withGameplayRuleset("20261213-r70", () => nextStage(createPhdDecisionEvent(may)));
+    expect(nextStage(legacy, "transfer-phd").description).toContain("缓一缓找工作的压力，又回到了眼前");
+    expect(nextStage(legacy, "continue-master").description).toContain("还要看6月结束时的成果");
   });
 
   it("reads changed salary parameters in the result without changing balances", () => {

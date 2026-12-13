@@ -96,6 +96,7 @@ export function renderAnnouncementPage(requestedPage = 0): string {
             <button class="announcement-toggle" type="button" data-announcement-toggle aria-label="展开：${escapeHtml(change.title)}" aria-controls="announcement-body-${announcement.date}-${index}" aria-expanded="false" hidden>展开</button>
           </div>
           <div class="announcement-body" id="announcement-body-${announcement.date}-${index}" data-announcement-body><p data-announcement-text>${escapeHtml(change.description)}</p></div>
+          ${change.readmeLink ? `<a class="announcement-readme" href="https://github.com/kw66/PhD_Simulator_V2#${encodeURIComponent(change.readmeLink.anchor)}" target="_blank" rel="noopener noreferrer">${escapeHtml(change.readmeLink.label)}</a>` : ""}
         </li>`).join("")}
         </ul>
     </article>

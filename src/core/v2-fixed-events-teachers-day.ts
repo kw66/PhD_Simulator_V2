@@ -1,6 +1,6 @@
 import { gameRandom } from "./v2-game-random";
 import { randomOutcome } from "./v2-event-choice-random";
-import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { r71Text, usesGameplayRulesFrom } from "./v2-rule-context";
 import { previewPlayerAttributeChange } from "./v2-player-attributes";
 import { formatEventSanPaymentText } from "./v2-event-player-effects";
 import { formatTierResistedOutcome, formatActualSanChange, getActualSanChange, getTierResistedNarrative } from "./v2-sanity-rules";
@@ -35,7 +35,7 @@ const TEACHERS_DAY_GIFTS: readonly TeachersDayGiftDefinition[] = [
     name: "茶叶",
     choiceLabel: "送茶叶",
     amountText: "一盒茶叶",
-    highFavorHint: "同学推荐了一盒茶叶，标价 1 金币。你想起老师桌上的茶杯，拎着它去办公室，连开场白都有了。",
+    get highFavorHint() { return `同学推荐了一盒茶叶，标价 1 金币。你想起老师桌上的茶杯，${r71Text("要是拎着这盒茶叶去办公室", "拎着它去办公室")}，连开场白都有了。`; },
     lowFavorHint: "同学推荐了一盒茶叶，标价 1 金币。你放大照片看了看，脑子里全是论文题目，老师爱喝哪种茶却一点也想不起来。",
     resultDescription: [
       "下午，你拎着茶叶敲开办公室的门，等导师从论文前抬头，递上盒子：“老师，教师节快乐！🍵给您带了盒茶叶。”",
