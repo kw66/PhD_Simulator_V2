@@ -41,6 +41,7 @@ tools/
 /AGENTS.md
 /.impeccable.md
 /docs/*
+!/docs/DEVELOPMENT.md
 !/docs/ONLINE_STATISTICS.md
 !/docs/SAVE_SYSTEM.md
 !/docs/DATA_EPOCH.md
