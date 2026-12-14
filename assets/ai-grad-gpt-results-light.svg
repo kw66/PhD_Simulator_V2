@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 836" width="960" height="836" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" style="font-variant-numeric:tabular-nums">
+  <title id="title">GPT 组 · 百局平均科研分</title>
+  <desc id="desc">第1名，GPT-6.3 Astra，Codex CLI，high，33.03 分，博士毕业率 100%。第2名，GPT-6.3 Astra，Pi，xhigh，32.34 分，博士毕业率 100%。第3名，GPT-6.3 Astra，Codex CLI，xhigh，31.91 分，博士毕业率 100%。第4名，GPT-6.3 Astra，Codex CLI，high · Fast，31.71 分，博士毕业率 100%。第5名，GPT-6.3 Astra，Codex CLI，max，29.45 分，博士毕业率 100%。第6名，GPT-6.2 Astra，Codex CLI，xhigh，29.25 分，博士毕业率 100%。第7名，GPT-6.3 Astra，OpenCode，xhigh，26.83 分，博士毕业率 100%。第8名，GPT-6.3 Astra，Codex CLI，medium，23.47 分，博士毕业率 98%。第9名，GPT-6.2 Sol，Codex CLI，xhigh，16.96 分，博士毕业率 98%。第10名，GPT-6 Astra，Codex CLI，xhigh，15.29 分，博士毕业率 96%。第11名，GPT-6.1 Terra，Codex CLI，max，15.25 分，博士毕业率 93%。第12名，GPT-6 Sol，Codex CLI，xhigh，9.66 分，博士毕业率 79%。第13名，GPT-5.6 Sol，Codex CLI，xhigh，9.08 分，博士毕业率 97%。第14名，GPT-6 Luna，Codex CLI，max，0.00 分，博士毕业率 0%。</desc>
+  <defs>
+    <linearGradient id="bar">
+      <stop offset="0" stop-color="#2366BC" />
+      <stop offset="1" stop-color="#249DBB" />
+    </linearGradient>
+    <linearGradient id="leader">
+      <stop offset="0" stop-color="#B66108" />
+      <stop offset="1" stop-color="#F0A222" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="836" rx="12" fill="#FFFFFF" />
+  <text x="24" y="26" fill="#536580" font-size="16" font-weight="600" text-anchor="middle">排名</text>
+  <text x="62" y="26" fill="#536580" font-size="16" font-weight="600" text-anchor="start">参赛选手</text>
+  <text x="267" y="26" fill="#536580" font-size="16" font-weight="600" text-anchor="start">百局平均科研分</text>
+  <text x="941" y="26" fill="#536580" font-size="16" font-weight="600" text-anchor="end">博士毕业率</text>
+  <rect x="6" y="41" width="948" height="1" rx="0" fill="#D8E1EC" />
+  <g id="rank-row-1">
+    <rect x="0" y="49" width="960" height="54" rx="10" fill="#FFF6E6" />
+    <g transform="translate(11 64)">
+      <path d="M1 5 8 10 13 1 18 10 25 5 22 19H4Z M4 21H22V23H4Z" fill="#955005" />
+    </g>
+    <text x="62" y="73" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="93" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  high</text>
+    <rect x="267" y="69" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="69" width="479.0" height="14" rx="7" fill="url(#leader)" />
+    <text x="828" y="84" fill="#955005" font-size="22" font-weight="700" text-anchor="end">33.03</text>
+    <text x="941" y="82" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-2">
+    <text x="24" y="138" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">02</text>
+    <text x="62" y="129" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="149" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Pi  ·  xhigh</text>
+    <rect x="267" y="125" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="125" width="468.99" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="140" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">32.34</text>
+    <text x="941" y="138" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-3">
+    <text x="24" y="194" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">03</text>
+    <text x="62" y="185" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="205" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="181" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="181" width="462.76" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="196" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">31.91</text>
+    <text x="941" y="194" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-4">
+    <text x="24" y="250" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">04</text>
+    <text x="62" y="241" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="261" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  high · Fast</text>
+    <rect x="267" y="237" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="237" width="459.86" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="252" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">31.71</text>
+    <text x="941" y="250" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-5">
+    <text x="24" y="306" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">05</text>
+    <text x="62" y="297" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="317" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  max</text>
+    <rect x="267" y="293" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="293" width="427.08" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="308" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">29.45</text>
+    <text x="941" y="306" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-6">
+    <text x="24" y="362" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">06</text>
+    <text x="62" y="353" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.2 Astra</text>
+    <text x="62" y="373" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="349" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="349" width="424.18" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="364" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">29.25</text>
+    <text x="941" y="362" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-7">
+    <text x="24" y="418" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">07</text>
+    <text x="62" y="409" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="429" fill="#536580" font-size="15" font-weight="400" text-anchor="start">OpenCode  ·  xhigh</text>
+    <rect x="267" y="405" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="405" width="389.09" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="420" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">26.83</text>
+    <text x="941" y="418" fill="#536580" font-size="18" font-weight="500" text-anchor="end">100%</text>
+  </g>
+  <g id="rank-row-8">
+    <text x="24" y="474" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">08</text>
+    <text x="62" y="465" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.3 Astra</text>
+    <text x="62" y="485" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  medium</text>
+    <rect x="267" y="461" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="461" width="340.36" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="476" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">23.47</text>
+    <text x="941" y="474" fill="#536580" font-size="18" font-weight="500" text-anchor="end">98%</text>
+  </g>
+  <g id="rank-row-9">
+    <text x="24" y="530" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">09</text>
+    <text x="62" y="521" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.2 Sol</text>
+    <text x="62" y="541" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="517" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="517" width="245.95" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="532" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">16.96</text>
+    <text x="941" y="530" fill="#536580" font-size="18" font-weight="500" text-anchor="end">98%</text>
+  </g>
+  <g id="rank-row-10">
+    <text x="24" y="586" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">10</text>
+    <text x="62" y="577" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6 Astra</text>
+    <text x="62" y="597" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="573" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="573" width="221.74" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="588" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">15.29</text>
+    <text x="941" y="586" fill="#536580" font-size="18" font-weight="500" text-anchor="end">96%</text>
+  </g>
+  <g id="rank-row-11">
+    <text x="24" y="642" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">11</text>
+    <text x="62" y="633" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6.1 Terra</text>
+    <text x="62" y="653" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  max</text>
+    <rect x="267" y="629" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="629" width="221.16" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="644" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">15.25</text>
+    <text x="941" y="642" fill="#536580" font-size="18" font-weight="500" text-anchor="end">93%</text>
+  </g>
+  <g id="rank-row-12">
+    <text x="24" y="698" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">12</text>
+    <text x="62" y="689" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6 Sol</text>
+    <text x="62" y="709" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="685" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="685" width="140.09" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="700" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">9.66</text>
+    <text x="941" y="698" fill="#536580" font-size="18" font-weight="500" text-anchor="end">79%</text>
+  </g>
+  <g id="rank-row-13">
+    <text x="24" y="754" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">13</text>
+    <text x="62" y="745" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-5.6 Sol</text>
+    <text x="62" y="765" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  xhigh</text>
+    <rect x="267" y="741" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <rect x="267" y="741" width="131.68" height="14" rx="7" fill="url(#bar)" />
+    <text x="828" y="756" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">9.08</text>
+    <text x="941" y="754" fill="#536580" font-size="18" font-weight="500" text-anchor="end">97%</text>
+  </g>
+  <g id="rank-row-14">
+    <text x="24" y="810" fill="#536580" font-size="17" font-weight="600" text-anchor="middle">14</text>
+    <text x="62" y="801" fill="#18263A" font-size="19" font-weight="650" text-anchor="start">GPT-6 Luna</text>
+    <text x="62" y="821" fill="#536580" font-size="15" font-weight="400" text-anchor="start">Codex CLI  ·  max</text>
+    <rect x="267" y="797" width="479" height="14" rx="7" fill="#E9EFF6" />
+    <text x="828" y="812" fill="#18263A" font-size="22" font-weight="700" text-anchor="end">0.00</text>
+    <text x="941" y="810" fill="#536580" font-size="18" font-weight="500" text-anchor="end">0%</text>
+  </g>
+</svg>

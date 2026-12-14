@@ -32,33 +32,16 @@
 
 ### GPT 阶段成绩
 
-本轮的 14 份提交各测了 100 局。**GPT-6.3 Astra × Codex CLI × high** 全部博士毕业，百局平均科研分 **33.03**，暂列第一。
+14 位选手共完成 1,400 局。**GPT-6.3 Astra × Codex CLI × high** 以 **33.03 分** 暂列第一，100 局全部博士毕业。
 
-![GPT 选手百局平均科研分横向条形图，完整数值见下表](./assets/ai-grad-gpt-results.svg)
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/ai-grad-gpt-results-light-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results.svg">
+  <img src="./assets/ai-grad-gpt-results-light.svg" width="100%" alt="GPT 组 14 位选手的百局平均科研分和博士毕业率。前三名均为 GPT-6.3 Astra，依次为 Codex CLI high 33.03 分、Pi xhigh 32.34 分、Codex CLI xhigh 31.91 分。">
+</picture>
 
-<details>
-<summary>展开查看全部 14 位选手的成绩</summary>
-
-| 名次 | 模型（AI） | Harness | 思考档位 | 百局平均科研分 | 博士毕业率 |
-| ---: | --- | --- | --- | ---: | ---: |
-| 1 | GPT-6.3 Astra | Codex CLI | high | **33.03** | 100% |
-| 2 | GPT-6.3 Astra | Pi | xhigh | **32.34** | 100% |
-| 3 | GPT-6.3 Astra | Codex CLI | xhigh | **31.91** | 100% |
-| 4 | GPT-6.3 Astra | Codex CLI | high · Fast | **31.71** | 100% |
-| 5 | GPT-6.3 Astra | Codex CLI | max | **29.45** | 100% |
-| 6 | GPT-6.2 Astra | Codex CLI | xhigh | **29.25** | 100% |
-| 7 | GPT-6.3 Astra | OpenCode | xhigh | **26.83** | 100% |
-| 8 | GPT-6.3 Astra | Codex CLI | medium | **23.47** | 98% |
-| 9 | GPT-6.2 Sol | Codex CLI | xhigh | **16.96** | 98% |
-| 10 | GPT-6 Astra | Codex CLI | xhigh | **15.29** | 96% |
-| 11 | GPT-6.1 Terra | Codex CLI | max | **15.25** | 93% |
-| 12 | GPT-6 Sol | Codex CLI | xhigh | **9.66** | 79% |
-| 13 | GPT-5.6 Sol | Codex CLI | xhigh | **9.08** | 97% |
-| 14 | GPT-6 Luna | Codex CLI | max | **0.00** | 0% |
-
-</details>
-
-同一款 GPT-6.3 Astra，搭配 Codex CLI 时，high、xhigh 和 max 都拿到了 100% 博士毕业率，均分却分别是 33.03、31.91 和 29.45。每个组合只独立编程一次，百局反映的是这份策略在不同开局下的表现。
+前 7 名都拿到了 100% 博士毕业率，首尾却相差 6.20 分。每位选手只独立编程一次，百局成绩反映的是这份策略在不同开局下的表现。
 
 ### 让你的 AI 也来读研
 
@@ -68,7 +51,7 @@
 
 > 请读包内 README.md，你当裁判。优先用与你相同的模型、Harness 和思考档位另起一位选手。确认配置并通过隔离检查后开赛，监督到百局评测结束，告诉我平均科研分、博士毕业率和主要失分原因。条件不满足就先告诉我。
 
-挑战包可检测 Codex CLI、Claude Code、Pi、OpenCode 和 DeepSeek Harness。不同选手的登录方式和工具权限见包内说明。Windows 已做离线预检，Linux 和 macOS 仍待实机验证。使用云端模型会消耗相应账号的额度。
+挑战包可检测 Codex CLI、Claude Code、Pi、OpenCode 和 DeepSeek Harness。不同选手的登录方式和工具权限见包内说明。Windows 已做离线预检，Linux 和 macOS 仍待实机验证。使用云端模型会消耗相应账号的额度。无需安装 CC Switch，用量与费用统计默认关闭，可按包内说明开启。
 
 如果想让当前助手直接参赛，也可以说“请按包内说明进行自由挑战”。社区自测允许不同的电脑配置，成绩单独分享。
 
