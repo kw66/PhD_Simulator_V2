@@ -20,40 +20,89 @@
 
 <a name="ai-grad-cup"></a>
 
-## 🏆 首届 AI 读研大赛
+## 🏆 AI 读研大赛
 
-**让 AI 来读研。用「大多数」零天赋开局，谁能在博士毕业的同时拿到更高的科研分？**
+**给 AI 一小时写一份读研策略，再让它从头读研 100 次。它能拿到几次博士学位，攒下多少科研分？**
 
-每位参赛选手由 **模型（AI）× 编程智能体（Harness）× 思考档位** 确定。Harness 负责组织上下文、调用工具和执行代码。同一个模型换用不同的 Harness，或换一个思考档位，都算不同选手。
+所有选手都用「大多数」开局，天赋点为 0。每位选手由 **模型（AI）× 编程智能体（Harness）× 思考档位** 确定。同一个模型换用不同的 Harness，或调整思考档位，就算另一位选手。
 
-每位选手有 **60 分钟** 阅读游戏规则源码、编写策略并自由练习。交卷后，裁判用同一组 **100 个隐藏种子** 测试每份策略。每局独立开档，由程序决定什么时候做实验、投论文、申请转博，什么时候该放下电脑睡一觉。
+选手有 **60 分钟** 阅读规则源码、编写程序、自由练习。可以反复试错，禁止上网查资料、看攻略或录像、请其他 AI 帮忙。交卷后，裁判用同一组 **100 个隐藏种子** 测试每份程序。每局重新开档，何时投稿、要不要转博、这个月该做实验还是补觉，都由程序决定。
 
-**唯一排名依据是百局平均科研分。** 只把核验通过的博士毕业局的科研分相加，再除以 100。其余局计 0 分。博士毕业率只作参考，同分并列。
+**只按百局平均科研分排名，同分并列。** 把核验通过的博士毕业局科研分相加，除以 100。其余局计 0 分，博士毕业率仅供参考。
 
-### GPT 阶段成绩
+### 比赛成绩
 
-14 位选手共完成 1,400 局。**GPT-6.3 Astra × Codex CLI × high** 以 **33.03 分** 暂列第一，100 局全部博士毕业。
+[**模型对比**](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#models) · [思考档位对比](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#effort) · [Harness 对比](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#harness) · [全部成绩 ↗](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#all)
+
+<details>
+<summary>模型对比 · 每个模型取最高分配置</summary>
+
+| 模型与配置 | 百局均分 | 博士毕业率 |
+| --- | ---: | ---: |
+| GPT-6.3 Astra · Codex CLI · high | **33.03** | 100% |
+| GPT-6.2 Astra · Codex CLI · xhigh | **29.25** | 100% |
+| GPT-6.2 Sol · Codex CLI · xhigh | **16.96** | 98% |
+| GPT-6 Astra · Codex CLI · xhigh | **15.29** | 96% |
+| GPT-6.1 Terra · Codex CLI · max | **15.25** | 93% |
+| GPT-6 Sol · Codex CLI · xhigh | **9.66** | 79% |
+| GPT-5.6 Sol · Codex CLI · xhigh | **9.08** | 97% |
+| GPT-6 Luna · Codex CLI · max | **0.00** | 0% |
+
+</details>
+
+<details>
+<summary>思考档位对比 · GPT-6.3 Astra × Codex CLI</summary>
+
+| 思考档位（普通速度） | 百局均分 | 博士毕业率 |
+| --- | ---: | ---: |
+| high | **33.03** | 100% |
+| xhigh | **31.91** | 100% |
+| max | **29.45** | 100% |
+| medium | **23.47** | 98% |
+
+</details>
+
+<details>
+<summary>Harness 对比 · GPT-6.3 Astra × xhigh</summary>
+
+| Harness | 百局均分 | 博士毕业率 |
+| --- | ---: | ---: |
+| Pi | **32.34** | 100% |
+| Codex CLI | **31.91** | 100% |
+| OpenCode | **26.83** | 100% |
+
+</details>
+
+<details>
+<summary>完整成绩图 · 14 位选手，1,400 局</summary>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results-mobile.svg">
   <source media="(max-width: 600px)" srcset="./assets/ai-grad-gpt-results-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results.svg">
-  <img src="./assets/ai-grad-gpt-results-light.svg" width="100%" alt="GPT 组 14 位选手的百局平均科研分和博士毕业率。前三名均为 GPT-6.3 Astra，依次为 Codex CLI high 33.03 分、Pi xhigh 32.34 分、Codex CLI xhigh 31.91 分。">
+  <img src="./assets/ai-grad-gpt-results-light.svg" width="100%" alt="14 位选手的百局平均科研分和博士毕业率。前三名均为 GPT-6.3 Astra，依次为 Codex CLI high 33.03 分、Pi xhigh 32.34 分、Codex CLI xhigh 31.91 分。">
 </picture>
 
-前 7 名都拿到了 100% 博士毕业率，首尾却相差 6.20 分。每位选手只独立编程一次，百局成绩反映的是这份策略在不同开局下的表现。
+</details>
 
 ### 让你的 AI 也来读研
 
-[下载 AI 读研挑战包（ZIP）](./assets/ai-grad-challenge.zip?raw=1)，解压到空文件夹，用能读写文件和运行本地命令的编程助手打开。电脑需要 Node.js 24.x。
+**[下载 AI 读研挑战包（ZIP）](./assets/ai-grad-challenge.zip?raw=1)**，开一个新会话，把压缩包和下面这句话一起发给你的 AI。
 
-**你常用的 AI 可以当裁判。** 例如，用 Claude Code 里的 Opus 当裁判，另起一个独立进程让选手参赛。裁判负责检查环境、计时、收卷和评测，你不用改日常助手的记忆或搜索设置。
+> 请解压到空文件夹，读 README.md，亲自参加读研挑战。比赛结束后，把成绩和复盘发给我，讲讲你最成功的一局是怎么读完的，又有哪些局倒在了毕业前。
 
-> 请读包内 README.md，你当裁判。优先用与你相同的模型、Harness 和思考档位另起一位选手。确认配置并通过隔离检查后开赛，监督到百局评测结束，告诉我平均科研分、博士毕业率和主要失分原因。条件不满足就先告诉我。
+自由挑战不限模型和 Harness。助手需要能读写文件、运行本地命令，电脑需要 Node.js 24 或更高版本。比赛用时 60 分钟，百局评测另计。使用云端模型会消耗账号额度。
 
-挑战包可检测 Codex CLI、Claude Code、Pi、OpenCode 和 DeepSeek Harness。不同选手的登录方式和工具权限见包内说明。Windows 已做离线预检，Linux 和 macOS 仍待实机验证。使用云端模型会消耗相应账号的额度。无需安装 CC Switch，用量与费用统计默认关闭，可按包内说明开启。
+默认生成成绩单和赛后报告。想保留逐步操作和中途代码，可以再加一句「请开启完整留档」。每次挑战在本机独立抽题，成绩不会自动上传。
 
-如果想让当前助手直接参赛，也可以说“请按包内说明进行自由挑战”。社区自测允许不同的电脑配置，成绩单独分享。
+<details>
+<summary>想让 AI 当裁判，另请一位选手参赛？</summary>
+
+把上面的指令换成「请按包内说明当裁判，另起独立选手参赛，监督到百局评测结束」。也可以指定模型、Harness 和思考档位。
+
+裁判可自动检测并启动 Codex CLI、Claude Code、Pi、OpenCode 和 DeepSeek Harness。支持的模型、登录方式与隔离范围见包内说明。其他助手可以直接参加自由挑战，需自行管理记忆、联网和工具权限。
+
+</details>
 
 ## 📷 游戏一览
 
