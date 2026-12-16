@@ -26,7 +26,6 @@ td:nth-child(2){font-weight:650;overflow-wrap:anywhere}
 small{font-size:13px;display:block;color:var(--muted);font-weight:400}
 td:nth-child(3){font-size:19px;font-weight:680}
 .meter{display:flex;align-items:center;gap:14px}.rail{height:9px;border-radius:5px;flex:1;background:var(--track);overflow:hidden}.rail i{display:block;height:100%;background:var(--bar);border-radius:5px}.meter span{width:3.3em}
-tr.reference td{color:var(--muted)}tr.reference i{background:var(--muted)}
 tr.best{background:var(--pale)}tr.best td:first-child,tr.best td:nth-child(3){color:var(--win);font-weight:750}tr.best i{background:var(--gold)}
 tfoot td,tbody tr:last-child td{border-bottom:0}footer{margin-top:16px}footer p{font-size:13px}
 @media(max-width:660px){
@@ -43,8 +42,7 @@ td:nth-child(3){font-size:16px}.meter{flex-direction:column-reverse;gap:4px;alig
 <nav aria-label="成绩对比"><a href="#models">模型对比</a><a href="#gpt">GPT</a><a href="#deepseek">DeepSeek</a></nav>
 <section><div class="caption" aria-live="polite"><h2 id="title"></h2><p id="note"></p></div>
 <table aria-labelledby="title"><thead><tr><th>排名</th><th id="column">选手</th><th>百局均分</th><th><span class="degree">博士</span>毕业率</th></tr></thead><tbody></tbody></table>
-</section><footer><p id="reference">* 旧批次在版本更新当天完成，无法确认是否全程使用 1017，仅供参考，不参与排名。</p>
-<p>只计核验通过的博士毕业局，科研分总和除以 100。其他局计零，同分并列。毕业率指博士毕业率。</p>
+</section><footer><p>只计核验通过的博士毕业局，科研分总和除以 100。其他局计零，同分并列。毕业率指博士毕业率。</p>
 <p>所有选手共用同一组隐藏种子。Grok 4.7 和 Gemini 4 Neon 在技术中断后续跑。</p></footer>
 </main>
 <script type="module">
@@ -54,7 +52,7 @@ const select = q => document.querySelector(q)
 const views = {
   models: ['模型对比', '模型 / 最佳配置', '每个模型只展示得分最高的一次提交，各模型参赛配置数量不同。'],
   gpt: ['GPT 系列', '模型 / Harness / 思考档位', '比较不同版本、编程智能体和思考档位下的表现。'],
-  deepseek: ['DeepSeek V4.1 Flash 1214', 'Harness / 思考档位', '比较同一模型的不同配置，另列旧批次最高分供参考。'],
+  deepseek: ['DeepSeek V4.1 Flash 1214', 'Harness / 思考档位', '比较同一模型的不同配置。'],
 }
 function show() {
   const hash = location.hash.slice(1)
@@ -68,17 +66,15 @@ function show() {
   select('#column').textContent = column
   select('#note').textContent = note
   const rows = standings[id]
-  select('#total').textContent = rows.filter(row => !row.historical).length + (id === 'models' ? ' 个模型' : ' 组配置')
-  select('#reference').hidden = id === 'gpt'
+  select('#total').textContent = rows.length + (id === 'models' ? ' 个模型' : ' 组配置')
   const body = select('tbody')
   body.replaceChildren()
   for (const r of rows) {
     const tr = body.insertRow()
     if (r.rank === 1) tr.className = 'best'
-    if (r.historical) tr.className = 'reference'
     tr.insertCell().textContent = r.rank
     const label = tr.insertCell()
-    label.textContent = id === 'deepseek' ? (r.historical ? '1017* · ' : '') + r.harness : r.model
+    label.textContent = id === 'deepseek' ? r.harness : r.model
     const detail = document.createElement('small')
     detail.textContent = id === 'deepseek' ? r.effort : r.harness + ' · ' + r.effort
     label.append(detail)

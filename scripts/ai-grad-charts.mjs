@@ -28,7 +28,7 @@ function draw(id, colors, mobile) {
   const scoreX = width - (wide ? 100 : 79)
   const phdX = width - 18
   const heading = titles[id]
-  const subtitle = id === 'models' ? '每个模型取最高分配置' : rows.filter(row => !row.historical).length + ' 组配置'
+  const subtitle = id === 'models' ? '每个模型取最高分配置' : rows.length + ' 组配置'
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${heading} · 百局平均科研分</title>`,
@@ -63,11 +63,11 @@ function draw(id, colors, mobile) {
   label(scoreX, 62, wide ? '百局平均科研分' : '百局均分', wide ? 13 : 12, colors.soft, 400, 'end')
   label(phdX, 62, wide ? '博士毕业率' : '毕业率', wide ? 13 : 12, colors.soft, 400, 'end')
 
-  rows.forEach(({ rank, model, harness, effort, score, phd, historical }, i) => {
+  rows.forEach(({ rank, model, harness, effort, score, phd }, i) => {
     const mid = 76 + step * (i + 0.5)
     const y = wide ? mid + 5 : mid - 1
     const best = rank === 1
-    const ink = best ? accent : historical ? colors.soft : colors.ink
+    const ink = best ? accent : colors.ink
     svg.push('<g>')
     label(23, y, rank, 13, best ? accent : colors.soft, best ? 700 : 400, 'middle')
     if (wide) {
@@ -82,7 +82,7 @@ function draw(id, colors, mobile) {
       label(126, y, harness, 13, colors.ink)
       label(202, y, effort, 13)
     } else {
-      label(42, y, historical ? '1017* · ' + harness : harness, 14, ink, 600)
+      label(42, y, harness, 14, ink, 600)
       label(202, y, effort, 14)
     }
     const barX = wide ? 482 : 42
@@ -90,7 +90,7 @@ function draw(id, colors, mobile) {
     const barWidth = scoreX - barX - (wide ? 62 : 59)
     const barHeight = wide ? 10 : 4
     rect(barX, barY, barWidth, barHeight, colors.track, barHeight / 2)
-    if (score > 0) rect(barX, barY, barWidth * score / rows[0].score, barHeight, historical ? colors.soft : accent, barHeight / 2)
+    if (score > 0) rect(barX, barY, barWidth * score / rows[0].score, barHeight, accent, barHeight / 2)
     label(scoreX, y, score.toFixed(2), 16, ink, 700, 'end')
     label(phdX, y, phd + '%', 14, colors.soft, 400, 'end')
     svg.push('</g>')

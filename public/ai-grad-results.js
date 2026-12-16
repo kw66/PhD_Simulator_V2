@@ -52,18 +52,8 @@ for (const row of results) {
   if (!best.has(row.model) || row.score > best.get(row.model).score) best.set(row.model, row)
 }
 
-// 旧批次仅回显别名，插在对应分数处供参考，不参与排名。
-const historical = {
-  model: 'DeepSeek V4.1 Flash 1017*', harness: 'Codex', effort: 'max',
-  score: 10.96, phd: 87, rank: '–', historical: true,
-}
-
-function withReference(rows) {
-  return [...ranking(rows), historical].sort((a, b) => b.score - a.score)
-}
-
 export const standings = {
-  models: withReference([...best.values()]),
+  models: ranking([...best.values()]),
   gpt: ranking(results.filter(row => row.model.startsWith('GPT-'))),
-  deepseek: withReference(results.filter(row => row.model === 'DeepSeek V4.1 Flash 1214')),
+  deepseek: ranking(results.filter(row => row.model === 'DeepSeek V4.1 Flash 1214')),
 }
