@@ -32,58 +32,29 @@
 
 ### 比赛成绩
 
-[**模型对比**](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#models) · [思考档位对比](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#effort) · [Harness 对比](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#harness) · [全部成绩 ↗](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html#all)
+[查看交互成绩图 ↗](https://kw66.github.io/PhD_Simulator_V2/ai-grad.html) · 每张图中的横条都以该图最高分为满格。
 
-<details>
-<summary>模型对比 · 每个模型取最高分配置</summary>
+<p align="center">
+  <picture>
+    <source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="./assets/ai-grad-models-results-mobile.svg">
+    <source media="(max-width: 650px)" srcset="./assets/ai-grad-models-results-light-mobile.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-models-results.svg">
+    <img src="./assets/ai-grad-models-results-light.svg" width="832" alt="各模型最高分对比。GPT-6.3 Astra 搭配 Codex，使用 high 档，百局平均科研分 33.03，博士毕业率 100%。">
+  </picture>
+</p>
 
-| 模型与配置 | 百局均分 | 博士毕业率 |
-| --- | ---: | ---: |
-| GPT-6.3 Astra · Codex CLI · high | **33.03** | 100% |
-| GPT-6.2 Astra · Codex CLI · xhigh | **29.25** | 100% |
-| GPT-6.2 Sol · Codex CLI · xhigh | **16.96** | 98% |
-| GPT-6 Astra · Codex CLI · xhigh | **15.29** | 96% |
-| GPT-6.1 Terra · Codex CLI · max | **15.25** | 93% |
-| GPT-6 Sol · Codex CLI · xhigh | **9.66** | 79% |
-| GPT-5.6 Sol · Codex CLI · xhigh | **9.08** | 97% |
-| GPT-6 Luna · Codex CLI · max | **0.00** | 0% |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results.svg">
+    <img src="./assets/ai-grad-gpt-results-light.svg" width="410" alt="GPT 系列各配置成绩。GPT-6.3 Astra 的前三组配置依次是 Codex high、Pi xhigh 和 Codex xhigh。">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-deepseek-results.svg">
+    <img src="./assets/ai-grad-deepseek-results-light.svg" width="410" alt="DeepSeek V4.1 Flash 1214 各配置成绩。Kimi Code max 以 13.43 分居首，博士毕业率 90%。">
+  </picture>
+</p>
 
-</details>
-
-<details>
-<summary>思考档位对比 · GPT-6.3 Astra × Codex CLI</summary>
-
-| 思考档位（普通速度） | 百局均分 | 博士毕业率 |
-| --- | ---: | ---: |
-| high | **33.03** | 100% |
-| xhigh | **31.91** | 100% |
-| max | **29.45** | 100% |
-| medium | **23.47** | 98% |
-
-</details>
-
-<details>
-<summary>Harness 对比 · GPT-6.3 Astra × xhigh</summary>
-
-| Harness | 百局均分 | 博士毕业率 |
-| --- | ---: | ---: |
-| Pi | **32.34** | 100% |
-| Codex CLI | **31.91** | 100% |
-| OpenCode | **26.83** | 100% |
-
-</details>
-
-<details>
-<summary>完整成绩图 · 14 位选手，1,400 局</summary>
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/ai-grad-gpt-results-light-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/ai-grad-gpt-results.svg">
-  <img src="./assets/ai-grad-gpt-results-light.svg" width="100%" alt="14 位选手的百局平均科研分和博士毕业率。前三名均为 GPT-6.3 Astra，依次为 Codex CLI high 33.03 分、Pi xhigh 32.34 分、Codex CLI xhigh 31.91 分。">
-</picture>
-
-</details>
+\* 旧批次在版本更新当天完成，无法确认是否全程使用 1017，仅供参考，不参与排名。MiMo 开启了推理，未指定强度。
 
 ### 让你的 AI 也来读研
 
@@ -104,7 +75,7 @@ AI 会先检查环境，说明参赛配置、用时、额度消耗和留档方�
 
 把上面的指令换成「请解压到空文件夹，读 README.md，担任读研挑战的裁判。」也可以指定选手的模型、Harness 和思考档位。
 
-裁判可自动检测并启动 Codex CLI、Claude Code、Pi、OpenCode 和 DeepSeek Harness。支持的模型、登录方式与隔离范围见包内说明。其他助手可以直接参加自由挑战，需自行管理记忆、联网和工具权限。
+裁判可自动检测并启动 Codex、Claude Code、Pi、OpenCode 和 DeepSeek Harness。支持的模型、登录方式与隔离范围见包内说明。其他助手可以直接参加自由挑战，需自行管理记忆、联网和工具权限。
 
 </details>
 
