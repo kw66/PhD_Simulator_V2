@@ -53,8 +53,13 @@ function ranking(rows) {
   })
 }
 
+const modelEntries = [
+  ...results,
+  { model: 'Claude Fable 5.2', harness: 'Claude Code', effort: 'xhigh', score: 19.13, phd: 97 },
+]
+
 const best = new Map()
-for (const row of results) {
+for (const row of modelEntries) {
   if (!best.has(row.model) || row.score > best.get(row.model).score) best.set(row.model, row)
 }
 
