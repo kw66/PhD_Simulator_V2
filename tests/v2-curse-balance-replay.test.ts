@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { normalizeRoleTalentIllnessProbability } from "../src/core/v2-random-event-rules";
 import { createInitialState } from "../src/core/v2-engine";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { getMonthEndIllnessDelta, settleCurseMonthStart } from "../src/core/v2-curse-system";
@@ -10,6 +11,31 @@ import { getDesignedTalentNodes } from "../src/core/v2-role-talent-definitions";
 const roles = ["special-finite-life", "special-fading-genius", "cursed-frail"] as const;
 
 describe("curse rebalance and saved operation replay", () => {
+  it.each([
+    ["20261220-r74", 95, 7, 80, [99, 66, 33, 11]],
+    ["20261220-r75", 80, 7.5, 70, [108, 72, 36, 12]],
+  ] as const)("uses matching extreme values in gameplay and talent previews for %s", (ruleset, san, research, debt, deltas) => {
+    withGameplayRuleset(ruleset, () => {
+      const finite = createStartedGameState("special-finite-life", {}, 0, 5);
+      expect([finite.player.san, finite.sanCap]).toEqual([san, san]);
+      expect(createStartedGameState("special-fading-genius", {}, 0, 5).player.research).toBe(research);
+      expect(createStartedGameState("cursed-debt", {}, 0, 5).curseState?.debt).toBe(debt);
+      const frail = createStartedGameState("cursed-frail", {}, 0, 5);
+      expect([5, 6, 12, 18].map(value =>
+        getMonthEndIllnessDelta({ ...frail, totalMonths: 1, player: { ...frail.player, san: value } }))).toEqual(deltas);
+      expect(getDesignedTalentNodes("special-finite-life")?.[4]?.effect).toContain(`总SAN ${san}；`);
+      expect(getDesignedTalentNodes("special-fading-genius")?.[4]?.effect).toContain(`初始科研${research}；`);
+      expect(getDesignedTalentNodes("cursed-debt")?.[4]?.effect).toContain(`初始债务${debt}；`);
+      expect(getDesignedTalentNodes("cursed-frail")?.[4]?.effect).toContain(deltas.map(n => `+${n}%`).join("、"));
+    });
+  });
+
+  it("caps the 108-point illness increase at 100 percent", () => {
+    const frail = createStartedGameState("cursed-frail", {}, 0, 5);
+    const low = { ...frail, totalMonths: 1, player: { ...frail.player, san: 5 } };
+    expect(normalizeRoleTalentIllnessProbability(low, getMonthEndIllnessDelta(low))).toBe(100);
+  });
+
   it.each([1, 2, 3, 4] as const)("retains r66 starts, copy and live save balances at tier %s", difficulty => {
     const old = withGameplayRuleset("20261120-r66", () => {
       const finite = createStartedGameState("special-finite-life", {}, 0, difficulty);
@@ -65,7 +91,15 @@ describe("curse rebalance and saved operation replay", () => {
       expect(getMonthEndIllnessDelta({ ...frail, totalMonths: 1 })).toBe(difficulty);
     });
     const frail = createStartedGameState("cursed-frail", {}, 0, difficulty);
-    expect(getMonthEndIllnessDelta({ ...frail, totalMonths: 1 })).toBe(difficulty - 2);
+    const highSan = { ...frail, totalMonths: 1, player: { ...frail.player, san: 18 } };
+    for (const ruleset of ["20261025-r55", "20261119-r65", "20261218-r72"] as const) {
+      withGameplayRuleset(ruleset, () => {
+        expect(getMonthEndIllnessDelta(highSan)).toBe(difficulty - 2);
+        expect(getDesignedTalentNodes("cursed-frail")?.[difficulty - 1]?.effect)
+          .toContain(["、-1%", "、0%", "、+1%", "、+2%"][difficulty - 1]!);
+      });
+    }
+    expect(getMonthEndIllnessDelta(highSan)).toBe(difficulty);
   });
   it.each([1, 2, 3, 4] as const)("retains the released starting and monthly rules for legacy difficulty %s", difficulty => {
     withGameplayRuleset("20261017-r5", () => {
@@ -116,7 +150,7 @@ describe("curse rebalance and saved operation replay", () => {
         expect(current.player.research).toBe(19.4);
       } else {
         expect(previous.illnessProbability).toBe(10);
-        expect(current.illnessProbability).toBe(9);
+        expect(current.illnessProbability).toBe(11);
       }
       const incorrectlyVersioned = structuredClone(replay);
       const last = incorrectlyVersioned.commands.at(-1)!;

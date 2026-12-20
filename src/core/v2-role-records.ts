@@ -1,5 +1,6 @@
 import { DATA_EPOCH, isCurrentDataEpoch } from "./v2-data-epoch";
 import { calculateHIndex } from "./v2-citation-stats";
+import { CURSE_DIFFICULTIES } from "./v2-curse-difficulty";
 import { getSelectedCurseDifficulty } from "./v2-curse-progress";
 import { isCursedRole, normalizeCurseDifficulty, type CurseDifficulty } from "./v2-curse-system";
 import type { AccountProfile, GameState, RoleHistoryBest, RoleId } from "./v2-types";
@@ -82,7 +83,7 @@ export function loadRoleRecords(account: AccountProfile, storage: RecordStorage 
       if (isCursedRole(roleId) && record.historyBestByCurseDifficulty
         && typeof record.historyBestByCurseDifficulty === "object" && !Array.isArray(record.historyBestByCurseDifficulty)) {
         const byDifficulty = record.historyBestByCurseDifficulty as Record<string, unknown>;
-        for (const difficulty of [1, 2, 3, 4] as const) {
+        for (const difficulty of CURSE_DIFFICULTIES) {
           const history = readHistoryBest(byDifficulty[difficulty]);
           if (history) historyBestByCurseDifficulty[difficulty] = history;
         }

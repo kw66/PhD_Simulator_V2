@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialState, dispatchAction } from "../src/core/v2-engine";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
+import { EXTREME_CURSE } from "../src/core/v2-curse-difficulty";
 import { getCurseDebtPayoffAmount, getMonthEndIllnessDelta, initializeCurse, repayCurseDebt, settleCurseMonthStart } from "../src/core/v2-curse-system";
 import { applyEventPlayerEffects } from "../src/core/v2-event-player-effects";
 import { evaluateCoreEndings, finishTrainingIfReady } from "../src/core/v2-ending-system";
@@ -27,15 +28,27 @@ describe("cursed character run rules", () => {
     expect(finite.sanCap).toBe(finite.player.san);
     expect(createStartedGameState("cursed-debt", {}, 0, difficulty).curseState?.debt).toBe([10, 20, 30, 40][difficulty - 1]);
   });
+  it("applies the extreme parameters only to the new rank", () => {
+    const finite = createStartedGameState("special-finite-life", {}, 0, 5);
+    expect([finite.player.san, finite.sanCap]).toEqual([EXTREME_CURSE.san, EXTREME_CURSE.san]);
+    const fading = createStartedGameState("special-fading-genius", {}, 0, 5);
+    expect(fading.player.research).toBe(EXTREME_CURSE.research);
+    const debt = createStartedGameState("cursed-debt", {}, 0, 5);
+    expect(debt.curseState?.debt).toBe(EXTREME_CURSE.debt);
+    expect(settleCurseMonthStart(month(debt, 2)).curseState?.debt).toBeCloseTo(EXTREME_CURSE.debt * 1.02);
+    withGameplayRuleset("20261220-r73", () => {
+      expect(createStartedGameState("cursed-debt", {}, 0, 5).curseState).toMatchObject({ difficulty: 1, debt: 10 });
+    });
+  });
   it("keeps ordinary characters unchanged and validates malformed difficulty", () => {
     const ordinary = createStartedGameState("normal");
     expect(initializeCurse(ordinary, 4)).toBe(ordinary);
     expect(initializeCurse(createStartedGameState("cursed-frail"), 999).curseState?.difficulty).toBe(1);
   });
-  it.each([1, 2, 3, 4] as const)("replaces illness percentage points at difficulty %s", difficulty => {
+  it.each([1, 2, 3, 4, 5] as const)("replaces illness percentage points at difficulty %s", difficulty => {
     for (const [san, expected] of [[5, 9], [6, 6], [12, 3], [17.99, 3], [18, 1], [19, 1], [20, 1]]) {
       const state = month(createStartedGameState("cursed-frail", {}, 0, difficulty), 1);
-      expect(getMonthEndIllnessDelta({ ...state, player: { ...state.player, san: san! } })).toBe(san! >= 18 ? difficulty - 2 : expected! * difficulty);
+      expect(getMonthEndIllnessDelta({ ...state, player: { ...state.player, san: san! } })).toBe(expected! * (difficulty === 5 ? EXTREME_CURSE.illnessMultiplier : difficulty));
     }
     expect(getMonthEndIllnessDelta(createStartedGameState("cursed-frail", {}, 0, difficulty))).toBe(0);
   });
@@ -205,11 +218,17 @@ describe("cursed character run rules", () => {
     delete missing.latest.state.curseState;
     expect(validateRunSaveRecord(missing)).toBe(false);
   });
-  it.each([1, 4] as const)("includes starting difficulty %s and repayment in deterministic replay", difficulty => {
+  it.each([1, 4, 5] as const)("includes starting difficulty %s and repayment in deterministic replay", difficulty => {
     const initial = createInitialState();
     const payload = { roleId: "cursed-debt" as const, curseDifficulty: difficulty as CurseDifficulty };
     const started = dispatchAction(initial, "start-game", payload);
     const replay = createRunReplay(initial, started, payload);
+    const repo = createRunSaveRepository({ storage: null, adapter: createMemoryRunSaveAdapter() });
+    const saved = repo.commit(started, { replay });
+    expect(validateRunSaveRecord(saved)).toBe(true);
+    const changed = structuredClone(saved);
+    changed.latest.state.curseState!.difficulty = difficulty === 5 ? 4 : 5;
+    expect(validateRunSaveRecord(changed)).toBe(false);
     const repaid = dispatchAction(started, "repay-debt", { debtRepayment: 0.5 });
     replay.commands.push({ kind: "action", actionId: "repay-debt", payload: { debtRepayment: 0.5 } });
     expect(verifyRunReplay(replay, { state: replay.initial, index: 0 }, repaid)).not.toBeNull();

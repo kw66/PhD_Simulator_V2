@@ -9,6 +9,7 @@ import { createInitialState, dispatchAction } from "./v2-engine";
 import { pushNoOpLog } from "./v2-engine-helpers";
 import { settleRunAchievements, settleAcademicYearAchievements } from "./v2-achievement-runtime";
 import { getAvailableAcademicYears, storeAcademicArchive } from "./v2-rewinder-academic";
+import { CURSE_DIFFICULTIES } from "./v2-curse-difficulty";
 import { settleCurseDifficultyProgress } from "./v2-curse-progress";
 import { settleRewinderArchive } from "./v2-rewinder";
 import { getNextRewinderCycleNumber } from "./v2-rewinder-cycle";
@@ -62,7 +63,7 @@ function applyLocalPlaygroundProgress(account: AccountProfile): AccountProfile {
     };
   }
   const curseDifficultyUnlocked = { ...account.curseDifficultyUnlocked };
-  for (const roleId of CURSED_ROLE_IDS) curseDifficultyUnlocked[roleId] = 4;
+  for (const roleId of CURSED_ROLE_IDS) curseDifficultyUnlocked[roleId] = CURSE_DIFFICULTIES.length;
   return { ...account, roleProgress, curseDifficultyUnlocked };
 }
 

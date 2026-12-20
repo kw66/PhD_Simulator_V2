@@ -1,3 +1,4 @@
+import { getExtremeCurse, isCurseDifficulty, type CurseDifficulty } from "./v2-curse-difficulty";
 import { pushLog, pushNoOpLog } from "./v2-engine-helpers";
 import { recordPersonalSpending, roundMoney } from "./v2-money";
 import { applyPlayerAttributeChange } from "./v2-player-attributes";
@@ -6,7 +7,7 @@ import { getUnlockedPaperSlotCount } from "./v2-paper-rules";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
 import type { GameState, RoleId } from "./v2-types";
 
-export type CurseDifficulty = 1 | 2 | 3 | 4;
+export type { CurseDifficulty } from "./v2-curse-difficulty";
 export interface CurseRunState {
   difficulty: CurseDifficulty;
   debt: number;
@@ -17,21 +18,22 @@ export interface CurseRunState {
 export const CURSED_ROLE_IDS: readonly RoleId[] = ["cursed-frail", "special-fading-genius", "special-finite-life", "cursed-debt"];
 export function isCursedRole(roleId: RoleId): boolean { return CURSED_ROLE_IDS.includes(roleId); }
 export function normalizeCurseDifficulty(value: unknown): CurseDifficulty {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 4 ? value as CurseDifficulty : 1;
+  return isCurseDifficulty(value) ? value : 1;
 }
 
 export function initializeCurse(state: GameState, difficulty: unknown = 1): GameState {
   if (!isCursedRole(state.selectedRoleId)) return state;
   const rank = normalizeCurseDifficulty(difficulty);
   const relaxed = usesGameplayRulesFrom("20261025-r55");
+  const extreme = getExtremeCurse();
   const curseState: CurseRunState = { difficulty: rank, debt: state.selectedRoleId === "cursed-debt"
-    ? (usesGameplayRulesFrom("20261120-r67") ? [10, 20, 30, 40] : usesGameplayRulesFrom("20261120-r66") ? [30, 50, 70, 90] : relaxed ? [50, 70, 90, 110] : [60, 80, 100, 120])[rank - 1]! : 0, lastSettledTotalMonths: 1 };
+    ? (usesGameplayRulesFrom("20261120-r67") ? [10, 20, 30, 40, extreme.debt] : usesGameplayRulesFrom("20261120-r66") ? [30, 50, 70, 90] : relaxed ? [50, 70, 90, 110] : [60, 80, 100, 120])[rank - 1]! : 0, lastSettledTotalMonths: 1 };
   const rebalanced = usesGameplayRulesFrom("20261017-r6");
   let next = { ...state, curseState };
   if (state.selectedRoleId === "special-fading-genius") next = { ...next, player: { ...state.player,
-    research: (relaxed ? [20, 18, 16, 14] : rebalanced ? [18, 16, 14, 12] : [20, 17, 14, 11])[rank - 1]! } };
+    research: (relaxed ? [20, 18, 16, 14, extreme.research] : rebalanced ? [18, 16, 14, 12] : [20, 17, 14, 11])[rank - 1]! } };
   if (state.selectedRoleId === "special-finite-life") {
-    const san = (usesGameplayRulesFrom("20261120-r67") ? [300, 240, 200, 180] : usesGameplayRulesFrom("20261120-r66") ? [300, 200, 150, 120]
+    const san = (usesGameplayRulesFrom("20261120-r67") ? [300, 240, 200, 180, extreme.san] : usesGameplayRulesFrom("20261120-r66") ? [300, 200, 150, 120]
       : relaxed ? [300, 200, 150, 100] : rebalanced ? [300, 200, 120, 80] : [400, 300, 200, 100])[rank - 1]!;
     next = { ...next, sanCap: san, player: { ...state.player, san } };
   }
@@ -44,8 +46,11 @@ export function getMonthEndIllnessDelta(state: GameState): number {
   const tier = state.player.san < 6 ? 0 : state.player.san < 12 ? 1 : state.player.san < 18 ? 2 : 3;
   if (state.selectedRoleId !== "cursed-frail") return DISEASE_MONTH_END_CHANGE_BY_SAN_TIER[tier];
   const difficulty = state.curseState?.difficulty ?? 1;
-  if (tier === 3 && usesGameplayRulesFrom("20261025-r55")) return difficulty - 2;
-  return [9, 6, 3, usesGameplayRulesFrom("20261017-r6") ? 1 : 0][tier]! * difficulty;
+  if (tier === 3) {
+    if (!usesGameplayRulesFrom("20261017-r6")) return 0;
+    if (usesGameplayRulesFrom("20261025-r55") && !usesGameplayRulesFrom("20261220-r73")) return difficulty - 2;
+  }
+  return [9, 6, 3, 1][tier] * (difficulty === 5 ? getExtremeCurse().illnessMultiplier : difficulty);
 }
 
 /** The first September is not charged; October settles the first completed month. */

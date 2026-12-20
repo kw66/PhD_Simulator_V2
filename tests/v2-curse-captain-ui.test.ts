@@ -45,7 +45,9 @@ describe("curse and captain UI", () => {
     account.curseDifficultyByRole = { "cursed-debt": 2 };
     const html = renderApp(createInitialState(), account);
     const nodes = html.split("<button").filter(part => part.includes("data-curse-difficulty="));
-    expect(nodes).toHaveLength(4);
+    expect(nodes).toHaveLength(5);
+    expect(nodes[4]).toContain('data-curse-difficulty="5"');
+    expect(nodes[4].split(">")[0]).not.toContain(" disabled");
     expect(nodes[1]).toContain("is-selected");
     expect(nodes[1].split(">")[0]).not.toContain(" disabled");
     expect(nodes[2].split(">")[0]).not.toContain(' disabled');

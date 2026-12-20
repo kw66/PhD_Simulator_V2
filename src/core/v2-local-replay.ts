@@ -2,6 +2,7 @@ import { createInitialState } from "./v2-engine";
 import { getRoleOptions } from "./v2-progression";
 import { normalizeAcademicArchive } from "./v2-rewinder-academic-record";
 import { normalizeRewinderArchive } from "./v2-rewinder";
+import { isCurseDifficulty } from "./v2-curse-difficulty";
 import { withGameplayRuleset } from "./v2-rule-context";
 import { AI_SLOT_IDS } from "./v2-ai-shop";
 import { executeReplayCommand, isRunReplay, replayStateDigest, type RunReplay } from "./v2-run-replay";
@@ -28,7 +29,7 @@ const forbiddenActions = new Set(["force-next-month", "restart-game", "reset-gam
 const payloadKeys = new Set([
   "rewinderAcademicArchive", "rewinderStartYear", "rewinderPaperSource", "rewinderCoffeeSource", "rewinderChairSource", "rewinderArchive",
   "rewinderCycleNumber", "rewinderPersonKey", "captainTagLevels", "curseDifficulty", "debtRepayment", "bonusTalentPoints",
-  "talentAllocation", "blockLinearEvents", "skipBranchEventIntro", "roleId", "paperId", "paperSlotIndex", "thesisPointIndex",
+  "talentAllocation", "blockLinearEvents", "skipBranchEventIntro", "roleId", "paperId", "topicId", "paperSlotIndex", "thesisPointIndex",
   "careerType", "paperActionType", "paperTarget", "journalTarget", "promotionId", "eventId", "eventChoiceId",
   "eventHistoryIndex", "relationshipId", "projectType", "delta", "dateDisplayMode", "shopItemId", "shopUpgradeId",
   "aiSlotId", "supportItemId", "investmentAmount",
@@ -36,7 +37,7 @@ const payloadKeys = new Set([
 // Record requires every supported promotion to be listed when the engine adds one.
 const promotionIds = { arxiv: true, github: true, xiaohongshu: true, quantum: true } satisfies Record<PaperPromotionId, true>;
 const enumFields: Record<string, readonly unknown[]> = {
-  rewinderPaperSource: ["current", "previous"], rewinderCoffeeSource: ["current", "previous"], rewinderChairSource: ["current", "previous"], curseDifficulty: [1, 2, 3, 4],
+  rewinderPaperSource: ["current", "previous"], rewinderCoffeeSource: ["current", "previous"], rewinderChairSource: ["current", "previous"],
   careerType: ["internet", "stateOwned", "civilService", "academic"], paperActionType: ["idea", "experiment", "writing"],
   paperTarget: ["A", "B", "C"], journalTarget: ["nature", "nmi", "pami"], promotionId: Object.keys(promotionIds),
   projectType: ["horizontal", "vertical"], dateDisplayMode: ["academic", "calendar"], aiSlotId: AI_SLOT_IDS,
@@ -71,6 +72,7 @@ function validatePayload(payload: Record<string, unknown>): void {
     // The button dispatcher includes all optional fields, including undefined debug fields.
     if (value === undefined) continue;
     if (!payloadKeys.has(key)) invalid(`未知操作参数 ${key}`);
+    if (key === "curseDifficulty") { if (!isCurseDifficulty(value)) invalid("诅咒难度错误"); continue; }
     if (enumFields[key]) { if (!enumFields[key]!.includes(value)) invalid(`操作参数 ${key}`); continue; }
     if (key === "roleId") { if (typeof value !== "string" || !roles.has(value)) invalid("角色错误"); continue; }
     if (key === "rewinderAcademicArchive") {

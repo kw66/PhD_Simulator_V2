@@ -1,4 +1,5 @@
 import { DATA_EPOCH, isCurrentDataEpoch } from "./v2-data-epoch";
+import { isCurseDifficulty } from "./v2-curse-difficulty";
 import { GAME_ACTION_IDS } from "./v2-action-ids";
 import { dispatchAction } from "./v2-engine";
 import { createAchievementRunProgress } from "./v2-achievement-runtime-types";
@@ -71,6 +72,12 @@ export function createRunReplay(initial: GameState, started: GameState, payload:
   };
 }
 
+function validReplayStart(command: ReplayCommand | undefined, ruleset: GameplayRuleset): boolean {
+  if (command?.kind !== "action" || command.actionId !== "start-game") return false;
+  const difficulty = command.payload.curseDifficulty;
+  return difficulty === undefined || withGameplayRuleset(command.ruleset ?? ruleset, () => isCurseDifficulty(difficulty));
+}
+
 export function isRunReplay(value: unknown): value is RunReplay {
   if (!value || typeof value !== "object" || !isCurrentDataEpoch(value)) return false;
   const record = value as RunReplay;
@@ -82,7 +89,7 @@ export function isRunReplay(value: unknown): value is RunReplay {
         && (command.ruleset === undefined || SUPPORTED_REPLAY_RULESETS.includes(command.ruleset))
         : command.kind === "action" && GAME_ACTION_IDS.includes(command.actionId) && !!command.payload && typeof command.payload === "object"
           && (command.ruleset === undefined || SUPPORTED_REPLAY_RULESETS.includes(command.ruleset))))
-    && record.commands[0]?.kind === "action" && record.commands[0].actionId === "start-game"
+    && validReplayStart(record.commands[0], record.ruleset)
     && Array.isArray(record.checkpoints) && record.checkpoints.every((point, index) => point
       && Number.isSafeInteger(point.index) && point.index > 0 && point.index <= record.commands.length
       && (index === 0 || point.index > record.checkpoints[index - 1]!.index)

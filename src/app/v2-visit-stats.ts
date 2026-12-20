@@ -1,3 +1,4 @@
+import { CURSE_DIFFICULTIES, isCurseDifficulty } from "../core/v2-curse-difficulty";
 import { CURSED_ROLE_IDS, isCursedRole, type CurseDifficulty } from "../core/v2-curse-system";
 import { getRoleOptions } from "../core/v2-progression";
 import type { Degree, EndingId, GamePhase, RoleId } from "../core/v2-types";
@@ -34,7 +35,7 @@ interface VisitSnapshot {
   games: number;
   todayGames: number;
   roles: Record<RoleId, RoleCounters>;
-  curseRoles?: Partial<Record<RoleId, Record<CurseDifficulty, RoleCounters>>>;
+  curseRoles?: Partial<Record<RoleId, Partial<Record<CurseDifficulty, RoleCounters>>>>;
 }
 interface VisitStatsOptions {
   recordVisit: boolean;
@@ -75,9 +76,11 @@ function parseSnapshot(value: unknown, day: string): VisitSnapshot {
     if (!data.curseRoles || typeof data.curseRoles !== "object" || Array.isArray(data.curseRoles)) throw new Error("Invalid curse statistics");
     curseRoles = {};
     for (const roleId of CURSED_ROLE_IDS) {
-      const ranks = {} as Record<CurseDifficulty, RoleCounters>;
-      for (const difficulty of [1, 2, 3, 4] as const) {
+      const ranks: Partial<Record<CurseDifficulty, RoleCounters>> = {};
+      for (const difficulty of CURSE_DIFFICULTIES) {
         const row = data.curseRoles[roleId]?.[difficulty];
+        // Older databases and cached responses only have difficulties 1–4.
+        if (difficulty === 5 && row === undefined) continue;
         if (!row || !count(row.games) || !count(row.finished) || !count(row.clears) || !count(row.phd)
           || row.phd > row.clears || row.clears > row.finished) throw new Error("Invalid curse difficulty statistics");
         ranks[difficulty] = { games: row.games, finished: row.finished, clears: row.clears, phd: row.phd };
@@ -191,10 +194,11 @@ export function createVisitStats(options: VisitStatsOptions) {
       }
       if (options.recordVisit && validRun && !result.disqualifiedByDebug && !client.isDebugRun(run)) {
         // Check deployment capability before adding metadata to receipt hashes.
-        if (result.curseDifficulty !== undefined && !getSnapshot()?.curseRoles) await refresh();
+        const difficulty = isCursedRole(result.roleId) ? result.curseDifficulty : undefined;
+        if (difficulty !== undefined && !getSnapshot()?.curseRoles?.[result.roleId]?.[difficulty]) await refresh();
         if (disposed) return;
         const payload = { p_day: getBeijingDay(now()), p_run_key: run, p_role_id: result.roleId,
-          ...(isCursedRole(result.roleId) && result.curseDifficulty !== undefined && getSnapshot()?.curseRoles ? { p_curse_difficulty: result.curseDifficulty } : {}) };
+          ...(difficulty !== undefined && getSnapshot()?.curseRoles?.[result.roleId]?.[difficulty] ? { p_curse_difficulty: difficulty } : {}) };
         if (started) client.enqueue("activity", run, "start", { ...payload, p_event: "start" });
         if (finished && result.ending && !result.disqualifiedByDebug) {
           client.enqueue("activity", run, "finish", { ...payload, p_event: "finish", p_ending: result.ending,
@@ -220,8 +224,8 @@ export function createVisitStats(options: VisitStatsOptions) {
         root.querySelectorAll(`[data-role-stat="${metric}"][data-role-id="${roleId}"]`).forEach((target) => {
           const raw = target.getAttribute?.("data-stat-curse-difficulty");
           const difficulty = Number(raw);
-          target.textContent = raw && [1, 2, 3, 4].includes(difficulty)
-            ? getRoleDisplayValues(roleId, difficulty as CurseDifficulty)[metric as "global-completed-runs" | "global-played-runs" | "phd-rate"] : value;
+          target.textContent = raw && isCurseDifficulty(difficulty)
+            ? getRoleDisplayValues(roleId, difficulty)[metric as "global-completed-runs" | "global-played-runs" | "phd-rate"] : value;
         });
       }
     },

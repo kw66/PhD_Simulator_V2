@@ -2,6 +2,7 @@ import { getRoleOptions } from "./v2-progression";
 import { DATA_EPOCH, isCurrentDataEpoch } from "./v2-data-epoch";
 import { isRunReplay, truncateRunReplay, verifyRunReplay, type RunReplay } from "./v2-run-replay";
 import type { GameState, RoleId } from "./v2-types";
+import { isCurseDifficulty } from "./v2-curse-difficulty";
 import { isCursedRole } from "./v2-curse-system";
 import { CAPTAIN_TAG_IDS } from "./v2-captain-state";
 import { isAcademicLongTermEquipment } from "./v2-rewinder-academic-validation";
@@ -138,7 +139,7 @@ function validState(value: unknown, roleId: RoleId): value is GameState {
   }
   if (isCursedRole(roleId)) {
     const curse = value.curseState;
-    if (!object(curse) || !Number.isInteger(curse.difficulty) || Number(curse.difficulty) < 1 || Number(curse.difficulty) > 4
+    if (!object(curse) || !isCurseDifficulty(curse.difficulty)
       || !Number.isFinite(curse.debt) || Number(curse.debt) < 0
       || !nonnegativeInteger(curse.lastSettledTotalMonths) || curse.lastSettledTotalMonths > Math.max(1, Number(value.totalMonths))
       || (roleId !== "cursed-debt" && curse.debt !== 0)) return false;
@@ -173,6 +174,10 @@ export function validateRunSaveRecord(value: unknown): value is RunSaveRecord {
     || !Array.isArray(value.months) || value.months.length > MAX_RUN_MONTH_SAVES) return false;
   if (value.replay !== undefined && (!isRunReplay(value.replay)
     || !Number.isSafeInteger(value.latest.replayIndex) || value.latest.replayIndex !== value.replay.commands.length)) return false;
+  if (value.replay && isCursedRole(roleId)) {
+    const start = value.replay.commands[0];
+    if (start?.kind !== "action" || (start.payload.curseDifficulty ?? 1) !== value.latest.state.curseState?.difficulty) return false;
+  }
   const months = new Set<number>();
   return value.months.every(snapshot => {
     if (!validSnapshot(snapshot, roleId) || snapshot.id !== `month:${snapshot.totalMonths}`

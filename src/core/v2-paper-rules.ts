@@ -9,7 +9,7 @@ import { getAcademicCalendarYear } from "./v2-calendar";
 import { getRoleTalentLevel } from "./v2-role-talent-state";
 import { getConferenceInfo } from "./v2-conference-catalog";
 import { pushLog, pushNoOpLog } from "./v2-engine-helpers";
-import { generatePaperTopic, type FixedPaperTopic } from "./v2-paper-topics";
+import { generatePaperTopic, getAvailablePaperTopics, type FixedPaperTopic } from "./v2-paper-topics";
 import { setPaperTotalScores } from "./v2-paper-collaboration";
 import {
   getBorderlineAcceptChance,
@@ -152,12 +152,18 @@ export function rerollPaperTopic(
   state: GameState,
   paperId: string,
   random: () => number = gameRandom,
+  topicId?: string,
 ): GameState {
   if (state.phase !== "playing") return state;
   const paperIndex = state.papers.findIndex((paper) => paper.id === paperId);
   const paper = paperIndex >= 0 ? state.papers[paperIndex] : null;
   if (!paper || !isZeroProgressDraft(paper)) return state;
-  const topic = generatePaperTopic(getAcademicCalendarYear(state.year, state.month), random);
+  const year = getAcademicCalendarYear(state.year, state.month);
+  const selected = topicId === undefined ? undefined : getAvailablePaperTopics(year).find(item => item.topicId === topicId);
+  // Reject unavailable directions before drawing a title. Legacy commands omit topicId.
+  if (topicId !== undefined && !selected) return state;
+  if (selected && paper.topicId === selected.topicId && paper.heatMultiplier === selected.heatMultiplier) return state;
+  const topic = generatePaperTopic(year, random, selected);
   return {
     ...state,
     papers: state.papers.map((entry, index) => index === paperIndex ? { ...entry, ...topic } : entry),

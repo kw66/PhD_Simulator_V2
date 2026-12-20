@@ -474,13 +474,29 @@ function getAnnualTopicHeat(topic: PaperTopicDefinition, yearIndex: number): num
   return multipliers[hash % multipliers.length]!;
 }
 
+// The picker and the random draw share the same annual pool and calendar cutoffs.
+const annualTopics = TOPIC_YEARS.map((_, yearIndex) => {
+  const active = PAPER_TOPICS.filter(topic => topic.tiers[yearIndex] !== null);
+  const options = active.map(topic => {
+    const heatMultiplier = getAnnualTopicHeat(topic, yearIndex);
+    return Object.freeze({ topicId: topic.id, topicLabel: topic.label, heatMultiplier,
+      prepublicationDecayRate: Number((heatMultiplier * 0.1).toFixed(3)) });
+  });
+  // Never sort the draw pool: existing seeds rely on its original order.
+  return { active, options: Object.freeze(options.sort((a, b) => a.heatMultiplier - b.heatMultiplier)) };
+});
+
+export function getAvailablePaperTopics(calendarYear: number): readonly Readonly<FixedPaperTopic>[] {
+  return annualTopics[getYearIndex(calendarYear)]!.options;
+}
+
 export function generatePaperTopic(
   calendarYear: number,
   random: () => number = gameRandom,
   fixedTopic?: Pick<FixedPaperTopic, "topicId"> & Partial<FixedPaperTopic>,
 ): GeneratedPaperTopic {
   const yearIndex = getYearIndex(calendarYear);
-  const activeTopics = PAPER_TOPICS.filter((topic) => topic.tiers[yearIndex] !== null);
+  const activeTopics = annualTopics[yearIndex]!.active;
   let topic: PaperTopicDefinition;
   let heatMultiplier: number;
   if (usesGameplayRulesFrom("20261022-r23")) {

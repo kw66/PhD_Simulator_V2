@@ -45,6 +45,7 @@ import { renderCaptainTags } from "./v2-render-captain-tags";
 import { renderRewinderPreview } from "./v2-render-rewinder";
 import { getNextRewinderCycleNumber } from "../core/v2-rewinder-cycle";
 import { getAvailableAcademicYears } from "../core/v2-rewinder-academic";
+import { CURSE_DIFFICULTY_NAMES } from "../core/v2-curse-difficulty";
 import { getSelectedCurseDifficulty, getUnlockedCurseDifficulty } from "../core/v2-curse-progress";
 import { isCursedRole } from "../core/v2-curse-system";
 import { ENABLE_LOCAL_PLAYGROUND } from "../core/v2-development-flags";
@@ -561,8 +562,7 @@ export function renderDesignedGrowthBoard(roleId: keyof typeof DESIGNED_TALENT_T
   const activeIndex = Number.isInteger(selectedNodeIndex) && selectedNodeIndex >= 0 && selectedNodeIndex < nodes.length
     ? selectedNodeIndex : 0;
   const exclusiveChallenge = nodes.every((node) => node.challenge);
-  const challengeDifficultyNames = ["简单", "中等", "困难", "地狱"];
-  const nodeLabel = (node: DesignedTalentNode) => node.fixed ? "固定生效" : node.challenge ? challengeDifficultyNames[node.tier] : `${node.cost}天赋点`;
+  const nodeLabel = (node: DesignedTalentNode) => node.fixed ? "固定生效" : node.challenge ? CURSE_DIFFICULTY_NAMES[node.tier] : `${node.cost}天赋点`;
   const points = allocation && level !== undefined ? getTalentPointBalance(roleId, level, allocation, bonusPoints) : null;
   return `
     <section class="lobby-profile-growth-card lobby-profile-section is-designed-growth-card">
@@ -576,13 +576,14 @@ export function renderDesignedGrowthBoard(roleId: keyof typeof DESIGNED_TALENT_T
             ${nodes.map((node, index) => `
               <button class="lobby-talent-tree-node${index === activeIndex ? " is-selected" : ""}${node.fixed ? " is-fixed" : ""}" type="button" data-ui-talent-tree-node="0-${index}" ${node.challenge ? `data-curse-difficulty="${node.tier + 1}"` : `data-talent-id="${node.id}"`} data-tier="${node.fixed ? "fixed" : node.tier}" data-fixed="${node.fixed ? "true" : "false"}" aria-label="${escapeHtml(`${node.name}：${node.effect}，${nodeLabel(node)}${node.challenge || isRoleTalentImplemented(roleId) ? "" : "，仅预览"}`)}" aria-pressed="${index === activeIndex}" style="grid-column:${node.column};grid-row:${node.row}" data-cost="${node.cost}" data-initial-level="${node.initialLevel ?? 0}" data-prerequisite-ids="${node.prerequisiteIds.join(" ")}" data-current-level="${allocation?.[node.id] ?? node.initialLevel ?? 0}">
                 <span class="lobby-talent-tree-node-ring"><i data-lucide="${node.icon}" aria-hidden="true"></i></span>
+                ${node.challenge ? `<span class="curse-difficulty-label" aria-hidden="true">${CURSE_DIFFICULTY_NAMES[node.tier]}</span>` : ""}
                 ${node.fixed || node.challenge ? "" : `<span class="lobby-normal-tree-node-level">${allocation?.[node.id] ?? node.initialLevel ?? 0}/${node.maxLevel}</span>`}
               </button>
             `).join("")}
             <div class="lobby-normal-tree-details" aria-live="polite">
               ${nodes.map((node, index) => `
                 <div class="lobby-normal-tree-detail" data-detail-index="${index}"${index === activeIndex ? "" : " hidden"}>
-                  <div class="lobby-normal-tree-detail-heading"><strong>${escapeHtml(node.name)}${node.challenge ? `（${challengeDifficultyNames[node.tier]}）` : ""}</strong></div>
+                  <div class="lobby-normal-tree-detail-heading"><strong>${escapeHtml(node.name)}${node.challenge ? `（${CURSE_DIFFICULTY_NAMES[node.tier]}）` : ""}</strong></div>
                   <p>${escapeHtml(node.effect)}${node.hint ? ` <span class="lobby-normal-tree-detail-hint" role="note" tabindex="0" aria-label="查看补充说明" data-relationship-tooltip data-tooltip="${escapeHtml(node.hint)}"><i data-lucide="info" aria-hidden="true"></i></span>` : ""}${node.challenge ? "" : `<span class="lobby-normal-tree-detail-cost">${nodeLabel(node)}</span>`}</p>
                 </div>
               `).join("")}

@@ -7,6 +7,7 @@ import { buildBuffDisplayBuckets } from "../src/app/v2-render-buffs";
 import { buildFutureTodoPreviewItems, renderRelationTalentCard } from "../src/app/v2-render-play";
 import { createDefaultAccountProfile } from "../src/core/v2-lobby";
 import { getRoleOptions } from "../src/core/v2-progression";
+import { EXTREME_CURSE } from "../src/core/v2-curse-difficulty";
 import { isCursedRole } from "../src/core/v2-curse-system";
 import { createAiShopState, getAiModelForTotalMonths } from "../src/core/v2-ai-shop";
 import { activateInternship, activateRemoteInternship } from "../src/core/v2-internship-system";
@@ -1141,20 +1142,20 @@ describe("v2 render lobby shell", () => {
   });
 
   it.each([
-    ["cursed-frail", ["+9%、+6%、+3%、-1%", "+18%、+12%、+6%、0%", "+27%、+18%、+9%、+1%", "+36%、+24%、+12%、+2%"]],
-    ["special-fading-genius", ["初始科研20；每月科研-0.5", "初始科研18；每月科研-0.5", "初始科研16；每月科研-0.5", "初始科研14；每月科研-0.5"]],
-    ["special-finite-life", ["总SAN 300；不可回复", "总SAN 240；不可回复", "总SAN 200；不可回复", "总SAN 180；不可回复"]],
-    ["cursed-debt", ["初始债务10；月利率2%", "初始债务20；月利率2%", "初始债务30；月利率2%", "初始债务40；月利率2%"]],
-  ] as const)("renders %s as four mutually exclusive curse choices", (roleId, effects) => {
+    ["cursed-frail", ["+9%、+6%、+3%、+1%", "+18%、+12%、+6%、+2%", "+27%、+18%、+9%、+3%", "+36%、+24%、+12%、+4%", [9, 6, 3, 1].map(n => "+" + n * EXTREME_CURSE.illnessMultiplier + "%").join("、")]],
+    ["special-fading-genius", ["初始科研20；每月科研-0.5", "初始科研18；每月科研-0.5", "初始科研16；每月科研-0.5", "初始科研14；每月科研-0.5", "初始科研" + EXTREME_CURSE.research + "；每月科研-0.5"]],
+    ["special-finite-life", ["总SAN 300；不可回复", "总SAN 240；不可回复", "总SAN 200；不可回复", "总SAN 180；不可回复", "总SAN " + EXTREME_CURSE.san + "；不可回复"]],
+    ["cursed-debt", ["初始债务10；月利率2%", "初始债务20；月利率2%", "初始债务30；月利率2%", "初始债务40；月利率2%", "初始债务" + EXTREME_CURSE.debt + "；月利率2%"]],
+  ] as const)("renders %s as five mutually exclusive curse choices", (roleId, effects) => {
     const account = createDefaultAccountProfile();
     account.selectedLobbyRoleId = roleId;
     const html = renderApp(createInitialState(), account);
     expect(html).toContain("data-selection-mode=\"exclusive\"");
-    expect(html.match(/data-ui-talent-tree-node="0-\d+"/g)).toHaveLength(4);
+    expect(html.match(/data-ui-talent-tree-node="0-\d+"/g)).toHaveLength(5);
     expect(html.split('class="lobby-profile-growth-card')[1]?.match(/<path d=/g) ?? null).toBeNull();
     expect(html).not.toContain('class="lobby-normal-tree-node-level"');
     expect(html).not.toContain("前一难度博士毕业后解锁下一难度");
-    for (const difficulty of ["简单", "中等", "困难", "地狱"]) expect(html).toContain(`（${difficulty}）</strong>`);
+    for (const difficulty of ["简单", "中等", "困难", "地狱", "极限"]) expect(html).toContain(`（${difficulty}）</strong>`);
     expect(html).not.toContain('最高难度博士毕业：');
     for (const effect of effects) {
       expect(html).toContain(effect);

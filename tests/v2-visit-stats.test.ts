@@ -23,7 +23,7 @@ function createStorage() {
     setItem: (key: string, value: string) => { values.set(key, value); } };
 }
 
-function createBackend() {
+function createBackend(legacyDifficulties = false) {
   const rows = new Map<string, Activity>();
   let loseAck = false;
   let failRead = false;
@@ -54,7 +54,7 @@ function createBackend() {
     return Response.json({ version: 2, epoch: DATA_EPOCH, day: payload.p_day, views: visits.length, todayViews: visits.filter((row) => row.p_day === payload.p_day).length,
       visitors: new Set(visits.map((row) => row.p_visitor_id)).size,
       todayVisitors: new Set(visits.filter((row) => row.p_day === payload.p_day).map((row) => row.p_visitor_id)).size,
-      curseRoles: Object.fromEntries(CURSED_ROLE_IDS.map(role => [role, Object.fromEntries([1,2,3,4].map(rank => [rank, { games: 0, finished: 0, clears: 0, phd: 0 }]))])),
+      curseRoles: Object.fromEntries(CURSED_ROLE_IDS.map(role => [role, Object.fromEntries((legacyDifficulties ? [1,2,3,4] : [1,2,3,4,5]).map(rank => [rank, { games: 0, finished: 0, clears: 0, phd: 0 }]))])),
       games: starts.length, todayGames: starts.filter((row) => row.p_day === payload.p_day).length, roles });
   });
   return { rows, fetch, loseNextAck: () => { loseAck = true; }, failReads: () => { failRead = true; } };
@@ -92,30 +92,46 @@ afterEach(() => {
 });
 
 describe("kwgame activity statistics", () => {
-  it("reads four independent curse difficulties without treating legacy totals as a difficulty", async () => {
-    const curseRoles = Object.fromEntries(CURSED_ROLE_IDS.map(role => [role, Object.fromEntries([1,2,3,4].map(rank =>
+  it("reads five independent curse difficulties without treating legacy totals as a difficulty", async () => {
+    const curseRoles = Object.fromEntries(CURSED_ROLE_IDS.map(role => [role, Object.fromEntries([1,2,3,4,5].map(rank =>
       [rank, { games: rank * 10, finished: rank * 4, clears: rank * 2, phd: rank }]))]));
     const stats = create({ recordVisit: false, storage: createStorage(), fetch: vi.fn<typeof fetch>().mockResolvedValue(Response.json(summary({ curseRoles }))) });
     await stats.load();
-    for (const role of CURSED_ROLE_IDS) for (const rank of [1,2,3,4] as const) {
+    for (const role of CURSED_ROLE_IDS) for (const rank of [1,2,3,4,5] as const) {
       expect(stats.getRoleDisplayValues(role, rank)).toEqual({ "global-played-runs": String(rank * 10), "global-completed-runs": String(rank * 2), "phd-rate": "25.0%" });
     }
+    const extreme = { textContent: "", getAttribute: (name: string) => name === "data-stat-curse-difficulty" ? "5" : null };
+    stats.render({ querySelectorAll: (selector: string) =>
+      selector === '[data-role-stat="global-played-runs"][data-role-id="cursed-debt"]' ? [extreme] : [] } as unknown as ParentNode);
+    expect(extreme.textContent).toBe("50");
     const legacy = create({ recordVisit: false, storage: createStorage(), fetch: vi.fn<typeof fetch>().mockResolvedValue(Response.json(summary())) });
     await legacy.load();
     expect(legacy.getRoleDisplayValues("cursed-debt", 4)["global-played-runs"]).toBe("--");
   });
 
-  it("uploads the run difficulty on starts and finalization, including queued retry", async () => {
+  it("omits unsupported difficulty metadata on older databases without showing combined statistics", async () => {
+    const backend = createBackend(true);
+    const stats = create({ recordVisit: true, storage: createStorage(), fetch: backend.fetch });
+    const runKey = JSON.stringify([125, "cursed-debt"]);
+    await stats.trackGamePhase("playing", { roleId: "cursed-debt", ending: null, runKey, curseDifficulty: 5 });
+    await stats.flush();
+    expect(backend.rows.get(`start:${runKey}`)).toMatchObject({ p_role_id: "cursed-debt" });
+    expect(backend.rows.get(`start:${runKey}`)).not.toHaveProperty("p_curse_difficulty");
+    expect(stats.getRoleDisplayValues("cursed-debt", 4)["global-played-runs"]).toBe("0");
+    expect(stats.getRoleDisplayValues("cursed-debt", 5)["global-played-runs"]).toBe("--");
+  });
+
+  it.each([4, 5] as const)("uploads difficulty %i on starts and finalization, including queued retry", async difficulty => {
     const backend = createBackend();
     const storage = createStorage();
     const stats = create({ recordVisit: true, storage, fetch: backend.fetch });
     const runKey = JSON.stringify([123, "cursed-debt"]);
-    await stats.trackGamePhase("playing", { roleId: "cursed-debt", ending: null, runKey, curseDifficulty: 4 });
+    await stats.trackGamePhase("playing", { roleId: "cursed-debt", ending: null, runKey, curseDifficulty: difficulty });
     await stats.flush();
-    await stats.trackGamePhase("finished", { roleId: "cursed-debt", ending: "phd", runKey, curseDifficulty: 4, finalized: true });
+    await stats.trackGamePhase("finished", { roleId: "cursed-debt", ending: "phd", runKey, curseDifficulty: difficulty, finalized: true });
     await stats.flush();
-    expect(backend.rows.get(`start:${runKey}`)).toMatchObject({ p_curse_difficulty: 4 });
-    expect(backend.rows.get(`finish:${runKey}`)).toMatchObject({ p_curse_difficulty: 4 });
+    expect(backend.rows.get(`start:${runKey}`)).toMatchObject({ p_curse_difficulty: difficulty });
+    expect(backend.rows.get(`finish:${runKey}`)).toMatchObject({ p_curse_difficulty: difficulty });
     expect(backend.rows.size).toBe(2);
   });
 

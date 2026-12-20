@@ -1,4 +1,5 @@
 import type { RoleId } from "./v2-types";
+import { EXTREME_CURSE, getExtremeCurse } from "./v2-curse-difficulty";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { MAX_ROLE_LEVEL, ROLE_INITIAL_TALENT_POINTS, ROLE_TALENT_POINTS_PER_LEVEL } from "./v2-role-experience";
 import { LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD } from "./v2-lab-project-constants";
@@ -345,11 +346,22 @@ export const SOCIAL_REVERSED_TALENT_NODES: readonly DesignedTalentNode[] = [
     effect: "每篇参与的同学论文首次被拒，与该同学默契+1/级", prerequisiteIds: ["senior-event-focus"] },
 ];
 
+function extremeEffects(values: ReturnType<typeof getExtremeCurse>) {
+  return {
+    "cursed-frail": `疾病概率：${[9, 6, 3, 1].map(delta => `+${delta * values.illnessMultiplier}%`).join("、")}`,
+    "special-fading-genius": `初始科研${values.research}；每月科研-0.5`,
+    "special-finite-life": `总SAN ${values.san}；不可回复`,
+    "cursed-debt": `初始债务${values.debt}；月利率2%`,
+  };
+}
+const currentExtremeEffects = extremeEffects(EXTREME_CURSE);
+
 export const FRAIL_TALENT_NODES = [
-  { id: "illness-surface", name: "病在腠理", icon: "skull", tier: 0, column: "1", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+9%、+6%、+3%、-1%", prerequisiteIds: [], challenge: true },
-  { id: "illness-skin", name: "病入肌肤", icon: "skull", tier: 1, column: "2", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+18%、+12%、+6%、0%", prerequisiteIds: [], challenge: true },
-  { id: "illness-organs", name: "病入脏腑", icon: "skull", tier: 2, column: "3", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+27%、+18%、+9%、+1%", prerequisiteIds: [], challenge: true },
-  { id: "illness-terminal", name: "病入膏肓", icon: "skull", tier: 3, column: "4", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+36%、+24%、+12%、+2%", prerequisiteIds: [], challenge: true },
+  { id: "illness-surface", name: "病在腠理", icon: "skull", tier: 0, column: "1", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+9%、+6%、+3%、+1%", prerequisiteIds: [], challenge: true },
+  { id: "illness-skin", name: "病入肌肤", icon: "skull", tier: 1, column: "2", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+18%、+12%、+6%、+2%", prerequisiteIds: [], challenge: true },
+  { id: "illness-organs", name: "病入脏腑", icon: "skull", tier: 2, column: "3", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+27%、+18%、+9%、+3%", prerequisiteIds: [], challenge: true },
+  { id: "illness-terminal", name: "病入膏肓", icon: "skull", tier: 3, column: "4", row: "2", maxLevel: 1, cost: 0, effect: "疾病概率：+36%、+24%、+12%、+4%", prerequisiteIds: [], challenge: true },
+  { id: "illness-extreme", name: "绝处求生", icon: "skull", tier: 4, column: "5", row: "2", maxLevel: 1, cost: 0, effect: currentExtremeEffects["cursed-frail"], prerequisiteIds: [], challenge: true },
 ] as const satisfies readonly DesignedTalentNode[];
 
 export const FADING_GENIUS_TALENT_NODES = [
@@ -357,6 +369,7 @@ export const FADING_GENIUS_TALENT_NODES = [
   { id: "fading-genius-17", name: "思绪渐乱", icon: "skull", tier: 1, column: "2", row: "2", maxLevel: 1, cost: 0, effect: "初始科研18；每月科研-0.5", prerequisiteIds: [], challenge: true },
   { id: "fading-genius-14", name: "旧识渐失", icon: "skull", tier: 2, column: "3", row: "2", maxLevel: 1, cost: 0, effect: "初始科研16；每月科研-0.5", prerequisiteIds: [], challenge: true },
   { id: "fading-genius-11", name: "才思将尽", icon: "skull", tier: 3, column: "4", row: "2", maxLevel: 1, cost: 0, effect: "初始科研14；每月科研-0.5", prerequisiteIds: [], challenge: true },
+  { id: "fading-genius-extreme", name: "江郎才尽", icon: "skull", tier: 4, column: "5", row: "2", maxLevel: 1, cost: 0, effect: currentExtremeEffects["special-fading-genius"], prerequisiteIds: [], challenge: true },
 ] as const satisfies readonly DesignedTalentNode[];
 
 export const FINITE_LIFE_TALENT_NODES = [
@@ -364,6 +377,7 @@ export const FINITE_LIFE_TALENT_NODES = [
   { id: "finite-life-300", name: "时日渐短", icon: "skull", tier: 1, column: "2", row: "2", maxLevel: 1, cost: 0, effect: "总SAN 240；不可回复", prerequisiteIds: [], challenge: true },
   { id: "finite-life-200", name: "暮色渐深", icon: "skull", tier: 2, column: "3", row: "2", maxLevel: 1, cost: 0, effect: "总SAN 200；不可回复", prerequisiteIds: [], challenge: true },
   { id: "finite-life-100", name: "命悬一线", icon: "skull", tier: 3, column: "4", row: "2", maxLevel: 1, cost: 0, effect: "总SAN 180；不可回复", prerequisiteIds: [], challenge: true },
+  { id: "finite-life-extreme", name: "油尽灯枯", icon: "skull", tier: 4, column: "5", row: "2", maxLevel: 1, cost: 0, effect: currentExtremeEffects["special-finite-life"], prerequisiteIds: [], challenge: true },
 ] as const satisfies readonly DesignedTalentNode[];
 
 export const DEBT_TALENT_NODES = [
@@ -371,6 +385,7 @@ export const DEBT_TALENT_NODES = [
   { id: "debt-80", name: "入不敷出", icon: "skull", tier: 1, column: "2", row: "2", maxLevel: 1, cost: 0, effect: "初始债务20；月利率2%", prerequisiteIds: [], challenge: true },
   { id: "debt-100", name: "债台高筑", icon: "skull", tier: 2, column: "3", row: "2", maxLevel: 1, cost: 0, effect: "初始债务30；月利率2%", prerequisiteIds: [], challenge: true },
   { id: "debt-120", name: "泥足深陷", icon: "skull", tier: 3, column: "4", row: "2", maxLevel: 1, cost: 0, effect: "初始债务40；月利率2%", prerequisiteIds: [], challenge: true },
+  { id: "debt-extreme", name: "债重如山", icon: "skull", tier: 4, column: "5", row: "2", maxLevel: 1, cost: 0, effect: currentExtremeEffects["cursed-debt"], prerequisiteIds: [], challenge: true },
 ] as const satisfies readonly DesignedTalentNode[];
 
 const ROLE_TALENT_NODES = {
@@ -392,25 +407,41 @@ const ROLE_TALENT_NODES = {
   "social-reversed": SOCIAL_REVERSED_TALENT_NODES,
 } as const;
 
-export function getDesignedTalentNodes(roleId: RoleId): readonly DesignedTalentNode[] | null {
+function getCurseTalentNodes(roleId: "cursed-frail" | "special-fading-genius" | "special-finite-life" | "cursed-debt"): readonly DesignedTalentNode[] {
+  const nodes = ROLE_TALENT_NODES[roleId];
+  if (usesGameplayRulesFrom("20261220-r75")) return nodes;
+  if (usesGameplayRulesFrom("20261220-r74")) {
+    const effect = extremeEffects(getExtremeCurse())[roleId];
+    return nodes.map(node => node.column === "5" ? { ...node, effect } : node);
+  }
+  const legacy: readonly DesignedTalentNode[] = nodes.slice(0, 4);
+  if (roleId === "cursed-frail" && usesGameplayRulesFrom("20261025-r55") && !usesGameplayRulesFrom("20261220-r73")) {
+    return legacy.map((node, index) => ({ ...node,
+      effect: `疾病概率：+${9 * (index + 1)}%、+${6 * (index + 1)}%、+${3 * (index + 1)}%、${["-1", "0", "+1", "+2"][index]}%` }));
+  }
   if (!usesGameplayRulesFrom("20261025-r55")) {
-    if (roleId === "cursed-frail") return FRAIL_TALENT_NODES.map((node, index) => ({ ...node,
-      effect: `疾病概率：+${9 * (index + 1)}%、+${6 * (index + 1)}%、+${3 * (index + 1)}%、+${index + 1}%` }));
-    if (roleId === "special-fading-genius") return FADING_GENIUS_TALENT_NODES.map((node, index) => ({ ...node,
+    if (roleId === "special-fading-genius") return legacy.map((node, index) => ({ ...node,
       effect: `初始科研${[18, 16, 14, 12][index]}；每月科研-0.5` }));
-    if (roleId === "special-finite-life") return FINITE_LIFE_TALENT_NODES.map((node, index) => ({ ...node,
+    if (roleId === "special-finite-life") return legacy.map((node, index) => ({ ...node,
       effect: `总SAN ${[300, 200, 120, 80][index]}；不可回复` }));
-    if (roleId === "cursed-debt") return DEBT_TALENT_NODES.map((node, index) => ({ ...node,
+    if (roleId === "cursed-debt") return legacy.map((node, index) => ({ ...node,
       effect: `初始债务${[60, 80, 100, 120][index]}；月利率2%` }));
   }
-  if (roleId === "special-finite-life" && !usesGameplayRulesFrom("20261120-r66")) return FINITE_LIFE_TALENT_NODES.map((node, index) => ({ ...node,
+  if (roleId === "special-finite-life" && !usesGameplayRulesFrom("20261120-r66")) return legacy.map((node, index) => ({ ...node,
     effect: `总SAN ${[300, 200, 150, 100][index]}；不可回复` }));
-  if (roleId === "cursed-debt" && !usesGameplayRulesFrom("20261120-r66")) return DEBT_TALENT_NODES.map((node, index) => ({ ...node,
+  if (roleId === "cursed-debt" && !usesGameplayRulesFrom("20261120-r66")) return legacy.map((node, index) => ({ ...node,
     effect: `初始债务${[50, 70, 90, 110][index]}；月利率2%` }));
-  if (roleId === "special-finite-life" && !usesGameplayRulesFrom("20261120-r67")) return FINITE_LIFE_TALENT_NODES.map((node, index) => ({ ...node,
+  if (roleId === "special-finite-life" && !usesGameplayRulesFrom("20261120-r67")) return legacy.map((node, index) => ({ ...node,
     effect: `总SAN ${[300, 200, 150, 120][index]}；不可回复` }));
-  if (roleId === "cursed-debt" && !usesGameplayRulesFrom("20261120-r67")) return DEBT_TALENT_NODES.map((node, index) => ({ ...node,
+  if (roleId === "cursed-debt" && !usesGameplayRulesFrom("20261120-r67")) return legacy.map((node, index) => ({ ...node,
     effect: `初始债务${[30, 50, 70, 90][index]}；月利率2%` }));
+  return legacy;
+}
+
+export function getDesignedTalentNodes(roleId: RoleId): readonly DesignedTalentNode[] | null {
+  if (roleId === "cursed-frail" || roleId === "special-fading-genius" || roleId === "special-finite-life" || roleId === "cursed-debt") {
+    return getCurseTalentNodes(roleId);
+  }
   if (roleId === "rich-reversed" && !usesGameplayRulesFrom("20261023-r45")) return R44_RICH_REVERSED_TALENT_NODES;
   if (roleId === "rich-reversed" && !usesGameplayRulesFrom("20261023-r46")) return R52_RICH_REVERSED_TALENT_NODES.map(node => node.id === "coin-game"
     ? { ...node, effect: R44_RICH_REVERSED_TALENT_NODES.find(old => old.id === node.id)!.effect } : node);

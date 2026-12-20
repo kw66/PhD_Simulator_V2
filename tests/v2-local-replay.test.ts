@@ -45,6 +45,38 @@ function fixture(extraCommands = 0) {
   return { replay, state, states, recording: captureReplayRecording(replay, state, { id: "test-replay", now: "2026-10-21T00:00:00Z" }) };
 }
 describe("local replay simulation", () => {
+  it("accepts extreme starts only under rules that support them", async () => {
+    const initial = createInitialState();
+    initial.randomState = { seed: 1700000000, cursor: 0 };
+    const payload = { roleId: "cursed-frail", curseDifficulty: 5 } as const;
+    const started = executeReplayCommand(initial, { kind: "action", actionId: "start-game", payload });
+    const replay = createRunReplay(initial, started, payload);
+    const saved = captureReplayRecording(replay, started);
+    const verified = await verifyReplayRecording(parseReplayRecording(serializeReplayRecording(saved)));
+    expect(verified.curseState?.difficulty).toBe(5);
+    saved.replay.commands[0]!.ruleset = "20261220-r73";
+    expect(() => parseReplayRecording(JSON.stringify(saved))).toThrow();
+  });
+
+  it("replays a selected paper direction after a legacy random reroll", async () => {
+    const { replay, state } = fixture();
+    let current = state;
+    function act(command: ReplayCommand) {
+      replay.commands.push(command);
+      current = executeReplayCommand(current, command, replay.ruleset);
+    }
+    act({ kind: "action", actionId: "create-paper", payload: { paperSlotIndex: 0 } });
+    const paperId = current.papers[0]!.id;
+    act({ kind: "action", actionId: "reroll-paper-topic", payload: { paperId }, ruleset: "20261213-r71" });
+    const topicId = current.papers[0]!.topicId === "image-classification" ? "object-detection" : "image-classification";
+    act({ kind: "action", actionId: "reroll-paper-topic", payload: { paperId, topicId } });
+    expect(current.papers[0]!.topicId).toBe(topicId);
+    const saved = serializeReplayRecording(captureReplayRecording(replay, current));
+    const verified = await verifyReplayRecording(parseReplayRecording(saved));
+    expect(verified.papers).toEqual(current.papers);
+    expect(verified.randomState).toEqual(current.randomState);
+  });
+
   it("accepts browser dispatcher optional fields but rejects actual debug payloads", async () => {
     const initial = createInitialState(); initial.randomState = createGameRandomState();
     expect(Number.isInteger(initial.randomState.seed) && initial.randomState.seed >= 0 && initial.randomState.seed <= 0xffffffff).toBe(true);

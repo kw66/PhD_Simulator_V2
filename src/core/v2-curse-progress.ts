@@ -1,9 +1,10 @@
-﻿import { isCursedRole, normalizeCurseDifficulty, type CurseDifficulty } from "./v2-curse-system";
+﻿import { CURSE_DIFFICULTIES } from "./v2-curse-difficulty";
+import { isCursedRole, normalizeCurseDifficulty, type CurseDifficulty } from "./v2-curse-system";
 import type { AccountProfile, GameState, RoleId } from "./v2-types";
 
-/** All four difficulties are available; role ownership still gates starting a run. */
+/** All difficulties are available; role ownership still gates starting a run. */
 export function getUnlockedCurseDifficulty(_account: AccountProfile, roleId: RoleId): CurseDifficulty {
-  return isCursedRole(roleId) ? 4 : 1;
+  return isCursedRole(roleId) ? CURSE_DIFFICULTIES.length : 1;
 }
 
 export function getSelectedCurseDifficulty(account: AccountProfile, roleId: RoleId): CurseDifficulty {
@@ -23,7 +24,7 @@ export function settleCurseDifficultyProgress(account: AccountProfile, state: Ga
   if (state.phase !== "finished" || state.ending !== "phd" || !isCursedRole(roleId)
     || !state.curseState || !account.roleProgress[roleId].unlocked) return account;
   const unlocked = getUnlockedCurseDifficulty(account, roleId);
-  if (unlocked >= 4 || state.curseState.difficulty !== unlocked) return account;
+  if (unlocked >= CURSE_DIFFICULTIES.length || state.curseState.difficulty !== unlocked) return account;
   return { ...account, curseDifficultyUnlocked: { ...account.curseDifficultyUnlocked,
     [roleId]: (unlocked + 1) as CurseDifficulty } };
 }

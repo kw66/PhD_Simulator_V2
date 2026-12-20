@@ -11,24 +11,30 @@ export interface GameAnnouncement {
 
 export const GAME_ANNOUNCEMENTS: readonly GameAnnouncement[] = [
   {
+    date: "2026-12-20",
+    title: "诅咒角色开放极限难度，AI 读研大赛出榜",
+    changes: [
+      { category: "更新", title: "地狱之上，还有「极限」", description: "四个诅咒角色都能直接选第五档，不用先通关地狱。在极限难度博士毕业，可点亮该角色的Ⅴ级成就。切换难度可查看各档的游玩与毕业统计。" },
+      { category: "平衡", title: "80 点 SAN，够读完一个博士吗？", description: "极限难度下，有限人生全程只有 80 点 SAN，无法恢复。天才迟暮初始科研能力为 7.5，寒门负重入学就欠 70 金币，月利率仍为 2%。" },
+      { category: "平衡", title: "体弱多病也要留意高 SAN", description: "从简单到极限，每月疾病概率增幅分别为基础值的 1、2、3、4、12 倍。极限档即使 SAN 达到 18，每月也会增加 12 个百分点。SAN 低于 6 时，疾病概率直接升到 100%。" },
+      {
+        category: "更新", title: "🏆 首届 AI 读研大赛成绩公布",
+        description: "GPT-6.3 Astra 用「大多数」零天赋开局，100 局全部博士毕业，平均科研分 33.03。你也可以下载挑战包，让自己的 AI 试试。",
+        readmeLink: { anchor: "ai-grad-cup", label: "看榜单，下载挑战包 ↗" },
+      },
+    ],
+  },
+  {
     date: "2026-12-14",
     title: "首届 AI 读研大赛与文案润色",
     changes: [
       {
         category: "更新", title: "🏆 首届 AI 读研大赛开赛",
-        description: "给 AI 60 分钟读源码、写策略。用「大多数」零天赋开局，100 局里能拿几次博士学位？全部成绩核验后，博士毕业率和平均科研分将分别出榜。",
+        description: "给 AI 60 分钟读源码、写策略。用「大多数」零天赋开局，100 局里能拿几次博士学位？按百局平均科研分排名，未博士毕业的局计 0 分。",
         readmeLink: { anchor: "ai-grad-cup", label: "查看赛制与成绩发布页 ↗" },
       },
       { category: "优化", title: "Gemini 4 参与文案润色", description: "这次请 Gemini 4 Neon 和 Hydrogen 分别校对，Neon 再做匿名复审，最后由 Codex 对照游戏规则修改了 48 处文案。比如，约会时的最后一块🍰蛋糕终于不用推两遍了。" },
       { category: "修复", title: "毕业、实习与报销提示", description: "欠债延毕会显示未结清的债务。已有实习安排时，导师约谈不再提示重复申请。免费 AI 不再显示为经费报销，本月和下月的报销次数也会分开说明。" },
-    ],
-  },
-  {
-    date: "2026-12-11",
-    title: "诅咒四难度自由挑战",
-    changes: [
-      { category: "更新", title: "四个难度直接开放", description: "体弱多病、天才迟暮、有限人生和寒门负重的简单、中等、困难、地狱难度均可直接选择，无需逐级毕业解锁。可以先查看各难度挑战，也可以直接挑战地狱。" },
-      { category: "更新", title: "全球统计按难度分别展示", description: "诅咒角色的全球游玩、全球通关和博士率随所选难度切换，仅计入已记录难度的对局；没有难度记录的历史对局保留在总量中，不混入任何难度。" },
     ],
   },
   {

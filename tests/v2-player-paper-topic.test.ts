@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { dispatchAction } from "../src/core/v2-engine";
 import { createDraftPaper, rerollPaperTopic } from "../src/core/v2-paper-rules";
+import { getAvailablePaperTopics } from "../src/core/v2-paper-topics";
 import { getPreferredPaperTopicId } from "../src/core/v2-player-paper-topic";
 import { withGameplayRuleset } from "../src/core/v2-rule-context";
 import { withGameRandom } from "../src/core/v2-game-random";
@@ -16,6 +17,28 @@ const preferred = (papers: Paper[], externalPublications: Paper[] = [], degree: 
   getPreferredPaperTopicId({ papers, externalPublications, degree });
 
 describe("player paper direction continuity", () => {
+  it("only allows active directions on untouched drafts and never rerolls an invalid choice", () => {
+    const original = paper("first", a);
+    const state = { ...createStartedGameState("normal"), year: 1, month: 1, papers: [original] };
+    const options = getAvailablePaperTopics(2023);
+    expect(options.some(item => item.topicId === "agentic-science")).toBe(false);
+    expect(getAvailablePaperTopics(2026).some(item => item.topicId === "agentic-science")).toBe(true);
+    const fail = () => { throw new Error("unexpected random draw"); };
+    for (const id of ["", "bad-id", "agentic-science", a]) {
+      expect(rerollPaperTopic(state, original.id, fail, id)).toBe(state);
+    }
+    for (const changes of [{ idea: 1 }, { experiment: 1 }, { writing: 1 }, { status: "published" as const }]) {
+      const locked = { ...state, papers: [{ ...original, ...changes }] };
+      expect(rerollPaperTopic(locked, original.id, fail, b)).toBe(locked);
+    }
+    const changed = rerollPaperTopic(state, original.id, () => 0, b);
+    expect(changed.papers[0]).toMatchObject({ ...options.find(item => item.topicId === b), id: original.id, topicId: b });
+    expect(original.topicId).toBe(a);
+    const later = rerollPaperTopic({ ...state, year: 5, month: 5 }, original.id, () => 0, a);
+    expect(later.papers[0]).toMatchObject(getAvailablePaperTopics(2028).find(item => item.topicId === a)!);
+    expect(later.papers[0]!.heatMultiplier).not.toBe(original.heatMultiplier);
+  });
+
   it("starts randomly, then follows the first card when all scores are zero", () => {
     expect(preferred([])).toBeUndefined();
     expect(preferred([paper("first", a), paper("second", b)])).toBe(a);

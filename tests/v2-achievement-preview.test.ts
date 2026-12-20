@@ -292,6 +292,13 @@ describe("achievement catalog and presentation", () => {
     for (const item of ACHIEVEMENT_CATALOG) {
       if (item.id === "unlock:research-captain") expect(item.rewardText).toBe("解锁统御者角色");
         else if (item.id === "unlock:rewinder") expect(item.rewardText).toBe("解锁轮回者角色");
+      else if (item.id.endsWith(":curse-extreme-phd")) {
+        expect(item.rewardText).toBeUndefined();
+        expect(item.rewardScope).toBeUndefined();
+        expect(item.scope.roleIds).toHaveLength(1);
+        expect(renderAchievementCard(item, false)).not.toContain("lobby-profile-achievement-reward");
+        continue;
+      }
       else if (item.id.endsWith(":curse-hell-phd")) {
         expect(item.rewardText).toBe("全角色天赋点+1");
         expect(item.rewardScope).toEqual({ audiences: ["all"] });

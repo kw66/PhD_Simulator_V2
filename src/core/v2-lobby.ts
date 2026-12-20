@@ -1,6 +1,7 @@
 import { getRoleDefinition, getRoleOptions } from "./v2-progression";
 import { getRoleHistoryBest } from "./v2-role-records";
 import { isCursedRole } from "./v2-curse-system";
+import { CURSE_DIFFICULTY_NAMES } from "./v2-curse-difficulty";
 import { getSelectedCurseDifficulty } from "./v2-curse-progress";
 import { getAchievementUnlockRoleIds, isAchievementAvailableToRole, isAchievementCompleted } from "./v2-achievement-scope";
 import {
@@ -274,7 +275,7 @@ export function buildLobbySelectedRoleViewModel(account: AccountProfile, roleId:
     unlockState: buildRoleUnlockState(account, roleId),
     stats: buildRoleStatsViewModel(roleId),
     historyStats: buildRoleHistoryStatsViewModel(progress),
-    historyLabel: isCursedRole(roleId) ? `历史 · ${["简单", "中等", "困难", "地狱"][getSelectedCurseDifficulty(account, roleId) - 1]}` : "历史",
+    historyLabel: isCursedRole(roleId) ? `历史 · ${CURSE_DIFFICULTY_NAMES[getSelectedCurseDifficulty(account, roleId) - 1]}` : "历史",
     statistics: buildRoleStatisticsViewModel(progress).map(stat => isCursedRole(roleId) && ["global-completed-runs", "global-played-runs", "phd-rate"].includes(stat.id)
       ? { ...stat, tooltip: `${stat.tooltip}（当前所选难度；仅统计已记录难度的对局）` } : stat),
     roleAchievements: buildRoleAchievementsViewModel(roleId, account),

@@ -106,7 +106,7 @@ describe("local playground on the actual development configuration", () => {
       });
       expect(Object.values(profile.account.roleProgress)).toHaveLength(18);
       expect(Object.values(profile.account.roleProgress).every(role => role.unlocked && role.level === 10)).toBe(true);
-      expect(Object.values(profile.account.curseDifficultyUnlocked!)).toEqual([4, 4, 4, 4]);
+      expect(Object.values(profile.account.curseDifficultyUnlocked!)).toEqual([5, 5, 5, 5]);
       expect(profile.save).toBe(false);
       expect(await page.locator(".lobby-talent-points-value").textContent()).toBe("20");
 

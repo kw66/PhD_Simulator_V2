@@ -938,6 +938,7 @@ export interface DispatchPayload {
   skipBranchEventIntro?: boolean | undefined;
   roleId?: RoleId | undefined;
   paperId?: string | undefined;
+  topicId?: string | undefined;
   paperSlotIndex?: number | undefined;
   thesisPointIndex?: number | undefined;
   careerType?: CareerType | undefined;

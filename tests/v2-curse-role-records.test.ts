@@ -42,15 +42,15 @@ describe("personal cursed history by challenge", () => {
     expect(account.roleProgress[roleId].historyBest.researchScore).toBe(0);
   });
 
-  it.each(CURSED_ROLE_IDS)("keeps %s four challenges independent and merges each field within its own challenge", roleId => {
+  it.each(CURSED_ROLE_IDS)("keeps %s five challenges independent and merges each field within its own challenge", roleId => {
     let account = createDefaultAccountProfile();
     account.curseDifficultyUnlocked = { [roleId]: 4 };
     account.curseDifficultyByRole = { [roleId]: 4 };
-    for (const difficulty of [1, 2, 3, 4] as const) {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
       account = recordRoleResult(account, finished(roleId, difficulty, 100 / difficulty, difficulty * 10));
     }
     account = recordRoleResult(account, finished(roleId, 2, 25, 80));
-    expect(account.roleProgress[roleId]).toMatchObject({ playedRuns: 5, completedRuns: 0 });
+    expect(account.roleProgress[roleId]).toMatchObject({ playedRuns: 6, completedRuns: 0 });
     expect(account.roleProgress[roleId].historyBest.researchScore).toBe(0);
     expect(getLegacyCurseRoleHistoryBest(account, roleId)).toBeNull();
     expect(getRoleHistoryBest(account, roleId)).toMatchObject({ researchScore: 25, totalCitations: 40 });
@@ -58,6 +58,8 @@ describe("personal cursed history by challenge", () => {
     expect(getRoleHistoryBest(account, roleId, 2)).toMatchObject({ researchScore: 50, totalCitations: 80 });
     expect(getRoleHistoryBest(account, roleId, 3)).toMatchObject({ researchScore: 100 / 3, totalCitations: 30 });
     expect(getRoleHistoryBest(account, roleId, 4)).toMatchObject({ researchScore: 25, totalCitations: 40 });
+    expect(getRoleHistoryBest(account, roleId, 5)).toMatchObject({ researchScore: 20, totalCitations: 50 });
+    expect(buildLobbySelectedRoleViewModel({ ...account, curseDifficultyByRole: { [roleId]: 5 } }, roleId).historyLabel).toBe("历史 · 极限");
     // Settlement's difficulty is taken from the run, not the current lobby selection.
     expect(getSelectedCurseDifficulty(account, roleId)).toBe(4);
     const target = storage();
@@ -74,7 +76,7 @@ describe("personal cursed history by challenge", () => {
         historyBest: { researchScore: 500, totalCitations: 2000 } } } }));
     let account = loadRoleRecords(createDefaultAccountProfile(), target);
     expect(getLegacyCurseRoleHistoryBest(account, "cursed-frail")).toMatchObject({ researchScore: 500, totalCitations: 2000 });
-    for (const difficulty of [1, 2, 3, 4] as const) {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
       expect(getRoleHistoryBest(account, "cursed-frail", difficulty)).toMatchObject({ researchScore: 0, totalCitations: 0 });
     }
     account.roleProgress["cursed-frail"].startedRuns += 1;
@@ -101,7 +103,7 @@ describe("personal cursed history by challenge", () => {
     const historyBestByCurseDifficulty = {
       1: { researchScore: 20, hIndex: -1, natureCount: 1.5, money: -10, social: "9" },
       2: { totalCitations: 200, sanCap: 30 },
-      3: [], 4: null, 5: { researchScore: 500 },
+      3: [], 4: null, 6: { researchScore: 500 },
     };
     target.setItem(ROLE_RECORDS_STORAGE_KEY, JSON.stringify({ version: 1, epoch: DATA_EPOCH, savedAt: DATA_EPOCH_STARTED_AT,
       roles: {

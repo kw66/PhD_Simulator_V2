@@ -1,5 +1,6 @@
 import { settleTeacherChildFavorMilestones } from "./v2-teacher-child-talents";
 import { createGameRandomState, withGameRandom } from "./v2-game-random";
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { settleCaptainMonth, syncCaptainMembers } from "./v2-captain-runtime";
 import { prepareRewinderYear, completeRewinderYear, isRewinderYearEnd, toggleRewinderPerson } from "./v2-rewinder";
 import { replayPendingEvent } from "./v2-event-replay";
@@ -526,7 +527,8 @@ function dispatchGameAction(state: GameState, actionId: GameActionId, payload: D
         : state;
     case "reroll-paper-topic":
       if (isPreEnrollmentState(state) && !SHOW_ALL_MODULES_DURING_DEVELOPMENT) return state;
-      return payload.paperId ? rerollPaperTopic(state, payload.paperId) : state;
+      return payload.paperId ? rerollPaperTopic(state, payload.paperId, undefined,
+        usesGameplayRulesFrom("20261218-r72") ? payload.topicId : undefined) : state;
     case "discard-paper":
       if (isPreEnrollmentState(state) && !SHOW_ALL_MODULES_DURING_DEVELOPMENT) return state;
       return payload.paperId ? discardDraftPaper(state, payload.paperId) : state;

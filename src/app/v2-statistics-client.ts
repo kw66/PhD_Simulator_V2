@@ -1,3 +1,4 @@
+import { isCurseDifficulty } from "../core/v2-curse-difficulty";
 import { getRoleOptions } from "../core/v2-progression";
 import { DATA_EPOCH, isCurrentDataEpoch } from "../core/v2-data-epoch";
 import { validStatisticsContext } from "./v2-statistics-context";
@@ -122,7 +123,7 @@ function validPayload(kind: StatisticsKind, value: unknown): value is Payload {
   if (typeof p.p_id !== "string" || !UUID_PATTERN.test(p.p_id)) return false;
   if (p.p_curse_difficulty !== undefined && (kind !== "activity" || !["start", "finish"].includes(String(p.p_event))
     || !["cursed-frail", "cursed-debt", "special-finite-life", "special-fading-genius"].includes(String(p.p_role_id))
-    || ![1, 2, 3, 4].includes(p.p_curse_difficulty as number))) return false;
+    || !isCurseDifficulty(p.p_curse_difficulty))) return false;
   if (p.p_total_months !== undefined || (kind === "activity" && p.p_degree !== undefined)) {
     if (kind !== "activity" || p.p_event !== "finish"
       || !Number.isSafeInteger(p.p_total_months) || Number(p.p_total_months) < 0 || Number(p.p_total_months) > 70

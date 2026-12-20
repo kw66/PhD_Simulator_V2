@@ -124,7 +124,9 @@ export function evaluateStateAchievements(state: GameState, run: AchievementRunP
       if (!paid && state.ending === "master" && state.selectedRoleId.endsWith("-reversed")) ids.add(`${state.selectedRoleId}:zero-talent-master`);
       if (state.ending === "phd" && isCursedRole(state.selectedRoleId)) {
         const difficulty = state.curseState?.difficulty;
-        if (difficulty === 4) ids.add(`${state.selectedRoleId}:curse-hell-phd`);
+        if (difficulty === 5) {
+          if (usesGameplayRulesFrom("20261220-r74")) ids.add(`${state.selectedRoleId}:curse-extreme-phd`);
+        } else if (difficulty === 4) ids.add(`${state.selectedRoleId}:curse-hell-phd`);
         else if (usesGameplayRulesFrom("20261117-r64") && difficulty && difficulty >= 1 && difficulty <= 3) {
           const suffix = { 1: "easy", 2: "normal", 3: "hard" }[difficulty];
           ids.add(`${state.selectedRoleId}:curse-${suffix}-phd`);
