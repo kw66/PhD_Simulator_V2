@@ -78,9 +78,14 @@ describe("replay guide and aggregate play counts", () => {
     try {
       await page.goto(`${server.resolvedUrls!.local[0]}?replay=${id}`);
       await page.locator('[data-replay-play][aria-label="暂停"]').click();
-      await page.locator('[data-replay-seek]').fill(String(index));
-      await page.locator('[data-replay-seek]').dispatchEvent('change');
-      await page.waitForFunction(i => document.querySelector('.replay-inline-progress output')?.textContent?.startsWith(`${i} /`), index);
+      // Input updates the label immediately. Wait for the new slider rendered
+      // from the resolved replay state before requesting the next click cue.
+      await page.locator('[data-replay-seek]').evaluate((slider: HTMLInputElement, step) => {
+        slider.value = String(step);
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        slider.dispatchEvent(new Event('change', { bubbles: true }));
+      }, index);
+      await page.locator(`[data-replay-seek][value="${index}"]`).waitFor();
       await page.locator('[data-replay-speed]').selectOption('0.5');
       await page.locator('[data-replay-single-step]').click();
       const cue = page.locator(`.replay-click-target[data-action="${action}"]${selector}`);
