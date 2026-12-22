@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="832" height="870" viewBox="0 0 832 870" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="904" viewBox="0 0 832 904" role="img" aria-labelledby="title desc">
 <title id="title">模型对比 · 百局平均科研分</title>
 <desc id="desc">每个模型取最高分配置，同分并列。百分比为博士毕业率。</desc>
 <style>text{font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
-<rect x=".5" y=".5" width="831" height="869" rx="14" fill="#101720" stroke="#293646"/>
+<rect x=".5" y=".5" width="831" height="903" rx="14" fill="#101720" stroke="#293646"/>
 <rect x="18" y="17" width="4" height="18" rx="2" fill="#48cbb2"/>
 <text x="31" y="33" font-size="19" font-weight="700" fill="#ecf2fa" text-anchor="start">模型对比</text>
 <text x="814" y="32" font-size="13" font-weight="400" fill="#acbed2" text-anchor="end">每个模型取最高分配置</text>
@@ -35,209 +35,219 @@
 </g>
 <g>
 <text x="23" y="166" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">3</text>
-<text x="46" y="166" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Fable 5.2</text>
+<text x="46" y="166" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Opus 5.6</text>
 <text x="251" y="166" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
 <text x="391" y="166" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="156" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="156" width="108.88" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="166" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">19.13</text>
-<text x="814" y="166" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">97%</text>
+<rect x="482" y="156" width="162.9" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="166" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">28.62</text>
+<text x="814" y="166" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">99%</text>
 </g>
 <g>
 <text x="23" y="200" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">4</text>
-<text x="46" y="200" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6.2 Sol</text>
-<text x="251" y="200" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
+<text x="46" y="200" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Fable 5.2</text>
+<text x="251" y="200" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
 <text x="391" y="200" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="190" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="190" width="96.53" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="200" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">16.96</text>
-<text x="814" y="200" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">98%</text>
+<rect x="482" y="190" width="108.88" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="200" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">19.13</text>
+<text x="814" y="200" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">97%</text>
 </g>
 <g>
 <text x="23" y="234" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">5</text>
-<text x="46" y="234" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Astra</text>
+<text x="46" y="234" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6.2 Sol</text>
 <text x="251" y="234" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
 <text x="391" y="234" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="224" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="224" width="87.03" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="234" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">15.29</text>
-<text x="814" y="234" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">96%</text>
+<rect x="482" y="224" width="96.53" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="234" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">16.96</text>
+<text x="814" y="234" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">98%</text>
 </g>
 <g>
 <text x="23" y="268" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">6</text>
-<text x="46" y="268" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6.1 Terra</text>
+<text x="46" y="268" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Astra</text>
 <text x="251" y="268" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
-<text x="391" y="268" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
+<text x="391" y="268" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="258" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="258" width="86.8" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="268" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">15.25</text>
-<text x="814" y="268" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">93%</text>
+<rect x="482" y="258" width="87.03" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="268" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">15.29</text>
+<text x="814" y="268" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">96%</text>
 </g>
 <g>
 <text x="23" y="302" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">7</text>
-<text x="46" y="302" font-size="14" font-weight="600" fill="#ecf2fa" text-anchor="start">DeepSeek V4.1 Flash 1214</text>
-<text x="251" y="302" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Kimi Code</text>
+<text x="46" y="302" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6.1 Terra</text>
+<text x="251" y="302" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
 <text x="391" y="302" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="292" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="292" width="76.44" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="302" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">13.43</text>
-<text x="814" y="302" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">90%</text>
+<rect x="482" y="292" width="86.8" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="302" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">15.25</text>
+<text x="814" y="302" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">93%</text>
 </g>
 <g>
 <text x="23" y="336" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">8</text>
-<text x="46" y="336" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Sol</text>
-<text x="251" y="336" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
-<text x="391" y="336" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<text x="46" y="336" font-size="14" font-weight="600" fill="#ecf2fa" text-anchor="start">DeepSeek V4.1 Flash 1214</text>
+<text x="251" y="336" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Kimi Code</text>
+<text x="391" y="336" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="326" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="326" width="54.98" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="336" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">9.66</text>
-<text x="814" y="336" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">79%</text>
+<rect x="482" y="326" width="76.44" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="336" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">13.43</text>
+<text x="814" y="336" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">90%</text>
 </g>
 <g>
 <text x="23" y="370" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">9</text>
-<text x="46" y="370" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-5.6 Sol</text>
+<text x="46" y="370" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Sol</text>
 <text x="251" y="370" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
 <text x="391" y="370" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="360" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="360" width="51.68" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="370" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">9.08</text>
-<text x="814" y="370" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">97%</text>
+<rect x="482" y="360" width="54.98" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="370" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">9.66</text>
+<text x="814" y="370" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">79%</text>
 </g>
 <g>
 <text x="23" y="404" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">10</text>
-<text x="46" y="404" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">豆包 Seed Evolving</text>
-<text x="251" y="404" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">TRAE</text>
-<text x="391" y="404" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
+<text x="46" y="404" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-5.6 Sol</text>
+<text x="251" y="404" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
+<text x="391" y="404" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="394" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="394" width="41.32" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="404" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">7.26</text>
-<text x="814" y="404" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">67%</text>
+<rect x="482" y="394" width="51.68" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="404" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">9.08</text>
+<text x="814" y="404" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">97%</text>
 </g>
 <g>
 <text x="23" y="438" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">11</text>
-<text x="46" y="438" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Opus 5.5</text>
-<text x="251" y="438" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
-<text x="391" y="438" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<text x="46" y="438" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">豆包 Seed Evolving</text>
+<text x="251" y="438" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">TRAE</text>
+<text x="391" y="438" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
 <rect x="482" y="428" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="428" width="39.96" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="438" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">7.02</text>
-<text x="814" y="438" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">51%</text>
+<rect x="482" y="428" width="41.32" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="438" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">7.26</text>
+<text x="814" y="438" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">67%</text>
 </g>
 <g>
 <text x="23" y="472" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">12</text>
-<text x="46" y="472" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Carbon</text>
-<text x="251" y="472" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Antigravity</text>
-<text x="391" y="472" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
+<text x="46" y="472" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Opus 5.5</text>
+<text x="251" y="472" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
+<text x="391" y="472" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="462" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="462" width="39.56" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="472" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">6.95</text>
-<text x="814" y="472" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">68%</text>
+<rect x="482" y="462" width="39.96" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="472" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">7.02</text>
+<text x="814" y="472" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">51%</text>
 </g>
 <g>
 <text x="23" y="506" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">13</text>
-<text x="46" y="506" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">混元 Hy4</text>
-<text x="251" y="506" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">CodeBuddy Code</text>
+<text x="46" y="506" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Carbon</text>
+<text x="251" y="506" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Antigravity</text>
 <text x="391" y="506" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
 <rect x="482" y="496" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="496" width="28.8" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="506" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">5.06</text>
-<text x="814" y="506" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">46%</text>
+<rect x="482" y="496" width="39.56" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="506" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">6.95</text>
+<text x="814" y="506" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">68%</text>
 </g>
 <g>
 <text x="23" y="540" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">14</text>
-<text x="46" y="540" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Qwen4 Max</text>
-<text x="251" y="540" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Qwen Code</text>
-<text x="391" y="540" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<text x="46" y="540" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">混元 Hy4</text>
+<text x="251" y="540" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">CodeBuddy Code</text>
+<text x="391" y="540" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
 <rect x="482" y="530" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="530" width="27.15" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="540" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">4.77</text>
-<text x="814" y="540" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">49%</text>
+<rect x="482" y="530" width="28.8" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="540" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">5.06</text>
+<text x="814" y="540" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">46%</text>
 </g>
 <g>
 <text x="23" y="574" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">15</text>
-<text x="46" y="574" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Neon</text>
-<text x="251" y="574" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Antigravity</text>
-<text x="391" y="574" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
+<text x="46" y="574" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Qwen4 Max</text>
+<text x="251" y="574" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Qwen Code</text>
+<text x="391" y="574" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="564" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="564" width="20.15" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="574" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">3.54</text>
-<text x="814" y="574" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">34%</text>
+<rect x="482" y="564" width="27.15" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="574" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">4.77</text>
+<text x="814" y="574" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">49%</text>
 </g>
 <g>
 <text x="23" y="608" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">16</text>
-<text x="46" y="608" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Hydrogen</text>
+<text x="46" y="608" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Neon</text>
 <text x="251" y="608" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Antigravity</text>
 <text x="391" y="608" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
 <rect x="482" y="598" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="598" width="19.75" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="608" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">3.47</text>
-<text x="814" y="608" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">35%</text>
+<rect x="482" y="598" width="20.15" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="608" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">3.54</text>
+<text x="814" y="608" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">34%</text>
 </g>
 <g>
 <text x="23" y="642" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">17</text>
-<text x="46" y="642" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">MiniMax M4</text>
-<text x="251" y="642" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">MiniMax Code</text>
-<text x="391" y="642" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
+<text x="46" y="642" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Gemini 4 Hydrogen</text>
+<text x="251" y="642" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Antigravity</text>
+<text x="391" y="642" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">high</text>
 <rect x="482" y="632" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="632" width="14.68" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="642" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">2.58</text>
-<text x="814" y="642" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">28%</text>
+<rect x="482" y="632" width="19.75" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="642" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">3.47</text>
+<text x="814" y="642" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">35%</text>
 </g>
 <g>
 <text x="23" y="676" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">18</text>
-<text x="46" y="676" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Sonnet 5.5</text>
-<text x="251" y="676" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
-<text x="391" y="676" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<text x="46" y="676" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">MiniMax M4</text>
+<text x="251" y="676" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">MiniMax Code</text>
+<text x="391" y="676" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="666" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="666" width="8.94" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="676" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">1.57</text>
-<text x="814" y="676" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">16%</text>
+<rect x="482" y="666" width="14.68" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="676" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">2.58</text>
+<text x="814" y="676" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">28%</text>
 </g>
 <g>
 <text x="23" y="710" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">19</text>
-<text x="46" y="710" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">MiMo V2.6 Pro</text>
-<text x="251" y="710" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">MiMo Code</text>
-<text x="391" y="710" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">开启</text>
+<text x="46" y="710" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Claude Sonnet 5.5</text>
+<text x="251" y="710" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Claude Code</text>
+<text x="391" y="710" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
 <rect x="482" y="700" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="700" width="6.55" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="710" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">1.15</text>
-<text x="814" y="710" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">13%</text>
+<rect x="482" y="700" width="8.94" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="710" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">1.57</text>
+<text x="814" y="710" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">16%</text>
 </g>
 <g>
 <text x="23" y="744" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">20</text>
-<text x="46" y="744" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Kimi K3.1 Pro</text>
-<text x="251" y="744" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Kimi Code</text>
-<text x="391" y="744" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
+<text x="46" y="744" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">MiMo V2.6 Pro</text>
+<text x="251" y="744" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">MiMo Code</text>
+<text x="391" y="744" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">开启</text>
 <rect x="482" y="734" width="188" height="10" rx="5" fill="#253343"/>
-<rect x="482" y="734" width="0.4" height="10" rx="5" fill="#48cbb2"/>
-<text x="732" y="744" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.07</text>
-<text x="814" y="744" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">1%</text>
+<rect x="482" y="734" width="6.55" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="744" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">1.15</text>
+<text x="814" y="744" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">13%</text>
 </g>
 <g>
 <text x="23" y="778" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">21</text>
-<text x="46" y="778" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Luna</text>
-<text x="251" y="778" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
+<text x="46" y="778" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Kimi K3.1 Pro</text>
+<text x="251" y="778" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Kimi Code</text>
 <text x="391" y="778" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="768" width="188" height="10" rx="5" fill="#253343"/>
-<text x="732" y="778" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.00</text>
-<text x="814" y="778" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">0%</text>
+<rect x="482" y="768" width="0.4" height="10" rx="5" fill="#48cbb2"/>
+<text x="732" y="778" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.07</text>
+<text x="814" y="778" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">1%</text>
 </g>
 <g>
-<text x="23" y="812" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">21</text>
-<text x="46" y="812" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GLM 5.4</text>
-<text x="251" y="812" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">ZCode</text>
+<text x="23" y="812" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">22</text>
+<text x="46" y="812" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GPT-6 Luna</text>
+<text x="251" y="812" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Codex</text>
 <text x="391" y="812" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="802" width="188" height="10" rx="5" fill="#253343"/>
 <text x="732" y="812" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.00</text>
 <text x="814" y="812" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">0%</text>
 </g>
 <g>
-<text x="23" y="846" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">21</text>
-<text x="46" y="846" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Grok 4.7</text>
-<text x="251" y="846" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Grok Build</text>
-<text x="391" y="846" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<text x="23" y="846" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">22</text>
+<text x="46" y="846" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">GLM 5.4</text>
+<text x="251" y="846" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">ZCode</text>
+<text x="391" y="846" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">max</text>
 <rect x="482" y="836" width="188" height="10" rx="5" fill="#253343"/>
 <text x="732" y="846" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.00</text>
 <text x="814" y="846" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">0%</text>
+</g>
+<g>
+<text x="23" y="880" font-size="13" font-weight="400" fill="#acbed2" text-anchor="middle">22</text>
+<text x="46" y="880" font-size="15" font-weight="600" fill="#ecf2fa" text-anchor="start">Grok 4.7</text>
+<text x="251" y="880" font-size="14" font-weight="400" fill="#ecf2fa" text-anchor="start">Grok Build</text>
+<text x="391" y="880" font-size="14" font-weight="400" fill="#acbed2" text-anchor="start">xhigh</text>
+<rect x="482" y="870" width="188" height="10" rx="5" fill="#253343"/>
+<text x="732" y="880" font-size="16" font-weight="700" fill="#ecf2fa" text-anchor="end">0.00</text>
+<text x="814" y="880" font-size="14" font-weight="400" fill="#acbed2" text-anchor="end">0%</text>
 </g>
 </svg>

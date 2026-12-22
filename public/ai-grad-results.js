@@ -55,6 +55,7 @@ function ranking(rows) {
 
 const modelEntries = [
   ...results,
+  { model: 'Claude Opus 5.6', harness: 'Claude Code', effort: 'xhigh', score: 28.62, phd: 99 },
   { model: 'Claude Fable 5.2', harness: 'Claude Code', effort: 'xhigh', score: 19.13, phd: 97 },
 ]
 
