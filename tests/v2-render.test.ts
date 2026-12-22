@@ -2828,7 +2828,7 @@ describe("v2 render lobby shell", () => {
     expect(slotHtml).toContain('class="paper-title-meta-row"');
     expect(slotHtml).not.toContain('class="paper-empty-action"');
     expect(slotHtml).toContain('aria-label="换选题"');
-    expect(slotHtml).toContain('<span aria-hidden="true">🎲</span><span>换选题</span></button>');
+    expect(slotHtml).toMatch(/<select\s+class="paper-draft-action-btn paper-topic-select"\s+disabled aria-disabled="true"/);
     expect(slotHtml).toContain("选题越热门，引用越高、发表前衰减越快");
     expect(slotHtml).toContain("硕士2篇／博士3篇");
     expect(slotHtml).toContain('aria-label="丢弃论文"');
@@ -2844,6 +2844,7 @@ describe("v2 render lobby shell", () => {
       selectedPaperId: zeroProgressPaper.id,
     }, createDefaultAccountProfile());
     expect(zeroProgressHtml).toContain(`data-action="reroll-paper-topic" data-paper-id="${firstPaper.id}"`);
+    expect(zeroProgressHtml).toMatch(/<option value="image-classification"[^>]*>图像分类 · 热度 ×\d\.\d\d · 衰减 \d+(?:\.\d+)?%\/月/);
 
     const recoveredSelectionHtml = renderApp({
       ...state,

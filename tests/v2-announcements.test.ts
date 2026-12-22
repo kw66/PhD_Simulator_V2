@@ -7,8 +7,11 @@ import { createDefaultAccountProfile } from "../src/core/v2-lobby";
 
 describe("game announcements", () => {
   it("summarizes the latest mechanisms within the six-item page limit", () => {
-    expect(GAME_ANNOUNCEMENTS.slice(0, 6).map((entry) => entry.date)).toEqual(["2026-12-20", "2026-12-14", "2026-12-07", "2026-11-20", "2026-11-19", "2026-11-18"]);
-    const latestPage = renderAnnouncementPage(0);
+    expect(GAME_ANNOUNCEMENTS.slice(0, 7).map((entry) => entry.date)).toEqual(["2026-12-22", "2026-12-20", "2026-12-14", "2026-12-07", "2026-11-20", "2026-11-19", "2026-11-18"]);
+    for (const text of ["非诅咒角色", "以前通关的也算", "12 份官方录像", "AI 读研大赛", "60 分", "换选题"]) {
+      expect(renderAnnouncementPage(0)).toContain(text);
+    }
+    const latestPage = renderAnnouncementPage(1);
     for (const text of ["极限", "Ⅴ级成就", "80 点 SAN", "科研能力为 7.5", "70 金币", "12 倍", "33.03"]) {
       expect(latestPage).toContain(text);
     }
@@ -71,7 +74,7 @@ describe("game announcements", () => {
     for (const topic of ["5月处理转博", "月末判断毕业", "注册费", "失败预警", "生活费", "2000字", "同学钱包", "角色经验", "十二项发表里程碑", "六个AI系列"]) {
       expect(text).toContain(topic);
     }
-    expect(GAME_ANNOUNCEMENTS.length).toBeLessThanOrEqual(35);
+    expect(GAME_ANNOUNCEMENTS.length).toBeLessThanOrEqual(36);
   });
 
   it("adds a third lobby tab without replacing the selected role or start button", () => {
@@ -82,6 +85,7 @@ describe("game announcements", () => {
     expect(html).toContain("游戏公告");
     expect(html).toContain('data-action="start-game"');
     expect(html).toContain("录像与攻略");
+    expect(html).toContain('href="?replay=official&amp;cup=1"');
     expect(html).toContain('href="https://kw66.github.io/PhD_Simulator/"');
     expect(html).toContain("旧版 v1.0");
     expect(html).not.toContain('href="?replay=library"');

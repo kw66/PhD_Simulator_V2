@@ -33,27 +33,35 @@ export function createOfficialReplayStats(options: {
     if (!response.ok) throw new Error(`Replay statistics HTTP ${response.status}`);
     return response.json();
   }
+  function load(): Promise<void> {
+    if (!enabled || abort.signal.aborted) return Promise.resolve();
+    return loading ??= (async () => {
+      try {
+        const result = await rpc("get_phd_simulator_v2_replay_plays", {});
+        if (!result || typeof result !== "object" || Array.isArray(result)) return;
+        for (const [statsId, count] of Object.entries(result)) {
+          const id = displayIds.get(statsId);
+          if (id) set(id, count);
+        }
+        if (!abort.signal.aborted) options.onChange?.();
+      } catch { /* Statistics never block browsing or playback. */ }
+    })();
+  }
+
   return {
     get(id: string): number | undefined { return counts.get(id); },
-    load(): Promise<void> {
-      if (!enabled || abort.signal.aborted) return Promise.resolve();
-      return loading ??= (async () => {
-        try {
-          const result = await rpc("get_phd_simulator_v2_replay_plays", {});
-          if (!result || typeof result !== "object" || Array.isArray(result)) return;
-          for (const [statsId, count] of Object.entries(result)) {
-            const id = displayIds.get(statsId);
-            if (id) set(id, count);
-          }
-          if (!abort.signal.aborted) options.onChange?.();
-        } catch { /* Statistics never block browsing or playback. */ }
-      })();
-    },
+    load,
     async track(id: string): Promise<void> {
       const statsId = statsIds.get(id);
       if (!writes || abort.signal.aborted || !statsId || counted.has(id)) return;
       // Reopening, seeking and pausing on this page do not inflate the count.
       counted.add(id);
+      // A pre-expansion server does not accept these keys. Its read response
+      // lists all supported routes, including the ones with zero plays.
+      if (id.includes("-extreme-") || id.includes("-astra-")) {
+        await load();
+        if (!counts.has(id) || abort.signal.aborted) return;
+      }
       try {
         set(id, await rpc("record_phd_simulator_v2_replay_play", { p_replay_id: statsId }));
         if (!abort.signal.aborted) options.onChange?.();

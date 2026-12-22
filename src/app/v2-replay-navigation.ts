@@ -3,6 +3,7 @@ import { isLinearEvent } from "../core/v2-event-auto-resolution";
 import type { GameState } from "../core/v2-types";
 import type { PlayRenderUiState } from "./v2-render-types";
 import { getPlayHelpContext, getPlayHelpPageIndex } from "./v2-play-help";
+import { normalizeShopTab } from "./v2-render-shop-panel";
 
 export interface ReplayNavigationStep {
   selector: string;
@@ -26,8 +27,8 @@ export function getReplayNavigationStep(root: ParentNode, state: GameState, curr
     if (root.querySelector("#event-content-box:not([hidden]) [data-ui-close-event-content]")) return step("#event-content-box:not([hidden]) [data-ui-close-event-content]", closedEvent);
   }
   if (tab !== nextTab) return step(attr("ui-play-tab", nextTab), { activePlayTab: nextTab, ...closedEvent, isEndingContentOpen: false });
-  if (nextTab === "shop" && (current.activeShopTab ?? "gear") !== (desired.activeShopTab ?? "gear")) {
-    return step(attr("ui-shop-tab", desired.activeShopTab ?? "gear"), { activeShopTab: desired.activeShopTab, selectedChairUpgradeId: null, selectedCoffeeUpgradeId: null });
+  if (nextTab === "shop" && normalizeShopTab(current.activeShopTab) !== normalizeShopTab(desired.activeShopTab)) {
+    return step(attr("ui-shop-tab", normalizeShopTab(desired.activeShopTab)), { activeShopTab: desired.activeShopTab, selectedChairUpgradeId: null, selectedCoffeeUpgradeId: null });
   }
   if (nextTab === "talent" && (current.activeTalentTab ?? "character") !== (desired.activeTalentTab ?? "character")) {
     return step(attr("ui-talent-tab", desired.activeTalentTab ?? "character"), { activeTalentTab: desired.activeTalentTab });

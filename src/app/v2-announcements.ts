@@ -11,6 +11,16 @@ export interface GameAnnouncement {
 
 export const GAME_ANNOUNCEMENTS: readonly GameAnnouncement[] = [
   {
+    date: "2026-12-22",
+    title: "极限通关有奖励了，官方录像更新到 12 份",
+    changes: [
+      { category: "更新", title: "极限通关，给其他角色带点礼物", description: "极限档博士毕业后，非诅咒角色可获得对应奖励。有限人生给初始 SAN 和上限各加 2，天才迟暮给初始科研能力加 1，体弱多病让你前 12 个月不会生病，寒门负重给 3 金币。以前通关的也算，开局前可一键关闭。" },
+      { category: "更新", title: "80 点 SAN 怎么撑到博士毕业？", description: "「录像与攻略」已有 12 份官方录像，四个诅咒角色都有地狱和极限两档示范。看有限人生怎么用两篇 PAMI 毕业，或跳到第 70 个月，看寒门负重还清最后一笔债。" },
+      { category: "更新", title: "AI 读研大赛有了单独入口", description: "点游戏标题旁的奖杯，或在「录像与攻略」里打开「AI 读研大赛」。这里可以看榜单、下载挑战包，还能看冠军策略换个开局重新跑出 60 分。" },
+      { category: "优化", title: "换选题可以直接选方向", description: "论文还没有进度时，点「换选题」就能比较各方向的热度和每月衰减，选中想做的方向即可。" },
+    ],
+  },
+  {
     date: "2026-12-20",
     title: "诅咒角色开放极限难度，AI 读研大赛出榜",
     changes: [

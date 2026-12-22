@@ -27,6 +27,8 @@ function sample() {
   }
   action({ kind: "action", actionId: "create-paper", payload: { paperSlotIndex: 0 } });
   const paper = state.papers[0]!;
+  const topicId = paper.topicId === "image-classification" ? "object-detection" : "image-classification";
+  action({ kind: "action", actionId: "reroll-paper-topic", payload: { paperId: paper.id, topicId } });
   action({ kind: "action", actionId: "research-paper", payload: { paperId: paper.id, paperActionType: "idea" } });
   action({ kind: "action", actionId: "rest", payload: {} });
   action({ kind: "action", actionId: "buy-coffee", payload: {} });
@@ -40,7 +42,8 @@ describe("isolated local replay browser player", () => {
   let browser: Browser;
   beforeAll(async () => {
     server = await createServer({ configFile: false, logLevel: "error", define: { __LOCAL_PLAYGROUND__: false }, optimizeDeps: { entries: ["index.html"] }, server: { host: "127.0.0.1", port: 0, watch: null } });
-    await server.listen(); browser = await chromium.launch();
+    await server.listen();
+    browser = await chromium.launch({ args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
     await mkdir("artifacts/local-replay", { recursive: true });
   }, 30_000);
   afterAll(async () => { await browser?.close(); await server?.close(); });
@@ -181,7 +184,7 @@ describe("isolated local replay browser player", () => {
       await page.locator("[data-replay-file]").setInputFiles({ name: "cue.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
       await page.locator("[data-replay-open]").click();
       await page.waitForSelector("[data-replay-seek]");
-      for (const [action, tab] of [["resolve-event", "events"], ["research-paper", "workstation"], ["buy-coffee", "shop"]]) {
+      for (const [action, tab] of [["resolve-event", "events"], ["reroll-paper-topic", "workstation"], ["research-paper", "workstation"], ["buy-coffee", "shop"]]) {
         const beforeIndex = data.replay.commands.findIndex(command => command.kind === "action" && command.actionId === action);
         await page.locator("[data-replay-seek]").fill(String(beforeIndex));
         await page.locator("[data-replay-seek]").dispatchEvent("change");
@@ -194,6 +197,7 @@ describe("isolated local replay browser player", () => {
           const target = document.querySelector<HTMLElement>(`.replay-click-target[data-action="${action}"]`);
           if (!target) return null;
           return { action: target.dataset.action, paperAction: target.dataset.paperActionType,
+            topic: target instanceof HTMLSelectElement && target.disabled ? target.value : undefined,
             tabPressed: document.querySelector(`[data-ui-play-tab="${tab}"]`)?.getAttribute("aria-pressed"),
             index: document.querySelector<HTMLInputElement>("[data-replay-seek]")?.value,
             cueIndex: document.querySelector<HTMLElement>(".replay-click-cue")?.dataset.replayActionIndex };
@@ -205,6 +209,10 @@ describe("isolated local replay browser player", () => {
         expect(shown.index).toBe(String(beforeIndex));
         expect(shown.cueIndex).toBe(String(beforeIndex + 1));
         if (action === "research-paper") expect(shown.paperAction).toBe("idea");
+        if (action === "reroll-paper-topic") {
+          const command = data.replay.commands[beforeIndex]!;
+          expect(shown.topic).toBe(command.kind === "action" && command.payload.topicId);
+        }
         await page.screenshot({ path: `artifacts/local-replay/cue-${action}-${width}.png`, fullPage: true });
         await page.waitForFunction(index => document.querySelector<HTMLInputElement>("[data-replay-seek]")?.value === String(index + 1), beforeIndex);
         expect(await page.locator(".replay-click-cue").count()).toBe(0);

@@ -11,6 +11,57 @@
   margin-left: auto;
 }
 
+.lobby-extreme-rewards,
+.lobby-extreme-rewards > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.lobby-extreme-rewards {
+  grid-column: 1 / -1;
+  padding: 0 8px;
+  color: var(--setup-heading-color);
+  font-size: var(--setup-body-size);
+}
+
+.lobby-extreme-rewards > div {
+  flex: 1;
+  color: var(--setup-body-color);
+}
+
+.lobby-extreme-rewards button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lobby-extreme-rewards button::after {
+  content: "";
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 10px, white 7px, transparent 8px) var(--ink-soft);
+}
+
+.lobby-extreme-rewards button[aria-checked="true"]::after {
+  background: radial-gradient(circle at 24px, white 7px, transparent 8px) var(--success);
+}
+
+.lobby-extreme-rewards button[aria-checked="false"] + div,
+.lobby-extreme-rewards strong + div {
+  color: var(--ink-soft);
+}
+
 .lobby-page .lobby-talent-passive-hint {
   display: inline-flex;
   align-items: center;
@@ -46,6 +97,11 @@
 }
 
 @media (min-width: 821px) {
+  /* Include the reward row and grid gap in the fixed desktop stage. */
+  .lobby-page:has(.lobby-extreme-rewards) {
+    --setup-stage-height: 800px;
+  }
+
   /* Fill the rail after the profile grows, while short final pages stay compact. */
   .lobby-page .lobby-profile-achievement-list:has(> :nth-child(11)) {
     align-content: stretch;
@@ -55,6 +111,16 @@
 }
 
 @media (max-width: 820px) {
+  .lobby-extreme-rewards { padding: 0; gap: 0; }
+  .lobby-extreme-rewards button { min-height: 44px; }
+  .lobby-extreme-rewards > div {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+    gap: 4px 12px;
+    font-size: 13px;
+  }
+
   .lobby-page .lobby-profile-summary {
     min-height: calc(5 * 1.45em);
   }

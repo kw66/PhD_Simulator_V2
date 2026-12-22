@@ -48,6 +48,7 @@ import { getAvailableAcademicYears } from "../core/v2-rewinder-academic";
 import { CURSE_DIFFICULTY_NAMES } from "../core/v2-curse-difficulty";
 import { getSelectedCurseDifficulty, getUnlockedCurseDifficulty } from "../core/v2-curse-progress";
 import { isCursedRole } from "../core/v2-curse-system";
+import { getExtremeRewards } from "../core/v2-extreme-rewards";
 import { ENABLE_LOCAL_PLAYGROUND } from "../core/v2-development-flags";
 import { renderLobbyPortrait } from "./v2-lobby-portrait";
 import "../styles/lobby-profile-layout.css";
@@ -605,6 +606,21 @@ export function renderRoleRail(accountProfile: AccountProfile, selectedRoleId: R
   </aside>`;
 }
 
+function renderExtremeRewards(account: AccountProfile, roleId: RoleId, hasRoleSave: boolean, isSaveLoading: boolean, selectedYear: number): string {
+  const rewards = getExtremeRewards(account, roleId);
+  if (!rewards.length) return "";
+  const locked = isSaveLoading ? "读取中…" : hasRoleSave ? "沿用存档" : roleId === "rewinder" && selectedYear > 1 ? "承接上学年" : "";
+  return `
+    <div class="lobby-extreme-rewards">
+      ${locked ? `<strong>极限奖励 · ${locked}</strong>` : `
+        <button type="button" data-ui-extreme-rewards role="switch" aria-checked="${!account.extremeRewardsDisabled}" aria-describedby="lobby-extreme-unlocks">
+          极限奖励
+        </button>`}
+      <div id="lobby-extreme-unlocks">${rewards.map(reward => `<span>${escapeHtml(reward.label)}</span>`).join("")}</div>
+    </div>
+  `;
+}
+
 function renderSelectedRoleDetail(
   accountProfile: AccountProfile,
   selectedRoleId: RoleId,
@@ -638,6 +654,7 @@ function renderSelectedRoleDetail(
           <section class="lobby-profile-top">
             ${renderLobbyPortrait(getRoleDetailPortraitUrl(viewModel.role.id), viewModel.role.name, viewModel.role.id)}
             ${renderProfileInfoPanel(viewModel, allocation, bonusPoints, experienceMultiplier, hasRoleSave, isSaveLoading, roleHistoryPageIndex, selectedYear, getSelectedCurseDifficulty(accountProfile, selectedRoleId))}
+            ${viewModel.unlockState.owned ? renderExtremeRewards(accountProfile, selectedRoleId, hasRoleSave, isSaveLoading, selectedYear) : ""}
           </section>
           ${selectedRoleId === "rewinder" ? renderRewinderPreview(talentTreeSelectedNodeByPage[0] === 6 ? 6 : selectedYear - 1, getNextRewinderCycleNumber(accountProfile), selectedYear, false, { availableYears, hasRoleSave, statusByYear: rewinderYearStatuses }) : selectedRoleId === "research-captain" ? renderCaptainTags(accountProfile.roleProgress, talentTreeSelectedNodeByPage[0] ?? 0) : hasDesignedTalentTree(selectedRoleId)
             ? renderDesignedGrowthBoard(selectedRoleId, isCursedRole(selectedRoleId) ? getSelectedCurseDifficulty(accountProfile, selectedRoleId) - 1 : talentTreeSelectedNodeByPage[0] ?? 0, allocation, allocation ? viewModel.progress.level : undefined, false, bonusPoints, isCursedRole(selectedRoleId) ? { unlockedDifficulty: getUnlockedCurseDifficulty(accountProfile, selectedRoleId) } : undefined)

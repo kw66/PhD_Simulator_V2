@@ -6,6 +6,7 @@ import {
 import { type PendingRandomEvent } from "./v2-paper-competition";
 import { getRoleTalentLevel, type RoleTalentRunState } from "./v2-role-talent-state";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
+import { hasExtremeIllnessImmunity, type IllnessContext } from "./v2-extreme-effects";
 import type { RoleId } from "./v2-types";
 
 export interface RandomEventState {
@@ -91,13 +92,13 @@ export function calculateRandomEventCount(roll: number, protectionWindow?: Rando
 }
 
 export function normalizeRoleTalentIllnessProbability(
-  state: Pick<RandomEventState, "selectedRoleId" | "roleTalents">,
+  state: Pick<RandomEventState, "selectedRoleId" | "roleTalents"> & IllnessContext,
   value: number,
 ): number {
   const finiteValue = Number.isFinite(value) ? value : 0;
   const allowsNegative = state.selectedRoleId === "chosen" && (getRoleTalentLevel(state, "misfortune-to-fortune") > 0
     || (usesGameplayRulesFrom("20261023-r39") && getRoleTalentLevel(state, "healthy-mind") > 0));
-  return Math.min(100, allowsNegative ? finiteValue : Math.max(0, finiteValue));
+  return Math.min(hasExtremeIllnessImmunity(state) ? 0 : 100, allowsNegative ? finiteValue : Math.max(0, finiteValue));
 }
 
 /** Tickets are a multiset: presenting an event spends one copy, never all copies. */

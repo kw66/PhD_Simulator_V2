@@ -10,6 +10,7 @@ import { pushNoOpLog } from "./v2-engine-helpers";
 import { settleRunAchievements, settleAcademicYearAchievements } from "./v2-achievement-runtime";
 import { getAvailableAcademicYears, storeAcademicArchive } from "./v2-rewinder-academic";
 import { CURSE_DIFFICULTIES } from "./v2-curse-difficulty";
+import { getExtremeRewards } from "./v2-extreme-rewards";
 import { settleCurseDifficultyProgress } from "./v2-curse-progress";
 import { settleRewinderArchive } from "./v2-rewinder";
 import { getNextRewinderCycleNumber } from "./v2-rewinder-cycle";
@@ -412,6 +413,11 @@ export function createStore(options: { storage?: ExperienceStorage | null; saves
     getLobbyState() {
       return accountProfile;
     },
+    setExtremeRewardsDisabled(disabled: boolean): boolean {
+      if (replaySavePending || state.phase !== "setup" || !!accountProfile.extremeRewardsDisabled === disabled) return false;
+      commit(state, { ...accountProfile, extremeRewardsDisabled: disabled });
+      return true;
+    },
     selectCurseDifficulty(roleId: RoleId, difficulty: number): boolean {
       if (replaySavePending) return false;
       if (state.phase !== "setup") return false;
@@ -525,9 +531,12 @@ export function createStore(options: { storage?: ExperienceStorage | null; saves
         const startYear = payload.rewinderStartYear ?? 1;
         if (nextRoleId === "rewinder" && !getAvailableAcademicYears(accountProfile.rewinderAcademicArchive).includes(startYear)) return;
 
+        const rewards = accountProfile.extremeRewardsDisabled || (nextRoleId === "rewinder" && startYear > 1)
+          ? [] : getExtremeRewards(accountProfile, nextRoleId).map(reward => reward.id);
         const startPayload = {
           ...payload,
           roleId: nextRoleId,
+          extremeRewards: rewards.length ? rewards : undefined,
           curseDifficulty: getSelectedCurseDifficulty(accountProfile, nextRoleId),
           captainTagLevels: Object.fromEntries(CAPTAIN_PREREQUISITE_ROLE_IDS.map(id => [id, accountProfile.roleProgress[id].level])),
           rewinderArchive: nextRoleId === "rewinder" ? accountProfile.rewinderArchive : undefined,

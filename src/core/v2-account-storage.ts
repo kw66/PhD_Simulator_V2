@@ -93,6 +93,7 @@ function loadFromRecords(records: Record<string, string>): AccountProfile {
   if (isRecord(lobby)) {
     if (lobby.rewinderArchive !== undefined) account = { ...account, rewinderArchive: normalizeRewinderArchive(lobby.rewinderArchive) };
     if (lobby.rewinderAcademicArchive !== undefined) account = { ...account, rewinderAcademicArchive: normalizeAcademicArchive(lobby.rewinderAcademicArchive) };
+    if (lobby.extremeRewardsDisabled === true) account = { ...account, extremeRewardsDisabled: true };
     if (validDateMode(lobby.dateDisplayMode)) account = { ...account, dateDisplayMode: lobby.dateDisplayMode };
     if (validRole(lobby.selectedLobbyRoleId)) account = { ...account, selectedLobbyRoleId: lobby.selectedLobbyRoleId };
     const unlocked: Partial<Record<RoleId, CurseDifficulty>> = {};
@@ -149,6 +150,7 @@ export function saveAccountProfile(
   saveRoleAchievementRecords(account, collector);
   saveRoleTalentAllocation(account, collector);
   records[ACCOUNT_LOBBY_STORAGE_KEY] = JSON.stringify({ dateDisplayMode: account.dateDisplayMode, selectedLobbyRoleId: account.selectedLobbyRoleId,
+    extremeRewardsDisabled: account.extremeRewardsDisabled,
     curseDifficultyUnlocked: account.curseDifficultyUnlocked, curseDifficultyByRole: account.curseDifficultyByRole,
     rewinderArchive: account.rewinderArchive, rewinderAcademicArchive: account.rewinderAcademicArchive });
   const envelope: Envelope = {

@@ -419,6 +419,7 @@ function dispatchActionInternal(state: GameState, actionId: GameActionId, payloa
       debugEventReplayEnabled: state.debugEventReplayEnabled,
     }, "start-game", {
       roleId: state.selectedRoleId,
+      extremeRewards: state.extremeRewards,
       curseDifficulty: payload.curseDifficulty ?? state.curseState?.difficulty,
       captainTagLevels: payload.captainTagLevels ?? state.captainState?.levels,
       talentAllocation: payload.talentAllocation ?? state.roleTalents?.levels,

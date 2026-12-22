@@ -12,7 +12,9 @@
 
 ## 官方录像播放次数
 
-2026-10-27 已在 kwgame 部署 `supabase/migrations/20261027_kwgame_v2_replay_plays.sql` 并通过线上回滚测试。部署后，官方录像使用既有 `phd_simulator_v2_activity_counters` 表累计次数，计数键以 `phd_simulator_v2_official_replay:` 开头，不新建业务表，不写入逐次观看记录。每份录像只占一行；角色与路线白名单最多允许60个键，与其他活动计数隔离。
+2026-12-22 的增量迁移 `supabase/migrations/20261222_kwgame_v2_replay_routes.sql` 保留原来的 60 个键，单独增加四条极限路线和 Astra 录像的计数键。三条重录沿用原键。旧服务没有返回新键时，客户端跳过新录像的计数写入，播放不受影响。可用 `supabase/tests/20261222_replay_routes.sql` 回滚验证。
+
+2026-10-27 已在 kwgame 部署 `supabase/migrations/20261027_kwgame_v2_replay_plays.sql` 并通过线上回滚测试。部署后，官方录像使用既有 `phd_simulator_v2_activity_counters` 表累计次数，计数键以 `phd_simulator_v2_official_replay:` 开头，不新建业务表，不写入逐次观看记录。每份录像只占一行；当时的角色与路线白名单最多允许60个键，与其他活动计数隔离。
 
 官方目录打开时读取一次全部计数，成功进入一份录像的播放器时增加一次。同一页面再次打开相同录像、暂停、跳转、下载均不增加；刷新后重新观看可以再次计数。客户端失败不自动重试递增，避免响应丢失时重复计数。统计失败显示“—”，不阻止录像播放；本地预览及玩家导入录像不上传计数。这是播放次数，不是观看人数或完整看完次数。
 

@@ -3,10 +3,12 @@ import { getRoleOptions } from "./v2-progression";
 import { normalizeAcademicArchive } from "./v2-rewinder-academic-record";
 import { normalizeRewinderArchive } from "./v2-rewinder";
 import { isCurseDifficulty } from "./v2-curse-difficulty";
-import { withGameplayRuleset } from "./v2-rule-context";
+import { isExtremeRewardList } from "./v2-extreme-rewards";
+import { isCursedRole } from "./v2-curse-system";
+import { usesGameplayRulesFrom, withGameplayRuleset } from "./v2-rule-context";
 import { AI_SLOT_IDS } from "./v2-ai-shop";
 import { executeReplayCommand, isRunReplay, replayStateDigest, type RunReplay } from "./v2-run-replay";
-import type { GameState, PaperPromotionId } from "./v2-types";
+import type { DispatchPayload, GameState, PaperPromotionId } from "./v2-types";
 
 export const MAX_LOCAL_REPLAY_BYTES = 20 * 1024 * 1024;
 export interface ReplayRecording {
@@ -28,7 +30,7 @@ const forbiddenActions = new Set(["force-next-month", "restart-game", "reset-gam
   "change-lobby-role-page", "change-role-achievement-page"]);
 const payloadKeys = new Set([
   "rewinderAcademicArchive", "rewinderStartYear", "rewinderPaperSource", "rewinderCoffeeSource", "rewinderChairSource", "rewinderArchive",
-  "rewinderCycleNumber", "rewinderPersonKey", "captainTagLevels", "curseDifficulty", "debtRepayment", "bonusTalentPoints",
+  "rewinderCycleNumber", "rewinderPersonKey", "captainTagLevels", "extremeRewards", "curseDifficulty", "debtRepayment", "bonusTalentPoints",
   "talentAllocation", "blockLinearEvents", "skipBranchEventIntro", "roleId", "paperId", "topicId", "paperSlotIndex", "thesisPointIndex",
   "careerType", "paperActionType", "paperTarget", "journalTarget", "promotionId", "eventId", "eventChoiceId",
   "eventHistoryIndex", "relationshipId", "projectType", "delta", "dateDisplayMode", "shopItemId", "shopUpgradeId",
@@ -72,6 +74,10 @@ function validatePayload(payload: Record<string, unknown>): void {
     // The button dispatcher includes all optional fields, including undefined debug fields.
     if (value === undefined) continue;
     if (!payloadKeys.has(key)) invalid(`未知操作参数 ${key}`);
+    if (key === "extremeRewards") {
+      if (!usesGameplayRulesFrom("20261222-r76") || !isExtremeRewardList(value)) invalid("极限奖励错误");
+      continue;
+    }
     if (key === "curseDifficulty") { if (!isCurseDifficulty(value)) invalid("诅咒难度错误"); continue; }
     if (enumFields[key]) { if (!enumFields[key]!.includes(value)) invalid(`操作参数 ${key}`); continue; }
     if (key === "roleId") { if (typeof value !== "string" || !roles.has(value)) invalid("角色错误"); continue; }
@@ -134,6 +140,10 @@ export function validateReplayRecording(value: unknown): ReplayRecording {
     }
     if (command.actionId.startsWith("debug-") || forbiddenActions.has(command.actionId)
       || (command.actionId === "start-game" && index !== 0) || !record(command.payload)) invalid("包含非游戏操作");
+    const payload: DispatchPayload = command.payload;
+    if (payload.extremeRewards !== undefined &&
+      (index !== 0 || isCursedRole(payload.roleId ?? replay.initial.selectedRoleId)
+        || (payload.rewinderStartYear ?? 1) > 1)) invalid("极限奖励仅适用于非诅咒角色新开局");
     withGameplayRuleset(command.ruleset ?? replay.ruleset, () => validatePayload(command.payload as Record<string, unknown>));
   }
   for (const point of replay.checkpoints) {

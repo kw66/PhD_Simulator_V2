@@ -401,9 +401,10 @@ export interface PublicationTalentState {
 }
 
 export interface AccountProfile {
+  extremeRewardsDisabled?: boolean;
   rewinderAcademicArchive?: import("./v2-rewinder-academic-record").AcademicArchive;
   rewinderArchive?: import("./v2-rewinder-state").RewinderArchive;
-  /** Highest unlocked challenge per cursed character. Difficulty numbers are 1..4. */
+  /** Highest unlocked challenge per cursed character. Difficulty numbers are 1..5. */
   curseDifficultyUnlocked?: Partial<Record<RoleId, import("./v2-curse-system").CurseDifficulty>>;
   /** Last lobby selection per cursed character, clamped to the unlocked challenge. */
   curseDifficultyByRole?: Partial<Record<RoleId, import("./v2-curse-system").CurseDifficulty>>;
@@ -828,6 +829,7 @@ export type LabFinanceCategory = "conference-registration" | "conference-travel"
   | "student-reimbursement" | "horizontal-income" | "grant-income" | "initial-funding" | "other";
 
 export interface GameState extends RandomEventState {
+  extremeRewards?: import("./v2-extreme-rewards").ExtremeRewardId[];
   /** Set once a player's first-author paper has any score; discarding it does not undo research. */
   paperResearchStarted?: boolean;
   rewinderState?: import("./v2-rewinder-state").RewinderRunState;
@@ -920,6 +922,7 @@ export interface DeferredEventStateChange {
 export type DeferredEventStatePatch = DeferredEventStateChange[];
 
 export interface DispatchPayload {
+  extremeRewards?: import("./v2-extreme-rewards").ExtremeRewardId[];
   rewinderAcademicArchive?: import("./v2-rewinder-academic-record").AcademicArchive;
   rewinderStartYear?: number;
   rewinderPaperSource?: "current" | "previous";

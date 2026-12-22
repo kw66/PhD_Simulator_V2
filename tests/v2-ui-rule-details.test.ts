@@ -380,7 +380,8 @@ describe("v2 research rule details and publication metrics", () => {
     expect(help).toContain("审稿期间的衰减不影响本次评审");
     expect(help).toContain("草稿和会议审稿中的论文每月衰减");
     expect(help).toContain("拒稿后从衰减后的分数继续修改");
-    expect(help).toContain("每项扣分=⌊s×h×10%⌋，至少扣1");
+    expect(help).toContain("每项扣分=⌈s×月衰减率⌉");
+    expect(help).toContain("点「换选题」可直接选择当年可用的方向");
     expect(help).toContain("选题热度影响引用倍率和发表前分数衰减");
     expect(help).toContain("合计最低保留1");
     expect(help).toContain("3位独立抽取，类型可重复");

@@ -122,6 +122,7 @@ export function renderLobbyMasthead(activeRoleRailView: RoleRailViewId): string 
       <div class="lobby-masthead-main">
         <div class="lobby-brand-block">
           <strong><i data-lucide="graduation-cap" aria-hidden="true"></i><span>研究生模拟器 v2.0</span></strong>
+          <a class="lobby-cup-link" href="?replay=official&amp;cup=1" target="_blank" rel="noopener"><i data-lucide="trophy" aria-hidden="true"></i>AI 读研大赛</a>
         </div>
         <nav class="lobby-project-links" aria-label="项目链接">
           <a href="https://xhslink.com/m/A2DFslJF4mb" target="_blank" rel="noreferrer"><i data-lucide="user-round" aria-hidden="true"></i><span>开发者</span></a>

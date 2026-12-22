@@ -72,12 +72,13 @@ function renderSummary(summary: ReplaySummary, official = false, metrics = summa
   const degree = summary.degree === "phd" ? "博士" : "硕士";
   const degreeStatus = summary.ending === "phd" || summary.ending === "master" ? status : `${degree} · ${status}`;
   const talents = talentLabel(summary, metrics);
-  const filename = `${role.name}${summary.playerName ? ` · ${summary.playerName}` : ""}`;
+  const title = official ? summary.strategy ?? "稳定通过" : role.name;
+  const filename = official ? `${role.name} · ${title} · ${talents} · ${degreeStatus}` : `${role.name}${summary.playerName ? ` · ${summary.playerName}` : ""}`;
   return `<article class="replay-card${summary.roleId.endsWith("-reversed") ? " is-reversed" : ""}" data-replay-card="${escape(summary.id)}">
     <img class="replay-card-portrait" src="${escape(getRoleChibiPortraitUrl(summary.roleId))}" alt="" loading="lazy">
-    <div class="replay-card-identity"><h2${official ? ' class="replay-card-strategy" aria-label="策略"' : ""}>${escape(official ? summary.strategy ?? "稳定通过" : role.name)}</h2><p><span class="replay-card-status${summary.ending === "phd" || summary.ending === "master" ? " is-graduated" : ""}">${escape(degreeStatus)}</span><span class="replay-card-build" data-replay-build="${escape(summary.id)}">${talents}</span></p>${official ? `<small data-replay-plays="${escape(summary.id)}">播放 ${plays ?? "—"}</small>` : `<small>${escape(summary.playerName || dateLabel(summary.updatedAt))} · ${summary.totalMonths}个月</small>`}</div>
+    <div class="replay-card-identity"><h2${official ? ' class="replay-card-strategy"' : ""}>${escape(title)}</h2><p><span class="replay-card-status${summary.ending === "phd" || summary.ending === "master" ? " is-graduated" : ""}">${escape(degreeStatus)}</span><span class="replay-card-build" data-replay-build="${escape(summary.id)}">${talents}</span></p>${official ? `<small data-replay-plays="${escape(summary.id)}">播放 ${plays ?? "—"}</small>` : `<small>${escape(summary.playerName || dateLabel(summary.updatedAt))} · ${summary.totalMonths}个月</small>`}</div>
     <div class="replay-card-actions"><a class="replay-link is-primary" href="${replayHref(summary.id)}" data-replay-open="${escape(summary.id)}" aria-label="播放${escape(filename)}">${icon("play")}播放</a><button class="replay-button is-icon" type="button" data-replay-export="${escape(summary.id)}" aria-label="${official ? "下载" : "导出"}${escape(filename)}">${icon("download")}</button>${official ? "" : `<button class="replay-button is-icon is-delete" type="button" data-replay-delete="${escape(summary.id)}" aria-label="删除${escape(filename)}的回放">${icon("trash-2")}</button>`}</div>
-    ${official && summary.officialRoute === "cursed" && summary.officialNote ? `<p class="replay-card-note">${escape(summary.officialNote)}</p>` : ""}
+    ${official && summary.officialNote && summary.officialNote !== role.name ? `<p class="replay-card-note">${escape(summary.officialNote)}</p>` : ""}
     ${renderMetrics(summary, metrics)}
   </article>`;
 }
@@ -86,6 +87,7 @@ function renderSummary(summary: ReplaySummary, official = false, metrics = summa
 export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "library", options: { library?: ReplayLibrary; official?: boolean } = {}) {
   const library = options.library ?? createReplayLibrary();
   const official = options.official === true;
+  const cup = official && new URLSearchParams(location.search).get("cup") === "1";
   const playStats = official ? createOfficialReplayStats({ onChange: updatePlayCounts }) : null;
   let summaries: ReplaySummary[] = [];
   let selectedRole: ReplaySummary["roleId"] | null = null;
@@ -149,6 +151,7 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
 
   function clearCue(): void {
     cueTarget?.classList.remove("replay-click-target");
+    if (cueTarget instanceof HTMLSelectElement && cueTarget.dataset.action === "reroll-paper-topic") cueTarget.value = "";
     cueTarget = null; cueFrame?.remove(); cueFrame = null;
   }
   function positionCue(): void {
@@ -176,15 +179,32 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
     createIcons({ icons, root });
     scheduleLayout();
   }
+  function renderCup(): string {
+    const champion = summaries.find(entry => entry.id === "official-normal-astra-phd-60");
+    return `<section class="replay-cup" aria-label="首届 AI 读研大赛">
+      <div class="replay-cup-intro">
+        <h2>让 AI 读研 100 次，能毕业几次？</h2>
+        <p>给每个 AI 一小时看源码、写程序、试着玩，全程不能联网。交卷后，所有程序都用「大多数」零天赋挑战相同的 100 局。博士毕业才计分，科研分总和除以 100 排名。</p>
+        <div class="replay-cup-links">
+          <a class="replay-link is-primary" href="./ai-grad.html" target="_blank" rel="noopener">${icon("trophy")}完整榜单</a>
+          <a class="replay-link" href="https://github.com/kw66/PhD_Simulator_V2#ai-grad-cup" target="_blank" rel="noopener">${icon("book-open")}比赛规则</a>
+          <a class="replay-link" href="https://github.com/kw66/PhD_Simulator_V2/raw/refs/heads/main/assets/ai-grad-challenge.zip">${icon("download")}下载挑战包</a>
+        </div>
+      </div>
+      <h3>冠军策略 · GPT-6.3 Astra × Codex（high）</h3>
+      <p>100 局全部博士毕业，均分 33.03，最高 60 分。</p>
+      ${champion ? renderSummary(champion, true, champion.metrics, playStats?.get(champion.id)) : ""}
+    </section>`;
+  }
   function renderLibrary(): void {
     const roles = [...new Set(summaries.map(summary => summary.roleId))];
-    if (!selectedRole || !roles.includes(selectedRole)) selectedRole = roles[0] ?? null;
+    if (roles.length && (!selectedRole || !roles.includes(selectedRole))) selectedRole = roles[0]!;
     const entries = summaries.filter(summary => summary.roleId === selectedRole);
-    const content = entries.length ? `<nav class="replay-role-tabs" aria-label="录像角色">${roles.map(role => `<button type="button" data-replay-role="${escape(role)}" aria-pressed="${role === selectedRole}">${escape(getRoleDefinition(role).name)}</button>`).join("")}</nav><section class="replay-role-section" aria-label="${escape(getRoleDefinition(selectedRole!).name)}录像"><div class="replay-grid">${entries.map(summary => renderSummary(summary, official, metricsCache.get(summary.id) ?? summary.metrics, playStats?.get(summary.id))).join("")}</div></section>` : `<section class="replay-empty">${icon("film")}<h2>还没有录像</h2><p>${official ? "陆续补充。" : "在结局页面下载本局回放，再导入这里。"}</p></section>`;
+    const content = cup ? renderCup() : entries.length ? `<nav class="replay-role-tabs" aria-label="录像角色">${roles.map(role => `<button type="button" data-replay-role="${escape(role)}" aria-pressed="${role === selectedRole}">${escape(getRoleDefinition(role).name)}</button>`).join("")}</nav><section class="replay-role-section" aria-label="${escape(getRoleDefinition(selectedRole!).name)}录像"><div class="replay-grid">${entries.map(summary => renderSummary(summary, official, metricsCache.get(summary.id) ?? summary.metrics, playStats?.get(summary.id))).join("")}</div></section>` : `<section class="replay-empty">${icon("film")}<h2>还没有录像</h2><p>${official ? "陆续补充。" : "在结局页面下载本局回放，再导入这里。"}</p></section>`;
     root.innerHTML = `<main class="replay-library${official ? " is-official-library" : ""}">
       <section class="replay-library-sheet">
         <header class="replay-library-header"><div class="replay-library-title">${icon(official ? "graduation-cap" : "history")}<h1>录像与攻略</h1></div><nav class="replay-library-actions" aria-label="回放操作">${!official ? `<button class="replay-button is-primary" type="button" data-replay-import${busy ? " disabled" : ""}>${icon("upload")}${busy ? "读取中…" : "导入"}</button>` : ""}<a class="replay-button" href="${gameHref()}">${icon("arrow-left")}返回游戏</a></nav></header>
-        <nav class="replay-source-tabs" aria-label="录像来源"><a href="${replayHref("official")}"${official ? ' aria-current="page"' : ""}>官方录像攻略</a><a href="${replayHref("library")}"${!official ? ' aria-current="page"' : ""}>本地录像</a></nav>
+        <nav class="replay-source-tabs" aria-label="录像来源"><a href="${replayHref("official")}"${official && !cup ? ' aria-current="page"' : ""}>官方录像攻略</a><a href="${replayHref("official")}&amp;cup=1"${cup ? ' aria-current="page"' : ""}>AI 读研大赛</a><a href="${replayHref("library")}"${!official ? ' aria-current="page"' : ""}>本地录像</a></nav>
         ${messageHtml()}${deleting ? `<div class="replay-confirm" role="alert"><span>删除这份本地回放？</span><button class="replay-button" type="button" data-replay-cancel-delete>保留</button><button class="replay-button" type="button" data-replay-confirm-delete="${escape(deleting)}"${busy ? " disabled" : ""}>确认删除</button></div>` : ""}
         ${content}
       </section><input class="replay-file-input" type="file" accept=".json,.phdreplay,application/json" data-replay-file aria-label="选择本地回放文件">
@@ -231,6 +251,18 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
       totalSteps: length, playing, busy, speed, monthOptions: monthOptions(),
     };
     root.innerHTML = `${messageHtml()}<div class="replay-viewer" aria-label="对局回放">${renderPlayScreen(viewedPaperId ? { ...state, selectedPaperId: viewedPaperId } : state, { ...ui, isReplay: true, replayTransport })}</div>`;
+    // Older strategies can specify a partial repayment other than the live one-coin shortcut.
+    const command = recording.replay.commands[index];
+    if (command?.kind === "action" && command.actionId === "repay-debt" && command.payload.debtRepayment !== undefined && command.payload.debtRepayment !== 1) {
+      const button = root.querySelector<HTMLButtonElement>(".new-debt-repayment-button");
+      if (button) {
+        const next = executeReplayCommand(structuredClone(state), command, recording.replay.ruleset);
+        const paid = Number((state.player.money - next.player.money).toFixed(2));
+        button.dataset.delta = String(command.payload.debtRepayment);
+        button.setAttribute("aria-label", `本次还债${paid}金币`);
+        button.querySelector(".new-currency-action-name")?.lastChild?.replaceWith(`-${paid}金`);
+      }
+    }
     if (ui.isHelpOpen || recording.replay.commands[index]?.kind === "help") {
       root.querySelector("[data-replay-inline-controls]")?.insertAdjacentHTML("beforebegin", `<div data-replay-help>${renderPlayHelpInlineToggle(ui)}${renderPlayHelpPanel(ui)}</div>`);
     }
@@ -443,6 +475,9 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
       const target = getReplayActionTarget(root, command);
       if (!target) { missingControl(command.kind === "action" ? command.actionId : "帮助"); return; }
       showClickCue(target, index + 1);
+      if (command.actionId === "reroll-paper-topic" && command.payload.topicId && target instanceof HTMLSelectElement) {
+        target.value = command.payload.topicId;
+      }
       timer = setTimeout(() => { void advance(); }, timing.previewMs / speed);
     }, version, index + 1);
   }
@@ -477,8 +512,9 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
       recordingId = id;
       session = createReplaySession(loaded);
       const active = session;
-      await active.seek(active.getLength());
+      const finalState = await active.seek(active.getLength());
       if (route !== routeVersion || session !== active) return;
+      if (official) selectedRole = finalState.selectedRoleId;
       ui = { activePlayTab: "events", dateDisplayMode: "academic", isEventContentOpen: false, academicArchiveAct: 0 };
       await seek(1, undefined, false);
       if (route !== routeVersion || session !== active) return;
@@ -496,7 +532,7 @@ export async function bootstrapReplayPlayer(root: HTMLDivElement, initialId = "l
   }
   function navigate(id: string): void {
     metricsRequest?.abort();
-    history.pushState({}, "", replayHref(id));
+    history.pushState({}, "", replayHref(id) + (cup ? "&cup=1" : ""));
     void ((official && id === "official") || (!official && id === "library") ? showLibrary() : open(id));
     window.scrollTo({ top: 0, behavior: "instant" });
   }

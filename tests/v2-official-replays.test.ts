@@ -9,13 +9,18 @@ import type { RoleId } from "../src/core/v2-types";
 import { createInitialState } from "../src/core/v2-engine";
 
 describe("published official teaching replays", () => {
-  it("publishes normal tutorials and all four verified hell curse routes", () => {
-    expect(manifest.filter(entry => entry.route === "cursed").map(entry => entry.roleId).sort()).toEqual(["cursed-debt", "cursed-frail", "special-fading-genius", "special-finite-life"]);
-    expect(manifest.find(entry => entry.roleId === "cursed-frail")?.note).toContain("39.84%");
-    expect(manifest.every(entry => ["master-10", "phd-10", "phd-0", "cursed"].includes(entry.route))).toBe(true);
-    for (const route of ["master-10", "phd-10", "phd-0"]) {
-      expect(manifest.filter(entry => entry.route === route).map(entry => entry.roleId)).toEqual(["normal"]);
+  it("offers three normal tutorials, an Astra showcase and two difficulties per curse", () => {
+    const normal = manifest.filter(entry => entry.roleId === "normal");
+    expect(normal.map(entry => entry.route).sort()).toEqual(["master-10", "phd-0", "phd-0", "phd-10"]);
+    expect(normal.find(entry => entry.id.includes("-astra-"))).toMatchObject({ score: 60, route: "phd-0" });
+    const roles = ["cursed-debt", "cursed-frail", "special-fading-genius", "special-finite-life"];
+    for (const difficulty of ["hell", "extreme"]) {
+      const routes = manifest.filter(entry => entry.route === "cursed" && entry.id.includes(`-${difficulty}-`));
+      expect(routes.map(entry => entry.roleId).sort()).toEqual(roles);
     }
+    expect(manifest.length).toBe(normal.length + roles.length * 2);
+    expect(manifest.every(entry => entry.strategy.trim() && entry.note.trim())).toBe(true);
+    expect(manifest.find(entry => entry.id === "official-frail-hell-phd-10")?.note).toContain("39.84%");
   });
 
   it("ships exactly the files listed in the library", async () => {
@@ -29,9 +34,10 @@ describe("published official teaching replays", () => {
     expect(recording.id).toBe(entry.id);
     expect(recording.replay.ruleset).toBe(entry.ruleset);
     expect(SUPPORTED_GAMEPLAY_RULESETS).toContain(entry.ruleset);
-    // Normal-account recordings retain the harmless lobby selection before enrollment.
+    const extreme = entry.id.includes("-extreme-");
+    // Legacy hell runs retain the lobby selection. AI runs start directly from an empty profile.
     expect(recording.replay.initial).toEqual({ ...createInitialState(),
-      setupSelectedRoleId: entry.route === "cursed" ? "normal" : null,
+      setupSelectedRoleId: entry.route === "cursed" && !extreme ? "normal" : null,
       randomState: recording.replay.initial.randomState });
     expect(recording.finalDigest).toBe(entry.finalDigest);
     expect(recording.replay.commands).toHaveLength(entry.commands);
@@ -40,9 +46,10 @@ describe("published official teaching replays", () => {
     if (start.kind !== "action") throw new Error("Missing enrollment");
     expect(start.actionId).toBe("start-game");
     expect(start.payload.roleId).toBe(entry.roleId);
+    expect(start.payload.extremeRewards).toBeUndefined();
     expect(start.payload.bonusTalentPoints ?? 0).toBe(0);
     const budget = entry.route === "cursed" ? 0 : Number(entry.route.split("-").at(-1));
-    if (entry.route === "cursed") expect(start.payload.curseDifficulty).toBe(4);
+    if (entry.route === "cursed") expect(start.payload.curseDifficulty).toBe(extreme ? 5 : 4);
     const allocation = start.payload.talentAllocation ?? {};
     const role = entry.roleId as RoleId;
     expect(sanitizeRoleTalentAllocation(role, budget === 20 ? 10 : 0, allocation, 0)).toEqual(allocation);

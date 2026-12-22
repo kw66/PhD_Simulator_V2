@@ -293,10 +293,10 @@ describe("achievement catalog and presentation", () => {
       if (item.id === "unlock:research-captain") expect(item.rewardText).toBe("解锁统御者角色");
         else if (item.id === "unlock:rewinder") expect(item.rewardText).toBe("解锁轮回者角色");
       else if (item.id.endsWith(":curse-extreme-phd")) {
-        expect(item.rewardText).toBeUndefined();
-        expect(item.rewardScope).toBeUndefined();
+        expect(item.rewardText).toMatch(/^非诅咒角色/);
+        expect(item.rewardScope).toEqual({ audiences: ["upright", "reversed", "special"] });
         expect(item.scope.roleIds).toHaveLength(1);
-        expect(renderAchievementCard(item, false)).not.toContain("lobby-profile-achievement-reward");
+        expect(renderAchievementCard(item, false)).toContain(item.rewardText!);
         continue;
       }
       else if (item.id.endsWith(":curse-hell-phd")) {

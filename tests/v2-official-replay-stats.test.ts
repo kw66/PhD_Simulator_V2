@@ -16,6 +16,19 @@ describe("official replay aggregate plays", () => {
     for (const [id, statsId] of curseMappings) expect(definitions.find(entry => entry.id === id)?.statsId).toBe(statsId);
     for (const entry of definitions.filter(entry => entry.id.startsWith("official-normal-"))) expect(entry.statsId ?? entry.id).toBe(entry.id);
   });
+  it("counts new routes separately only when the server advertises their keys", async () => {
+    const added = manifest.filter(row => row.id.includes("-extreme-") || row.id.includes("-astra-"));
+    expect(added).toHaveLength(5);
+    for (const available of [false, true]) {
+      const keys = available ? Object.fromEntries(added.map(row => [row.id, 0])) : {};
+      const fetch = vi.fn<typeof globalThis.fetch>(async url => Response.json(String(url).includes("/get_") ? keys : 1));
+      const stats = createOfficialReplayStats({ fetch, enabled: true, writeEnabled: true });
+      await Promise.all(added.flatMap(({id}) => [stats.track(id), stats.track(id)]));
+      expect(fetch).toHaveBeenCalledTimes(available ? 6 : 1);
+      for (const row of added) expect(stats.get(row.id)).toBe(available ? 1 : undefined);
+    }
+  });
+
   it.each(curseMappings)("maps counter reads and one increment for %s", async (id, statsId) => {
     const fetch = vi.fn<typeof globalThis.fetch>(async url => Response.json(String(url).includes('/get_') ? { [statsId]: 8 } : 9));
     const stats = createOfficialReplayStats({ fetch, enabled: true, writeEnabled: true });

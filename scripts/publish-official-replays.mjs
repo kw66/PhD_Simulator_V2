@@ -1,7 +1,7 @@
 // Publish complete, reproducible runs played with the current game rules.
 // Input is a JSON array of paths to captured .phdreplay.json recordings.
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { loadEngine } from './autoplay/engine.mjs';
 import { auditTeachingReplay } from './autoplay/quality.mjs';
 
@@ -25,6 +25,7 @@ try {
     const start = source.replay.commands[0];
     const role = start.payload.roleId;
     const talents = start.payload.talentAllocation ?? {};
+    assert.equal(start.payload.extremeRewards, undefined, path);
     assert.equal(start.payload.bonusTalentPoints ?? 0, 0, path);
     const spent = E.getDesignedTalentNodes(role).reduce((n, node) => n + node.cost * (talents[node.id] ?? 0), 0);
     assert.ok([0, 10].includes(spent), path);
@@ -51,10 +52,18 @@ try {
     published.push({ recording, definition: { id, file, roleId: role, route, note: '', strategy: '稳定通过', totalMonths: final.totalMonths, degree: final.degree, score, commands: commands.length, ruleset: source.replay.ruleset, finalDigest: source.finalDigest, metrics } });
     console.log(JSON.stringify({ id, score, commands: commands.length, removedNoOps: source.replay.commands.length - commands.length }));
   }
-  // Verify all inputs before replacing the public library.
+  // Replace only the submitted tutorials. Other routes keep their files and positions.
+  const manifest = 'src/app/v2-official-replay-manifest.json';
+  const entries = JSON.parse(await readFile(manifest, 'utf8'));
+  const merged = new Map(entries.map(entry => [entry.id, entry]));
+  for (const { definition } of published) {
+    const previous = merged.get(definition.id);
+    if (previous) assert.equal(previous.file, definition.file);
+    assert(!entries.some(entry => entry.file === definition.file && entry.id !== definition.id));
+    merged.set(definition.id, { ...previous, ...definition });
+  }
   const directory = 'public/official-replays';
   await mkdir(directory, { recursive: true });
-  for (const name of await readdir(directory)) if (name.endsWith('.json') && !published.some(x => x.definition.file === name)) await unlink(directory + '/' + name);
   for (const { recording, definition } of published) await writeFile(directory + '/' + definition.file, E.serializeReplayRecording(recording));
-  await writeFile('src/app/v2-official-replay-manifest.json', JSON.stringify(published.map(x => x.definition), null, 2));
+  await writeFile(manifest, JSON.stringify([...merged.values()], null, 2) + '\n');
 } finally { await close(); }

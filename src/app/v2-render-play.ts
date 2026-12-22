@@ -76,9 +76,9 @@ import {
 } from "../core/v2-publication-rules";
 import { getPaperCitationMultiplier, getPaperConferencePromotionMultiplier } from "../core/v2-publication-system";
 import { getPublicationTalentChecklist } from "../core/v2-publication-talent";
-import { getAvailablePaperSlotCount, getPaperSubmissionFailure, getWorkstationPaperSlotMap } from "../core/v2-paper-rules";
+import { getAvailablePaperSlotCount, getPaperDecayReduction, getPaperSubmissionFailure, getWorkstationPaperSlotMap } from "../core/v2-paper-rules";
 import { getPaperScoreBreakdown, getRoleCollaborationScore } from "../core/v2-paper-collaboration";
-import { getPaperHeatTier } from "../core/v2-paper-topics";
+import { getAvailablePaperTopics, getPaperHeatTier } from "../core/v2-paper-topics";
 import {
   ADVISOR_GRANTS,
   getActiveAdvisorGrants,
@@ -1474,8 +1474,8 @@ function getPaperTotalScore(paper: Paper): number {
   return paper.idea + paper.experiment + paper.writing;
 }
 
-function formatPaperDecayRate(rate: number): string {
-  return `${(rate * 100).toFixed(1).replace(/\.0$/, "")}%`;
+function formatPaperDecayRate(rate: number, reduction = 0): string {
+  return `${(Math.max(0, rate - reduction) * 100).toFixed(1).replace(/\.0$/, "")}%`;
 }
 
 function renderPaperHistoryBadges(paper: Paper, showParticipation = false, view = "workstation"): string {
@@ -1484,11 +1484,11 @@ function renderPaperHistoryBadges(paper: Paper, showParticipation = false, view 
   return `${showParticipation && participated ? '<span class="paper-history-badge paper-participation-badge" title="你已参与这篇论文" aria-label="你已参与这篇论文">✅</span>' : ""}${rejectionCount > 0 ? `<span class="paper-history-badge paper-rejection-badge" title="已被拒稿 ${rejectionCount} 次" aria-label="已被拒稿 ${rejectionCount} 次">rej×${renderAnimatedNumber(`paper:${paper.id}:${view}:rejections`, rejectionCount)}</span>` : ""}`;
 }
 
-function renderPaperTopicMeta(paper: Paper, showTooltip = true, showParticipation = false): string {
+function renderPaperTopicMeta(paper: Paper, showTooltip = true, showParticipation = false, reduction = 0): string {
   const heatTier = getPaperHeatTier(paper.heatMultiplier);
   const decayText = paper.status === "journal-reviewing"
     ? "送审后不衰减"
-    : `发表前衰减 ${formatPaperDecayRate(paper.prepublicationDecayRate)}/月`;
+    : `发表前衰减 ${formatPaperDecayRate(paper.prepublicationDecayRate, reduction)}/月`;
   return `
     <span class="paper-topic-meta">
       <span class="paper-topic-tag">${escapeHtml(paper.topicLabel)}</span>
@@ -1501,12 +1501,12 @@ function renderPaperTopicMeta(paper: Paper, showTooltip = true, showParticipatio
   `;
 }
 
-function renderPaperTitleWithMeta(paper: Paper, trailingAction = ""): string {
+function renderPaperTitleWithMeta(state: GameState, paper: Paper, trailingAction = ""): string {
   return `
     <div class="paper-title-meta-row${trailingAction ? " has-trailing-action" : ""}">
       <div class="paper-title-meta-content">
         <strong class="paper-title" title="${escapeHtml(paper.title)}">${escapeHtml(paper.title)}</strong>
-        ${renderPaperTopicMeta(paper)}
+        ${renderPaperTopicMeta(paper, true, false, getPaperDecayReduction(state))}
       </div>
       ${trailingAction}
     </div>
@@ -1523,14 +1523,20 @@ function renderPaperSelectionToggle(paper: Paper, selected: boolean, label: stri
   `;
 }
 
-function renderPaperDraftActions(paper: Paper, canReroll: boolean): string {
+function renderPaperDraftActions(state: GameState, paper: Paper): string {
+  const canReroll = state.phase === "playing" && getPaperTotalScore(paper) === 0;
   const topicHint = `${canReroll ? "" : "已有进度，无法换题。"}选题越热门，引用越高、发表前衰减越快。\n毕业论文支撑：同方向一作，硕士2篇／博士3篇。`;
+  const reduction = getPaperDecayReduction(state);
+  const options = canReroll ? getAvailablePaperTopics(getAcademicCalendarYear(state.year, state.month))
+    .map(topic => {
+      const current = topic.topicId === paper.topicId && topic.heatMultiplier === paper.heatMultiplier;
+      const label = `${topic.topicLabel} · 热度 ×${topic.heatMultiplier.toFixed(2)} · 衰减 ${formatPaperDecayRate(topic.prepublicationDecayRate, reduction)}/月`;
+      return `<option value="${escapeHtml(topic.topicId)}"${current ? " disabled" : ""}>${escapeHtml(label)}${current ? "（当前）" : ""}</option>`;
+    }).join("") : "";
   return `
     <div class="paper-card-header-actions paper-draft-actions">
-      <button
-        class="paper-draft-action-btn is-reroll"
-        data-card-icon-action
-        type="button"
+      <select
+        class="paper-draft-action-btn paper-topic-select"
         ${canReroll
           ? `data-action="reroll-paper-topic" data-paper-id="${escapeHtml(paper.id)}"`
           : 'disabled aria-disabled="true"'}
@@ -1538,7 +1544,7 @@ function renderPaperDraftActions(paper: Paper, canReroll: boolean): string {
         data-card-tooltip
         data-tooltip="${escapeHtml(topicHint)}"
         aria-description="${escapeHtml(topicHint)}"
-      ><span aria-hidden="true">🎲</span><span>换选题</span></button>
+      ><option value="" disabled selected hidden>换选题</option>${options}</select>
       <button class="paper-draft-action-btn is-discard" data-card-icon-action type="button" aria-label="丢弃论文" title="丢弃论文" data-action="discard-paper" data-paper-id="${escapeHtml(paper.id)}"><span aria-hidden="true">🗑️</span></button>
     </div>
   `;
@@ -1840,7 +1846,6 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
 
   if (selectedPaper.status === "draft") {
     const selected = selectedPaper.id === getSelectedWorkstationPaper(state)?.id;
-    const canReroll = getPaperTotalScore(selectedPaper) === 0;
     return `
       <article
         class="paper-card paper-slot-card paper-card-filled paper-card-selectable is-draft${selected ? " is-selected" : ""}${getPaperDisplayStatus(selectedPaper) === "ready" ? " is-ready" : ""}"
@@ -1854,9 +1859,9 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
               <span class="paper-card-status is-${getPaperDisplayStatus(selectedPaper)}">${getPaperStatusBadgeText(selectedPaper)}</span>
               ${renderPaperParticipants(state, selectedPaper)}
             </div>
-            ${renderPaperDraftActions(selectedPaper, canReroll)}
+            ${renderPaperDraftActions(state, selectedPaper)}
           </div>
-          ${renderPaperTitleWithMeta(selectedPaper)}
+          ${renderPaperTitleWithMeta(state, selectedPaper)}
           ${renderPaperStats(selectedPaper)}
         </div>
       </article>
@@ -1869,7 +1874,7 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
       <article class="paper-card paper-slot-card paper-card-filled paper-card-selectable is-journal-reviewing${selected ? " is-selected" : ""}" data-paper-id="${escapeHtml(selectedPaper.id)}" data-paper-slot-index="${panelIndex}">
         <div class="paper-card-selection-content" data-ui-select-workstation-paper="${escapeHtml(selectedPaper.id)}">
           ${renderPaperJournalHeader(state, selectedPaper, selected)}
-          ${renderPaperTitleWithMeta(selectedPaper)}
+          ${renderPaperTitleWithMeta(state, selectedPaper)}
           ${renderPaperStats(selectedPaper)}
         </div>
       </article>
@@ -1881,7 +1886,7 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
       ${selectedPaper.status === "reviewing"
         ? renderPaperReviewHeader(state, selectedPaper)
         : `<div class="paper-card-header"><div class="paper-card-header-main"><span class="paper-card-status is-${selectedPaper.status}">${getPaperStatusBadgeText(selectedPaper)}</span>${renderPaperParticipants(state, selectedPaper)}</div></div>`}
-      ${renderPaperTitleWithMeta(selectedPaper)}
+      ${renderPaperTitleWithMeta(state, selectedPaper)}
       ${renderPaperStats(selectedPaper)}
       ${renderPaperPublishedSummary(selectedPaper)}
     </article>

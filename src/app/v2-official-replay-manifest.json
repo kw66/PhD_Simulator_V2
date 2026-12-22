@@ -1,11 +1,141 @@
 [
   {
+    "id": "official-normal-master-10",
+    "file": "normal-master-10.json",
+    "roleId": "normal",
+    "route": "master-10",
+    "note": "先读论文，再投两篇 C 类。留意第 25 个月，第三学年刚开始就推进毕业论文，给盲审留时间。",
+    "strategy": "基础 · 硕士毕业",
+    "totalMonths": 34,
+    "degree": "master",
+    "score": 2,
+    "commands": 234,
+    "ruleset": "20261027-r58",
+    "finalDigest": "75f1da8a:f04a0f4c:155996",
+    "metrics": {
+      "money": 7,
+      "talentPoints": 10,
+      "outcomes": {
+        "totalCitations": 12,
+        "publications": {
+          "A": 0,
+          "B": 0,
+          "C": 2,
+          "nature": 0,
+          "nmi": 0,
+          "pami": 0
+        },
+        "thesisGrades": {
+          "A": 0,
+          "B": 3,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 0,
+        "job": null,
+        "fellows": 0,
+        "advisorRank": "副教授",
+        "funding": 80.5
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 20,
+          "cap": 20
+        },
+        {
+          "label": "科研能力",
+          "value": 9.2,
+          "cap": 20
+        },
+        {
+          "label": "社交能力",
+          "value": 4,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 5,
+          "cap": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "official-normal-phd-10",
+    "file": "normal-phd-10.json",
+    "roleId": "normal",
+    "route": "phd-10",
+    "note": "研三转博后申请远程实习。到第 59 个月已拿到 15 分，最后一年先连推三次毕业论文，再找工作。",
+    "strategy": "基础 · 十点读博",
+    "totalMonths": 70,
+    "degree": "phd",
+    "score": 15,
+    "commands": 554,
+    "ruleset": "20261220-r75",
+    "finalDigest": "25ab3767:3461cd85:412646",
+    "metrics": {
+      "money": 27,
+      "talentPoints": 10,
+      "outcomes": {
+        "totalCitations": 264,
+        "publications": {
+          "A": 3,
+          "B": 2,
+          "C": 3,
+          "nature": 0,
+          "nmi": 0,
+          "pami": 0
+        },
+        "thesisGrades": {
+          "A": 0,
+          "B": 5,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 1,
+        "job": "大厂开发岗",
+        "fellows": 1,
+        "advisorRank": "副教授",
+        "funding": 90
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 18,
+          "cap": 18
+        },
+        {
+          "label": "科研能力",
+          "value": 12.6,
+          "cap": 20
+        },
+        {
+          "label": "社交能力",
+          "value": 9.2,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 6,
+          "cap": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "official-normal-phd-0",
     "file": "normal-phd-0.json",
     "roleId": "normal",
     "route": "phd-0",
-    "note": "",
-    "strategy": "稳定通过",
+    "note": "先靠两篇 C 类赶上研二转博，拿到奖学金后添置办公椅和显示器。最后一年每月推进一次毕业论文，连续六个月。",
+    "strategy": "进阶 · 零天赋读博",
     "totalMonths": 70,
     "degree": "phd",
     "score": 9,
@@ -65,30 +195,30 @@
     }
   },
   {
-    "id": "official-normal-phd-10",
-    "file": "normal-phd-10.json",
+    "id": "official-normal-astra-phd-60",
+    "file": "normal-astra-phd-60.json",
     "roleId": "normal",
-    "route": "phd-10",
-    "note": "",
-    "strategy": "稳定通过",
+    "route": "phd-0",
+    "note": "用冠军策略换个开局重录。第 21 个月转博，第 61 至 65 个月推进了 13 次毕业论文，最后一个月又拿了 9 分。",
+    "strategy": "高分 · Astra 零天赋",
     "totalMonths": 70,
     "degree": "phd",
-    "score": 15,
-    "commands": 543,
-    "ruleset": "20261027-r58",
-    "finalDigest": "1a02061e:f20e6104:409760",
+    "score": 60,
+    "commands": 1057,
+    "ruleset": "20261220-r75",
+    "finalDigest": "7591ff3f:41eec5ab:782619",
     "metrics": {
-      "money": 25,
-      "talentPoints": 10,
+      "money": 11.5,
+      "talentPoints": 0,
       "outcomes": {
-        "totalCitations": 162,
+        "totalCitations": 1025,
         "publications": {
-          "A": 2,
-          "B": 3,
+          "A": 8,
+          "B": 5,
           "C": 3,
           "nature": 0,
           "nmi": 0,
-          "pami": 0
+          "pami": 3
         },
         "thesisGrades": {
           "A": 0,
@@ -99,96 +229,31 @@
         "thesisStatus": "revealed",
         "lover": false,
         "jointTraining": false,
-        "internships": 1,
-        "job": "地方国企技术岗",
-        "fellows": 1,
-        "advisorRank": "副教授",
-        "funding": 43
-      },
-      "attributes": [
-        {
-          "label": "SAN",
-          "value": 18,
-          "cap": 18
-        },
-        {
-          "label": "科研能力",
-          "value": 13.2,
-          "cap": 20
-        },
-        {
-          "label": "社交能力",
-          "value": 9.2,
-          "cap": 20
-        },
-        {
-          "label": "导师好感",
-          "value": 4,
-          "cap": 20
-        }
-      ]
-    }
-  },
-  {
-    "id": "official-normal-master-10",
-    "file": "normal-master-10.json",
-    "roleId": "normal",
-    "route": "master-10",
-    "note": "",
-    "strategy": "稳定通过",
-    "totalMonths": 34,
-    "degree": "master",
-    "score": 2,
-    "commands": 234,
-    "ruleset": "20261027-r58",
-    "finalDigest": "75f1da8a:f04a0f4c:155996",
-    "metrics": {
-      "money": 7,
-      "talentPoints": 10,
-      "outcomes": {
-        "totalCitations": 12,
-        "publications": {
-          "A": 0,
-          "B": 0,
-          "C": 2,
-          "nature": 0,
-          "nmi": 0,
-          "pami": 0
-        },
-        "thesisGrades": {
-          "A": 0,
-          "B": 3,
-          "C": 0,
-          "D": 0
-        },
-        "thesisStatus": "revealed",
-        "lover": false,
-        "jointTraining": false,
-        "internships": 0,
+        "internships": 4,
         "job": null,
         "fellows": 0,
-        "advisorRank": "副教授",
-        "funding": 80.5
+        "advisorRank": "四级教授",
+        "funding": 76.5
       },
       "attributes": [
         {
           "label": "SAN",
-          "value": 20,
-          "cap": 20
+          "value": 5,
+          "cap": 8
         },
         {
           "label": "科研能力",
-          "value": 9.2,
+          "value": 10.2,
           "cap": 20
         },
         {
           "label": "社交能力",
-          "value": 4,
+          "value": 3,
           "cap": 20
         },
         {
           "label": "导师好感",
-          "value": 5,
+          "value": 5.6,
           "cap": 20
         }
       ]
@@ -261,20 +326,85 @@
     "statsId": "official-special-fading-genius-phd-0"
   },
   {
+    "id": "official-fading-genius-extreme-phd-43",
+    "file": "fading-genius-extreme-phd-43.json",
+    "roleId": "special-fading-genius",
+    "route": "cursed",
+    "note": "初始科研能力只有 7.5。早期首稿连遭退修，靠另一篇 C 类和改投 B 类赶上研二转博。博士阶段读论文攒选题，最后一个月还有期刊录用。",
+    "strategy": "极限 · 期刊冲刺",
+    "totalMonths": 70,
+    "degree": "phd",
+    "score": 43,
+    "commands": 507,
+    "ruleset": "20261220-r75",
+    "finalDigest": "fb2b4f80:6dd7ba6:341022",
+    "metrics": {
+      "money": 10.5,
+      "talentPoints": null,
+      "outcomes": {
+        "totalCitations": 289,
+        "publications": {
+          "A": 0,
+          "B": 1,
+          "C": 1,
+          "nature": 1,
+          "nmi": 2,
+          "pami": 0
+        },
+        "thesisGrades": {
+          "A": 5,
+          "B": 0,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 0,
+        "job": null,
+        "fellows": 1,
+        "advisorRank": "四级教授",
+        "funding": 79
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 11,
+          "cap": 20
+        },
+        {
+          "label": "科研能力",
+          "value": 4.2,
+          "cap": 23
+        },
+        {
+          "label": "社交能力",
+          "value": 3,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 9.2,
+          "cap": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "official-frail-hell-phd-10",
     "file": "frail-hell-phd-10.json",
     "roleId": "cursed-frail",
     "route": "cursed",
-    "note": "博士科研分10。第二年首篇B投稿估计录用率约39.84%，存在转博失败风险；后期借助 Claude 同时润色两篇论文。本局为成功示范，不是保过攻略。",
+    "note": "第 17 个月首投 B 类，预计录用率只有 39.84%。这次顺利赶上研二转博。第 41 个月订一次 Claude，同时润色两篇论文。",
     "strategy": "地狱 · 险中求博",
     "totalMonths": 70,
     "degree": "phd",
     "score": 10,
-    "commands": 540,
-    "ruleset": "20261119-r65",
-    "finalDigest": "a4fe0969:c25f5c6f:368693",
+    "commands": 534,
+    "ruleset": "20261220-r75",
+    "finalDigest": "7c81a7d9:f93f93b7:365136",
     "metrics": {
-      "money": 17.5,
+      "money": 22.5,
       "talentPoints": null,
       "outcomes": {
         "totalCitations": 146,
@@ -327,18 +457,83 @@
     "statsId": "official-cursed-frail-phd-0"
   },
   {
+    "id": "official-frail-extreme-phd-7",
+    "file": "frail-extreme-phd-7.json",
+    "roleId": "cursed-frail",
+    "route": "cursed",
+    "note": "疾病增幅 12 倍。前五次投 B 类都没中，直到第 27 个月才靠一篇 A 类拿到 4 分。留意治疗花费和 SAN 上限，研三仍有机会转博。",
+    "strategy": "极限 · 带病转博",
+    "totalMonths": 70,
+    "degree": "phd",
+    "score": 7,
+    "commands": 593,
+    "ruleset": "20261220-r75",
+    "finalDigest": "18382437:f38e7cab:394202",
+    "metrics": {
+      "money": 11,
+      "talentPoints": null,
+      "outcomes": {
+        "totalCitations": 48,
+        "publications": {
+          "A": 1,
+          "B": 1,
+          "C": 1,
+          "nature": 0,
+          "nmi": 0,
+          "pami": 0
+        },
+        "thesisGrades": {
+          "A": 0,
+          "B": 5,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 0,
+        "job": null,
+        "fellows": 1,
+        "advisorRank": "副教授",
+        "funding": 82
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 17.2,
+          "cap": 18
+        },
+        {
+          "label": "科研能力",
+          "value": 6,
+          "cap": 20
+        },
+        {
+          "label": "社交能力",
+          "value": 0,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 1,
+          "cap": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "official-finite-life-hell-phd-11",
     "file": "finite-life-hell-phd-11.json",
     "roleId": "special-finite-life",
     "route": "cursed",
-    "note": "初始180 SAN，第三年转博，博士科研分11，毕业剩4 SAN。第三年首篇B投稿估计录用率约83.63%；需控制前期消耗并预留毕业论文开支，不是保过攻略。",
+    "note": "180 点 SAN 不能恢复。第 25 个月首投 B 类，研三转博。第 67 个月连续推进两次毕业论文，毕业还剩 4 点 SAN。",
     "strategy": "地狱 · 节俭科研",
     "totalMonths": 70,
     "degree": "phd",
     "score": 11,
     "commands": 465,
-    "ruleset": "20261120-r67",
-    "finalDigest": "9f69d0d2:2c1a8e8a:359565",
+    "ruleset": "20261220-r75",
+    "finalDigest": "e821fce5:84d968bb:359649",
     "metrics": {
       "money": 37.5,
       "talentPoints": null,
@@ -380,7 +575,7 @@
         },
         {
           "label": "社交能力",
-          "value": 7.6,
+          "value": 8.4,
           "cap": 20
         },
         {
@@ -391,6 +586,71 @@
       ]
     },
     "statsId": "official-special-finite-life-phd-0"
+  },
+  {
+    "id": "official-finite-life-extreme-phd-10",
+    "file": "finite-life-extreme-phd-10.json",
+    "roleId": "special-finite-life",
+    "route": "cursed",
+    "note": "第 4 个月买显示器，第 13 个月买羽绒服。两篇同方向 PAMI 分别在第 32、55 个月拿到 5 分。80 点 SAN 用到毕业只剩 1 点。",
+    "strategy": "极限 · 只剩 1 点 SAN",
+    "totalMonths": 70,
+    "degree": "phd",
+    "score": 10,
+    "commands": 404,
+    "ruleset": "20261220-r75",
+    "finalDigest": "caae90ee:11457458:230147",
+    "metrics": {
+      "money": 58,
+      "talentPoints": null,
+      "outcomes": {
+        "totalCitations": 105,
+        "publications": {
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "nature": 0,
+          "nmi": 0,
+          "pami": 2
+        },
+        "thesisGrades": {
+          "A": 0,
+          "B": 5,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 0,
+        "job": null,
+        "fellows": 1,
+        "advisorRank": "副教授",
+        "funding": 82.5
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 1,
+          "cap": 80
+        },
+        {
+          "label": "科研能力",
+          "value": 10.8,
+          "cap": 20
+        },
+        {
+          "label": "社交能力",
+          "value": 4,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 1,
+          "cap": 20
+        }
+      ]
+    }
   },
   {
     "id": "official-debt-hell-phd-7",
@@ -457,5 +717,70 @@
       ]
     },
     "statsId": "official-cursed-debt-phd-0"
+  },
+  {
+    "id": "official-debt-extreme-phd-7",
+    "file": "debt-extreme-phd-7.json",
+    "roleId": "cursed-debt",
+    "route": "cursed",
+    "note": "入学欠 70 金币。先发两篇 C 类，赶上研二转博。第 53 个月先升级办公椅，第 66 个月攒够 7 分，最后一个月才还清债。",
+    "strategy": "极限 · 最后一个月清债",
+    "totalMonths": 70,
+    "degree": "phd",
+    "score": 7,
+    "commands": 591,
+    "ruleset": "20261220-r75",
+    "finalDigest": "d60baa1f:18d17ef1:377503",
+    "metrics": {
+      "money": 10.11,
+      "talentPoints": null,
+      "outcomes": {
+        "totalCitations": 16,
+        "publications": {
+          "A": 0,
+          "B": 2,
+          "C": 3,
+          "nature": 0,
+          "nmi": 0,
+          "pami": 0
+        },
+        "thesisGrades": {
+          "A": 0,
+          "B": 5,
+          "C": 0,
+          "D": 0
+        },
+        "thesisStatus": "revealed",
+        "lover": false,
+        "jointTraining": false,
+        "internships": 0,
+        "job": null,
+        "fellows": 1,
+        "advisorRank": "副教授",
+        "funding": 122.5
+      },
+      "attributes": [
+        {
+          "label": "SAN",
+          "value": 4,
+          "cap": 4
+        },
+        {
+          "label": "科研能力",
+          "value": 8.4,
+          "cap": 20
+        },
+        {
+          "label": "社交能力",
+          "value": 2,
+          "cap": 20
+        },
+        {
+          "label": "导师好感",
+          "value": 5.2,
+          "cap": 20
+        }
+      ]
+    }
   }
 ]

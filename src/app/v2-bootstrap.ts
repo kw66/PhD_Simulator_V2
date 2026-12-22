@@ -1616,6 +1616,14 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     if (!document.hidden) visitStats.render(root);
   });
 
+  root.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && target.dataset.action === "reroll-paper-topic"
+      && !target.disabled && target.dataset.paperId && target.value) {
+      store.dispatch("reroll-paper-topic", { paperId: target.dataset.paperId, topicId: target.value });
+    }
+  });
+
   root.addEventListener("input", (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement && (target.dataset.communityNickname === "board" || target.dataset.communityNickname === "feedback")) {
@@ -1845,6 +1853,12 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       roleHistoryPageIndex = roleHistoryPageIndex === 0 ? 1 : 0;
       render();
       root.querySelector<HTMLButtonElement>("button[data-ui-role-history-page]")?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (target.closest("button[data-ui-extreme-rewards]") && store.getState().phase === "setup") {
+      store.setExtremeRewardsDisabled(!store.getLobbyState().extremeRewardsDisabled);
+      root.querySelector<HTMLButtonElement>("button[data-ui-extreme-rewards]")?.focus({ preventScroll: true });
       return;
     }
 
@@ -2120,7 +2134,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     const paperSelectionCard = target.closest<HTMLElement>("[data-ui-select-workstation-paper]");
     if (
       paperSelectionCard
-      && !target.closest("button[data-action]")
+      && !target.closest("button[data-action], select")
       && !target.closest("button[data-ui-select-workstation-paper]")
     ) {
       const paperId = paperSelectionCard.dataset.uiSelectWorkstationPaper?.trim();

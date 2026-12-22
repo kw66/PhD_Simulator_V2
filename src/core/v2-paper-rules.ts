@@ -193,10 +193,14 @@ function decayPrepublicationScore(score: number, decayRate: number): number {
   return Math.max(1, score - decay);
 }
 
+export function getPaperDecayReduction(state: GameState): number {
+  return state.selectedRoleId === "genius" && state.degree === "phd"
+    ? getRoleTalentLevel(state, "lasting-work") * 0.03 : 0;
+}
+
 export function applyPrepublicationPaperDecay(state: GameState): GameState {
   if (state.phase !== "playing") return state;
-  const reduction = state.selectedRoleId === "genius" && state.degree === "phd"
-    ? getRoleTalentLevel(state, "lasting-work") * 0.03 : 0;
+  const reduction = getPaperDecayReduction(state);
   const papers = state.papers.map((paper) => decayUnpublishedPaper(paper, reduction));
   return recordPaperDecayAchievements(state, papers);
 }

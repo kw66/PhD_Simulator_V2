@@ -20,6 +20,7 @@ import { syncThesisState } from "./v2-thesis-rules";
 import type { RandomRollProvider } from "./v2-random-events-core-shared";
 import type { GameState, PendingEvent } from "./v2-types";
 import { isCaptain } from "./v2-captain-state";
+import { hasExtremeIllnessImmunity } from "./v2-extreme-effects";
 
 /** 统御者每学年首月固定见到的三件组内人际事件。 */
 export const CAPTAIN_ANNUAL_RELATIONSHIP_EVENT_IDS = [14, 10, 11] as const;
@@ -74,7 +75,8 @@ export function collectIllnessEventForMonth(
   state: GameState,
   getRoll: RandomRollProvider = gameRandom,
 ): PendingEvent[] {
-  if (state.phase !== "playing" || state.illnessProbability <= 0 || getRoll() >= state.illnessProbability / 100) {
+  if (state.phase !== "playing" || state.illnessProbability <= 0 || hasExtremeIllnessImmunity(state)
+    || getRoll() >= state.illnessProbability / 100) {
     return [];
   }
   return [createIllnessRandomEvent(state, getRoll)];

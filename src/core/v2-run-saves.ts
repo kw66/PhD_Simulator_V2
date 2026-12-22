@@ -3,6 +3,7 @@ import { DATA_EPOCH, isCurrentDataEpoch } from "./v2-data-epoch";
 import { isRunReplay, truncateRunReplay, verifyRunReplay, type RunReplay } from "./v2-run-replay";
 import type { GameState, RoleId } from "./v2-types";
 import { isCurseDifficulty } from "./v2-curse-difficulty";
+import { isExtremeRewardList } from "./v2-extreme-rewards";
 import { isCursedRole } from "./v2-curse-system";
 import { CAPTAIN_TAG_IDS } from "./v2-captain-state";
 import { isAcademicLongTermEquipment } from "./v2-rewinder-academic-validation";
@@ -104,6 +105,7 @@ const nonnegativeInteger = (value: unknown): value is number => Number.isSafeInt
 
 function validState(value: unknown, roleId: RoleId): value is GameState {
   if (!object(value) || value.selectedRoleId !== roleId || !["playing", "finished"].includes(String(value.phase))) return false;
+  if (value.extremeRewards !== undefined && (isCursedRole(roleId) || !isExtremeRewardList(value.extremeRewards))) return false;
   if (!object(value.randomState) || !nonnegativeInteger(value.randomState.seed) || value.randomState.seed > 0xffffffff
     || !nonnegativeInteger(value.randomState.cursor)) return false;
   if (!nonnegativeInteger(value.totalMonths) || !nonnegativeInteger(value.year)
@@ -174,6 +176,9 @@ export function validateRunSaveRecord(value: unknown): value is RunSaveRecord {
     || !Array.isArray(value.months) || value.months.length > MAX_RUN_MONTH_SAVES) return false;
   if (value.replay !== undefined && (!isRunReplay(value.replay)
     || !Number.isSafeInteger(value.latest.replayIndex) || value.latest.replayIndex !== value.replay.commands.length)) return false;
+  const rewards = JSON.stringify(value.latest.state.extremeRewards);
+  const first = value.replay?.commands[0];
+  if (first?.kind === "action" && JSON.stringify(first.payload.extremeRewards) !== rewards) return false;
   if (value.replay && isCursedRole(roleId)) {
     const start = value.replay.commands[0];
     if (start?.kind !== "action" || (start.payload.curseDifficulty ?? 1) !== value.latest.state.curseState?.difficulty) return false;
@@ -183,6 +188,7 @@ export function validateRunSaveRecord(value: unknown): value is RunSaveRecord {
     if (!validSnapshot(snapshot, roleId) || snapshot.id !== `month:${snapshot.totalMonths}`
       || snapshot.totalMonths > (value.latest as RunSaveSnapshot).totalMonths || months.has(snapshot.totalMonths)) return false;
     months.add(snapshot.totalMonths);
+    if (JSON.stringify(snapshot.state.extremeRewards) !== rewards) return false;
     if (isCursedRole(roleId) && snapshot.state.curseState?.difficulty !== (value.latest as RunSaveSnapshot).state.curseState?.difficulty) return false;
     if (roleId === "research-captain" && CAPTAIN_TAG_IDS.some(tag => snapshot.state.captainState?.levels[tag]
       !== (value.latest as RunSaveSnapshot).state.captainState?.levels[tag])) return false;

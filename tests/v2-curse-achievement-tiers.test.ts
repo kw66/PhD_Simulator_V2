@@ -29,7 +29,7 @@ describe("curse doctorate achievement tiers", () => {
       expect(item.description).toBe(`${names[index]}难度博士毕业`);
       expect(item.scope).toEqual({ roleIds: [roleId] });
       if (item.id.endsWith(":curse-extreme-phd")) {
-        expect(item.rewardText).toBeUndefined();
+        expect(item.rewardText).toMatch(/^非诅咒角色/);
         expect(renderAchievementCard(item, false)).toContain(item.title);
         continue;
       }

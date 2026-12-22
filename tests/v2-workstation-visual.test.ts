@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser, type Page } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
 import { createDraftPaper } from "../src/core/v2-paper-rules";
+import { getAvailablePaperTopics } from "../src/core/v2-paper-topics";
 import { createCustomFellowProgressProfile } from "../src/core/v2-fellow-progression";
 import type { createStore } from "../src/core/v2-store";
 
@@ -315,7 +316,7 @@ describe("workstation visual layout through real bootstrap", () => {
     } finally { await page.close(); }
   }, 60_000);
 
-  it("fits the labelled topic action and explains heat and thesis support", async () => {
+  it("fits the labelled topic action and changes direction on an untouched paper", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1080 }, reducedMotion: "reduce" });
     try {
       await openWorkstation(page);
@@ -329,8 +330,8 @@ describe("workstation visual layout through real bootstrap", () => {
         await page.setViewportSize({ width, height: width <= 390 ? 844 : 1080 });
         await settleLayout(page);
         const card = page.locator('[data-paper-slot-index="0"].paper-slot-card');
-        const button = card.getByRole("button", { name: "换选题", exact: true });
-        expect(await button.textContent()).toBe("🎲换选题");
+        const picker = card.getByRole("combobox", { name: "换选题", exact: true });
+        expect(await picker.inputValue()).toBe("");
         const bounds = await card.evaluate(element => {
           const cardBounds = element.getBoundingClientRect();
           const actions = element.querySelector(".paper-draft-actions")!.getBoundingClientRect();
@@ -340,12 +341,11 @@ describe("workstation visual layout through real bootstrap", () => {
         });
         expect(bounds.overflow, `${width}px card overflow`).toBeLessThanOrEqual(1);
         expect(bounds.actionsContained, `${width}px topic action containment`).toBe(true);
-        await button.hover();
+        await picker.hover();
         await expect.poll(() => page.locator("#relationship-tooltip").textContent()).toContain("选题越热门");
         expect(await page.locator("#relationship-tooltip").textContent()).toContain("硕士2篇／博士3篇");
         expect((await page.locator("#relationship-tooltip").textContent())!.split("\n")).toHaveLength(2);
         expect(await page.locator("#relationship-tooltip").evaluate(element => getComputedStyle(element).whiteSpace)).toBe("pre-line");
-        expect(await button.evaluate(element => getComputedStyle(element, "::after").display)).toBe("none");
         const hintBounds = await page.locator("#relationship-tooltip").boundingBox();
         const cardBounds = (await card.boundingBox())!;
         expect(hintBounds).not.toBeNull();
@@ -353,7 +353,20 @@ describe("workstation visual layout through real bootstrap", () => {
         expect(hintBounds!.x + hintBounds!.width).toBeLessThanOrEqual(cardBounds.x + cardBounds.width + 1);
         await page.screenshot({ path: `artifacts/workstation-visual/topic-action-${width}.png` });
         await page.keyboard.press("Escape");
+        const topics = [...getAvailablePaperTopics(2023)].sort((a, b) => a.heatMultiplier - b.heatMultiplier);
+        expect(await picker.evaluate(node => Array.from((node as HTMLSelectElement).options, option => option.value)))
+          .toEqual(["", ...topics.map(topic => topic.topicId)]);
+        const original = await page.evaluate(() => (window as WorkstationWindow).workstationVisualStore.getState().papers[0]!.topicId);
+        const choice = topics.find(topic => topic.topicId !== original)!;
+        await page.mouse.move(0, 0);
+        await picker.selectOption(choice.topicId);
+        await settleLayout(page);
+        expect(await page.evaluate(() => (window as WorkstationWindow).workstationVisualStore.getState().papers[0])).toMatchObject(choice);
+        expect(await picker.locator(`option[value="${choice.topicId}"]`).isDisabled()).toBe(true);
+        expect(await card.locator(".paper-topic-tag").textContent()).toBe(choice.topicLabel);
+        await card.screenshot({ path: `artifacts/workstation-visual/topic-selected-${width}.png` });
       }
+      expect(await page.locator('[data-paper-slot-index="1"].paper-slot-card select.paper-topic-select').isDisabled()).toBe(true);
     } finally { await page.close(); }
   }, 45_000);
 

@@ -1,4 +1,5 @@
 import { getExtremeCurse, isCurseDifficulty, type CurseDifficulty } from "./v2-curse-difficulty";
+import { hasExtremeIllnessImmunity } from "./v2-extreme-effects";
 import { pushLog, pushNoOpLog } from "./v2-engine-helpers";
 import { recordPersonalSpending, roundMoney } from "./v2-money";
 import { applyPlayerAttributeChange } from "./v2-player-attributes";
@@ -44,7 +45,10 @@ export function initializeCurse(state: GameState, difficulty: unknown = 1): Game
 export function getMonthEndIllnessDelta(state: GameState): number {
   if (state.totalMonths <= 0) return 0;
   const tier = state.player.san < 6 ? 0 : state.player.san < 12 ? 1 : state.player.san < 18 ? 2 : 3;
-  if (state.selectedRoleId !== "cursed-frail") return DISEASE_MONTH_END_CHANGE_BY_SAN_TIER[tier];
+  if (state.selectedRoleId !== "cursed-frail") {
+    const delta = DISEASE_MONTH_END_CHANGE_BY_SAN_TIER[tier];
+    return hasExtremeIllnessImmunity(state) ? Math.min(0, delta) : delta;
+  }
   const difficulty = state.curseState?.difficulty ?? 1;
   if (tier === 3) {
     if (!usesGameplayRulesFrom("20261017-r6")) return 0;
