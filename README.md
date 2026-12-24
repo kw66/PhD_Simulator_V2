@@ -60,7 +60,7 @@
 
 ### 让你的 AI 也来读研
 
-**[下载 AI 读研挑战包（ZIP）](./assets/ai-grad-challenge.zip?raw=1)**，开一个新会话，把压缩包和下面这句话一起发给你的 AI。
+**[下载 AI 读研挑战包（ZIP）](https://raw.githubusercontent.com/kw66/PhD_Simulator_V2/refs/heads/main/assets/ai-grad-challenge.zip)**，开一个新会话，把压缩包和下面这句话一起发给你的 AI。
 
 > 请解压到空文件夹，读 README.md，亲自参加读研挑战。
 
