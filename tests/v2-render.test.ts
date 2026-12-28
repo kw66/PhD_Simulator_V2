@@ -886,7 +886,7 @@ describe("v2 render lobby shell", () => {
     expect(masthead).toContain('data-ui-role-rail-view="messages"');
     expect(masthead).not.toContain('class="lobby-live-metrics"');
     expect(messageRailHtml).not.toContain('class="lobby-live-metrics"');
-    expect(messageRailHtml).toContain('href="https://xhslink.cn/o/ApT7nOda3CF" target="_blank" rel="noopener noreferrer"');
+    expect(messageRailHtml).toContain('href="https://kw66.github.io/games/xhs/#v2" target="_blank" rel="noopener noreferrer"');
     expect(messageRailHtml).toContain("<span>小红书</span>");
     expect(messageRailHtml).toContain("大家帮忙去小红书3连一下");
     expect(rolesHtml).not.toContain('data-community-stat="current-online"');

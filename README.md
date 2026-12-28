@@ -271,7 +271,7 @@ AI 会先检查环境，说明参赛配置、用时、额度消耗和留档方�
 
 ## 💬 反馈与开发
 
-欢迎通过 [GitHub Issues](https://github.com/kw66/PhD_Simulator_V2/issues)、游戏内留言板或[小红书评论](https://xhslink.cn/o/ApT7nOda3CF)反馈。报告问题时，请附上角色、学年月份、操作步骤、预期与实际结果、设备和浏览器。如果有截图或能复现问题的回放文件，也可以一并附上。
+欢迎通过 [GitHub Issues](https://github.com/kw66/PhD_Simulator_V2/issues)、游戏内留言板或[小红书评论](https://kw66.github.io/games/xhs/#v2)反馈。报告问题时，请附上角色、学年月份、操作步骤、预期与实际结果、设备和浏览器。如果有截图或能复现问题的回放文件，也可以一并附上。
 
 本地开发需要 **Node.js 20.19+（20.x）或 22.12+**。克隆项目后，在仓库根目录运行以下命令。
 
