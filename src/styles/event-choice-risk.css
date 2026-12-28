@@ -26,19 +26,22 @@
   right: 3px;
 }
 button[data-event-risk-state="safe"] {
-  --event-risk-color: #54734e;
-  --event-risk-border: #879a7e;
-  --event-risk-border-hover: #657f5e;
+  --event-risk-color: #215c48;
+  --event-risk-surface: #dbf0df;
+  --event-risk-border: #83b29b;
+  --event-risk-border-hover: #438563;
 }
 
 button[data-event-risk-state="possible"] {
-  --event-risk-color: #926b24;
+  --event-risk-color: #824f0b;
+  --event-risk-surface: #ffedbf;
   --event-risk-border: #b79b60;
   --event-risk-border-hover: #9a7c3e;
 }
 
 button[data-event-risk-state="certain"] {
-  --event-risk-color: #a34e3d;
+  --event-risk-color: #983a30;
+  --event-risk-surface: #ffdfd3;
   --event-risk-border: #ba8173;
   --event-risk-border-hover: #a46151;
 }
@@ -47,9 +50,8 @@ button[data-event-risk-state="certain"] {
 .event-content-buttons .event-choice-btn[data-event-risk-state]:not(:disabled):not(.is-selected),
 .graduation-card .graduation-action[data-event-risk-state]:not(:disabled) {
   border-color: var(--event-risk-border);
-  background: #faf3e3;
-  background: linear-gradient(180deg, #fffaf0, #f6eddc);
-  color: #5f513c;
+  background: linear-gradient(180deg, #fffef8, var(--event-risk-surface));
+  color: var(--event-risk-color);
   box-shadow: inset 0 1px #fffdf7, inset 0 -1px rgba(177, 153, 111, 0.24), 0 1px 2px rgba(87, 67, 34, 0.08);
 }
 
@@ -57,8 +59,8 @@ button[data-event-risk-state="certain"] {
 .event-content-buttons .event-choice-btn[data-event-risk-state]:hover:not(:disabled):not(.is-selected),
 .graduation-card .graduation-action[data-event-risk-state]:hover:not(:disabled) {
   border-color: var(--event-risk-border-hover);
-  background: #f5ead3;
-  background: linear-gradient(180deg, #fcf5e5, #efe1c4);
+  background: var(--event-risk-surface);
+  color: var(--event-risk-color);
   box-shadow: inset 0 1px #fffdf7, inset 0 -1px rgba(177, 153, 111, 0.34), 0 2px 3px rgba(87, 67, 34, 0.1);
 }
 

@@ -57,9 +57,22 @@ describe("isolated local replay browser player", () => {
       const overflow = await page.locator(".replay-card-metrics dl > div").evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent));
       expect(overflow).toEqual([]);
       if (width === 1440) {
-        const widths = await page.locator("[data-replay-card]").evaluateAll(cards => cards.map(card => card.getBoundingClientRect().width));
-        expect(widths.length).toBeGreaterThan(1);
-        for (const cardWidth of widths) expect(cardWidth).toBeCloseTo(360, 0);
+        // The four official routes share a row, with each card taking its
+        // share of the available space. Local recordings still use 360px.
+        const grid = await page.locator(".replay-grid").evaluate(el => ({
+          width: el.clientWidth,
+          gap: parseFloat(getComputedStyle(el).columnGap),
+        }));
+        const cards = await page.locator("[data-replay-card]").evaluateAll(nodes => nodes.map(el => {
+          const { width, height, top } = el.getBoundingClientRect();
+          return { width, height, top };
+        }));
+        expect(cards).toHaveLength(4);
+        for (const card of cards) {
+          expect(card.top).toBeCloseTo(cards[0]!.top, 0);
+          expect(card.height).toBeCloseTo(cards[0]!.height, 0);
+          expect(card.width).toBeCloseTo((grid.width - 3 * grid.gap) / 4, 0);
+        }
       }
       await page.screenshot({ path: `artifacts/local-replay/results-${width}.png`, fullPage: true });
       await page.locator('.replay-source-tabs a[href*="library"]').click();

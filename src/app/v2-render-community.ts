@@ -30,21 +30,17 @@ export function renderMessageComposer(mode: "board" | "feedback", inlineEvent = 
   `;
 }
 
-export function renderVisitMetrics(): string {
-  return `
-    <span>
-      <span class="lobby-metric-label"><i data-lucide="eye" aria-hidden="true"></i><span>访问（今日）</span></span>
-      <strong data-community-stat="views">--（--）</strong>
-    </span>
-    <span>
-      <span class="lobby-metric-label"><i data-lucide="users" aria-hidden="true"></i><span>访客（今日）</span></span>
-      <strong data-community-stat="visitors">--（--）</strong>
-    </span>
-    <span>
-      <span class="lobby-metric-label"><i data-lucide="gamepad-2" aria-hidden="true"></i><span>游玩（今日）</span></span>
-      <strong data-community-stat="games">--（--）</strong>
-    </span>
-  `;
+function renderVisitMetrics(): string {
+  return [
+    ["views", "eye", "访问"],
+    ["visitors", "users", "访客"],
+    ["games", "play", "游玩"],
+  ].map(([key, icon, label]) => `
+    <span class="lobby-metric">
+      <span class="lobby-metric-label"><i data-lucide="${icon}" aria-hidden="true"></i>${label}</span>
+      <strong data-community-stat="${key}">--</strong>
+      <span class="lobby-metric-today">今日 <b data-community-today="${key}">--</b></span>
+    </span>`).join("");
 }
 
 function renderMessagePagination(): string {
@@ -121,15 +117,17 @@ export function renderLobbyMasthead(activeRoleRailView: RoleRailViewId): string 
     <header class="lobby-masthead">
       <div class="lobby-masthead-main">
         <div class="lobby-brand-block">
-          <strong><i data-lucide="graduation-cap" aria-hidden="true"></i><span>研究生模拟器 v2.0</span></strong>
-          <a class="lobby-cup-link" href="?replay=official&amp;cup=1" target="_blank" rel="noopener"><i data-lucide="trophy" aria-hidden="true"></i>AI 读研大赛</a>
+          <strong aria-label="研究生模拟器 v2.0"><span>研究生模拟器</span> <small>v2.0</small></strong>
         </div>
         <nav class="lobby-project-links" aria-label="项目链接">
           <a href="https://xhslink.com/m/A2DFslJF4mb" target="_blank" rel="noreferrer"><i data-lucide="user-round" aria-hidden="true"></i><span>开发者</span></a>
+          <a class="lobby-xiaohongshu-button" href="https://kw66.github.io/games/xhs/#v2" target="_blank" rel="noopener noreferrer" title="大家帮忙去小红书3连一下"><i data-lucide="heart" aria-hidden="true"></i><span>小红书</span></a>
           <a href="https://github.com/kw66/PhD_Simulator_V2" target="_blank" rel="noreferrer"><i data-lucide="git-fork" aria-hidden="true"></i><span>项目地址</span></a>
           <a href="https://kw66.github.io/games/" target="_blank" rel="noreferrer"><i data-lucide="gamepad-2" aria-hidden="true"></i><span>游戏合集</span></a>
-          <a href="https://kw66.github.io/PhD_Simulator/" target="_blank" rel="noopener"><i data-lucide="history" aria-hidden="true"></i><span>旧版 v1.0</span></a>
+          <a href="https://kw66.github.io/PhD_Simulator/" target="_blank" rel="noopener" aria-label="旧版 v1.0"><i data-lucide="history" aria-hidden="true"></i><span>旧版<span class="lobby-legacy-version"> v1.0</span></span></a>
         </nav>
+        <a class="lobby-cup-link" href="?replay=official&amp;cup=1" target="_blank" rel="noopener"><i data-lucide="trophy" aria-hidden="true"></i>AI 读研大赛</a>
+        <div class="lobby-live-metrics" role="group" aria-label="全站累计和今日数据">${renderVisitMetrics()}</div>
       </div>
       <div class="lobby-masthead-side">
         ${renderRoleRailViewSwitcher(activeRoleRailView)}
@@ -141,10 +139,6 @@ export function renderLobbyMasthead(activeRoleRailView: RoleRailViewId): string 
 export function renderLobbyMessageRailView(): string {
   return `
     <section class="lobby-profile-section lobby-message-rail-view" aria-labelledby="lobby-message-rail-title">
-      <div class="lobby-message-external">
-        <a class="lobby-xiaohongshu-button" href="https://kw66.github.io/games/xhs/#v2" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i><span>小红书</span><span aria-hidden="true">↗</span></a>
-        <span class="lobby-xiaohongshu-note">大家帮忙去小红书3连一下</span>
-      </div>
       ${renderCompactMessagePanel("board", "lobby-message-rail-title")}
     </section>
   `;

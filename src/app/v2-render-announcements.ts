@@ -1,5 +1,4 @@
 import { GAME_ANNOUNCEMENTS, getAnnouncementPageIndex } from "./v2-announcements";
-import { renderVisitMetrics } from "./v2-render-community";
 
 const announcementCollapseStates = new WeakMap<HTMLElement, {
   expanded: Set<string>;
@@ -91,7 +90,7 @@ export function renderAnnouncementPage(requestedPage = 0): string {
     </div>
     <article class="announcement-card" aria-label="${announcement.date} 更新记录" data-announcement-date="${announcement.date}">
         <ul class="announcement-changes">
-        ${announcement.changes.map((change, index) => `<li data-announcement-item="${announcement.date}-${index}" data-announcement-expanded="false">
+        ${announcement.changes.map((change, index) => `<li data-announcement-item="${announcement.date}-${index}" data-announcement-expanded="false" data-category="${escapeHtml(change.category)}">
           <div class="announcement-item-heading"><span class="announcement-category">${change.category}</span><strong>${escapeHtml(change.title)}</strong>
             <button class="announcement-toggle" type="button" data-announcement-toggle aria-label="展开：${escapeHtml(change.title)}" aria-controls="announcement-body-${announcement.date}-${index}" aria-expanded="false" hidden>展开</button>
           </div>
@@ -105,7 +104,6 @@ export function renderAnnouncementPage(requestedPage = 0): string {
 
 export function renderLobbyAnnouncementRailView(requestedPage = 0): string {
   return `<section class="lobby-profile-section lobby-message-rail-view lobby-announcement-rail-view" aria-labelledby="lobby-announcement-title">
-    <div class="lobby-live-metrics" aria-label="玩家访问数据">${renderVisitMetrics()}</div>
     <div class="announcement-content" data-announcement-content>${renderAnnouncementPage(requestedPage)}</div>
   </section>`;
 }

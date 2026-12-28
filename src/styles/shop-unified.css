@@ -1,276 +1,190 @@
+/* Category accents stay on the cards. The shared navigation owns the moving tab. */
+.shop-panel[data-shop-tab] {
+  --shop-positive: var(--campus-pine);
+  --shop-positive-soft: #e4f1e8;
+  --shop-accent: #22645f;
+  --shop-tint: #e5f2ed;
+  --shop-rule: var(--campus-rule);
+}
+
+.shop-panel[data-shop-tab="coffee"] { --shop-accent: #8e492c; --shop-tint: #f9e8d7; }
+.shop-panel[data-shop-tab="gear"] { --shop-accent: #325c82; --shop-tint: #e4eef7; }
+.shop-panel[data-shop-tab="life"] { --shop-accent: #825b14; --shop-tint: #fcf0cd; }
+.shop-panel[data-shop-tab="rest"] { --shop-accent: #675380; --shop-tint: #eee9f7; }
+
 .shop-panel[data-shop-tab] .shop-items-list > .shop-item-row {
-  --shop-unified-frame: #a58a61;
-  --shop-unified-paper: #fff8e8;
-  --shop-unified-heading: #f0dfba;
-  border-radius: 5px;
-  border-color: var(--shop-unified-frame);
-  border-left-color: var(--shop-unified-frame);
-  background: linear-gradient(180deg, var(--shop-unified-heading), var(--shop-unified-paper) 76px);
-  box-shadow: inset 0 0 0 2px #fff8e5, inset 0 0 0 3px #c9ad78, 0 2px 5px rgba(74, 55, 30, 0.13);
+  border-color: var(--shop-rule);
+  border-left-color: color-mix(in srgb, var(--shop-accent) 75%, var(--shop-tint));
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--shop-tint), var(--campus-sheet) 54%);
+  box-shadow: 0 2px 0 #66522d20, 0 3px 7px #55492d0d;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-dim {
-  --shop-unified-frame: #b9aa88;
-  --shop-unified-paper: #f5efdf;
-  --shop-unified-heading: #e9ddc3;
-  border-color: var(--shop-unified-frame);
-  background: linear-gradient(180deg, var(--shop-unified-heading), var(--shop-unified-paper) 76px);
-  box-shadow: inset 0 0 0 2px #faf8f1, inset 0 0 0 3px #d3cbb9, 0 1px 4px rgba(74, 55, 30, 0.08);
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-icon {
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--shop-accent) 28%, var(--campus-sheet));
+  background: var(--campus-sheet);
+  box-shadow: 0 2px 2px #55381112;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-upgrade-option.is-selected {
-  --shop-unified-frame: #a28d48;
-  --shop-unified-paper: #fbf5df;
-  --shop-unified-heading: #e9dfb1;
-  border-color: var(--shop-unified-frame);
-  border-left-color: #a28d48;
-  background: linear-gradient(180deg, var(--shop-unified-heading), var(--shop-unified-paper) 76px);
-  box-shadow: inset 0 0 0 2px #fff9e5, inset 0 0 0 3px #c5b575, 0 2px 5px rgba(63, 78, 42, 0.12);
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-name { color: var(--campus-ink); }
+.shop-panel[data-shop-tab] .shop-item-row :is(.shop-item-kind, .shop-device-icon, .shop-effect-line strong) {
+  color: var(--shop-accent);
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row:has(.shop-item-status.is-owned),
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row:has(.shop-item-btn.is-current) {
-  border-left-color: #a28d48;
+.shop-panel .shop-item-row .shop-item-status {
+  border-color: #e0c595;
+  background: #fff2d4;
+  color: #815310;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-icon {
-  border-color: #ad884d;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 30%, #fffef7, #fff8e6 65%, #f2e4bf);
-  box-shadow: inset 0 0 0 2px #fffdf1, 0 1px 2px rgba(104, 75, 31, 0.18);
+.shop-panel .shop-item-row .shop-item-status.is-owned,
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-btn.is-current,
+.shop-panel[data-shop-tab] .shop-item-row .shop-subscription-toggle.is-on {
+  border-color: #a5c5b5;
+  background: var(--shop-positive-soft);
+  color: var(--shop-positive);
+  box-shadow: none;
+  filter: none;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-dim .shop-item-icon {
-  border-color: #b9a783;
-  background: linear-gradient(145deg, #fffdf4, #f2ebd8);
-  box-shadow: inset 0 0 0 2px #fffcf0, 0 1px 2px rgba(104, 75, 31, 0.1);
+/* Preserve the base grid, including its compact rows on narrow screens. */
+.shop-panel[data-shop-tab] .shop-item-row :is(.shop-item-btn, .shop-subscription-toggle) {
+  border-color: #d5c5a7;
+  border-radius: 6px;
+  background: var(--campus-sheet);
+  color: #60553e;
+  box-shadow: inset 0 -1px #70562f26;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-name {
-  color: #513f2b;
-  text-shadow: none;
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-btn.is-primary:enabled {
+  border-color: #265f50;
+  background: var(--campus-green-fill);
+  color: #fffdf3;
+  box-shadow: var(--campus-button-relief);
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-kind {
-  color: #87693a;
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-btn-price {
+  border-color: #deca9f;
+  background: linear-gradient(180deg, #ffedbf, #f2d594);
+  color: #65430f;
+  opacity: 1;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-status {
-  border-color: #c5a96f;
-  background: #f5e6bf;
-  color: #765726;
+.shop-panel .shop-item-row .shop-item-btn-price.is-gain,
+.shop-panel .shop-item-row .has-free-price:enabled .shop-item-btn-price {
+  border-color: #bed5c6;
+  background: #e8f4e9;
+  color: var(--shop-positive);
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-status.is-owned {
-  border-color: #bcac70;
-  background: #eee5bd;
-  color: #71602b;
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-btn:disabled:not(.is-current) {
+  border-color: #d4ccbd;
+  background: #eeeae1;
+  color: #726958;
+  box-shadow: none;
+  filter: none;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-status.is-locked {
-  border-color: #d1c9b8;
-  background: #eeeae0;
-  color: #837c6e;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-meta-row {
-  border-top-color: #dfcfad;
-  background: transparent;
-  color: #79613c;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn {
-  border-color: #c1ae8c;
-  background: #faf3e3;
-  color: #6a5b43;
-  box-shadow: inset 0 1px #fffdf7, inset 0 -1px #cbb996, 0 1px 2px rgba(87, 67, 34, 0.1);
-  text-shadow: none;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn:hover:not(:disabled) {
-  border-color: #ae925e;
-  background: #f3e8d0;
-  box-shadow: inset 0 1px #ffffff, inset 0 -1px #c9ab70, 0 2px 4px rgba(87, 67, 34, 0.13);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn.is-primary:not(:disabled) {
-  border-color: #c5ad7d;
-  background: #f3e2b6;
-  color: #6e5630;
-  box-shadow: inset 0 1px #fff9e9, inset 0 -1px #d2bc8d, 0 1px 2px rgba(87, 55, 19, 0.08);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn.is-primary:hover:not(:disabled) {
-  border-color: #b49a67;
-  background: #edd9a7;
-  box-shadow: inset 0 1px #fffbed, inset 0 -1px #cbb280, 0 2px 4px rgba(87, 55, 19, 0.1);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn-price {
-  border-left-color: rgba(148, 120, 71, 0.24);
-  background: transparent;
+.shop-panel .shop-item-row .shop-item-btn:disabled .shop-item-btn-price {
+  border-color: #d4ccbd;
+  background: #e6dfd1;
   color: inherit;
-  box-shadow: none;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn.is-secondary:not(:disabled) {
-  border-color: #c1ae8c;
-  background: #faf3e3;
-  color: #6a5b43;
+.shop-panel .shop-item-row .shop-item-btn[data-action]:disabled:not(.has-free-price) .shop-item-btn-price {
+  background: #f4e1d5;
+  color: #8e4326;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn.is-secondary:hover:not(:disabled) {
-  background: #f3e8d0;
+.shop-panel .shop-subscription-track { border-color: #b6ac98; background: #cec8b9; }
+.shop-panel .shop-subscription-toggle.is-on .shop-subscription-track { border-color: var(--shop-positive); background: #2d735d; }
+.shop-panel[data-shop-tab] .shop-item-row .shop-subscription-toggle.is-paused {
+  border-color: #e2c18b;
+  background: #fdf1d8;
+  color: #884719;
 }
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn:disabled:not(.is-current) {
-  border-color: #d1c09b;
-  background: #eae2ce;
-  color: #85775c;
-  box-shadow: none;
-  filter: none;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn.is-current {
-  border-color: #bcac70;
-  background: #eae3bc;
-  color: #71602b;
-  box-shadow: none;
-  filter: none;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-toggle {
-  border-color: #c9b58f;
-  background: #faf2df;
-  color: #725c38;
-  box-shadow: inset 0 1px #fffdf3;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-track {
-  border-color: #b8a781;
-  background: #ded0af;
-  box-shadow: inset 0 1px 2px rgba(102, 76, 35, 0.12);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-track > span {
-  background: #fffaf0;
-  box-shadow: 0 1px 2px rgba(102, 76, 35, 0.22);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-toggle.is-on {
-  border-color: #c4b47a;
-  background: #f4edcf;
-  color: #71602b;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-toggle.is-on .shop-subscription-track {
-  border-color: #99803e;
-  background: #b59f58;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-toggle.is-paused .shop-subscription-track {
-  border-color: #b59150;
-  background: #dcba75;
-}
-
-.shop-panel[data-shop-tab] > .shop-tab-btns .shop-tab-btn.active {
-  color: #67451f;
-  border-radius: 6px 6px 0 0;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  text-shadow: none;
-}
-
-.shop-panel[data-shop-tab] > .shop-tab-btns .ui-tab-slider-shop {
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #f3dfb2, #e8cb91);
-  box-shadow: inset 0 0 0 1px #c3a46f, inset 0 2px #fff3d4;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row::after {
+.shop-panel .shop-subscription-toggle.is-paused .shop-subscription-track { border-color: #a05925; background: #b76a2c; }
+.shop-subscription-toggle.is-paused .shop-subscription-track::before {
   content: "";
   position: absolute;
-  inset: 5px;
-  border-radius: 2px;
-  background:
-    linear-gradient(#b99462, #b99462) top left / 9px 1px no-repeat,
-    linear-gradient(#b99462, #b99462) top left / 1px 9px no-repeat,
-    linear-gradient(#b99462, #b99462) bottom right / 9px 1px no-repeat,
-    linear-gradient(#b99462, #b99462) bottom right / 1px 9px no-repeat;
-  pointer-events: none;
-  opacity: 0.55;
+  top: 4px;
+  left: 5px;
+  box-sizing: content-box;
+  width: 2px;
+  height: 6px;
+  border-inline: 2px solid #fff9e9;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-selectable:not(.is-selected):hover {
-  border-color: #a07b39;
-  box-shadow: inset 0 0 0 2px #fff8e5, inset 0 0 0 3px #c2a05f, 0 2px 5px rgba(74, 55, 30, 0.15);
+/* Upgrade routes can be unavailable, selectable, selected or already owned. */
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-meta-row { border-color: var(--shop-rule); }
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-meta { color: #665942; }
+.shop-panel[data-shop-tab] .shop-item-row .shop-item-meta strong { color: #84530e; }
+.shop-panel .shop-upgrade-check { border-color: #b6a988; background: var(--campus-sheet); }
+
+.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-dim {
+  --shop-accent: #6f695d;
+  border-color: #d6ccba;
+  background: #f3eee3;
+  box-shadow: none;
 }
 
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-upgrade-check {
-  border-color: #cbbb96;
-  background: #faf3de;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-upgrade-check.is-selected {
-  border-color: #96803e;
-  background: #a58f49;
-  color: #fff9e5;
-  box-shadow: inset 0 1px #c6b478, 0 1px 3px rgba(100, 78, 31, 0.16);
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-item-btn-price.is-gain {
-  color: inherit;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row .shop-subscription-toggle:hover:not(:disabled) {
-  border-color: #a68b5c;
-}
-
-.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row :is(.shop-item-btn, .shop-subscription-toggle):active:not(:disabled) {
-  box-shadow: inset 0 2px 3px rgba(91, 60, 26, 0.2);
-}
-
-.shop-panel[data-shop-tab] :is(.shop-item-btn, .shop-subscription-toggle, .shop-item-row.is-selectable):focus-visible {
-  outline: 2px solid #9a793f;
-  outline-offset: -2px;
-}
-
-.shop-panel[data-shop-tab] > .shop-tab-btns {
-  border-color: #e2d4b8;
-  background:
-    linear-gradient(#e8ddc7, #e8ddc7) 20% 0 / 1px 100% no-repeat,
-    linear-gradient(#e8ddc7, #e8ddc7) 40% 0 / 1px 100% no-repeat,
-    linear-gradient(#e8ddc7, #e8ddc7) 60% 0 / 1px 100% no-repeat,
-    linear-gradient(#e8ddc7, #e8ddc7) 80% 0 / 1px 100% no-repeat,
-    #f7efdf;
-}
-
-.shop-panel[data-shop-tab] > .shop-tab-btns .shop-tab-btn:not(.active) {
-  color: #827052;
+.shop-panel .shop-item-row.is-dim :is(.shop-item-effects, .shop-item-name, .shop-item-meta strong) { color: var(--shop-accent); }
+.shop-panel[data-shop-tab] .shop-item-row.is-dim .shop-item-icon { background: #ebe5d8; box-shadow: none; }
+.shop-panel .is-dim .shop-upgrade-check {
+  position: relative;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
+.shop-panel .is-dim .shop-upgrade-check::before,
+.shop-panel .is-dim .shop-upgrade-check::after {
+  content: "";
+  position: absolute;
+  box-sizing: content-box;
+  border: 1.5px solid #867b68;
+}
+.shop-panel .is-dim .shop-upgrade-check::before { top: 4px; width: 7px; height: 5px; border-bottom: 0; border-radius: 5px 5px 0 0; }
+.shop-panel .is-dim .shop-upgrade-check::after { top: 10px; width: 12px; height: 8px; border-radius: 3px; }
 
-.shop-panel[data-shop-tab] > .shop-tab-btns .shop-tab-btn:not(.active):hover:not(:disabled) {
-  color: #725631;
-  background: rgba(184, 145, 75, 0.08);
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
+.shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-selected {
+  --shop-accent: var(--shop-positive);
+  --shop-rule: #b3cfbb;
+  border-color: var(--shop-positive);
+  background: linear-gradient(145deg, #d7ebdf, #f7fcf1);
+  box-shadow: 0 2px 0 #27634d42;
 }
 
-.shop-panel[data-shop-tab] > .shop-tab-btns .shop-tab-btn:focus-visible {
-  outline: 2px solid #a88951;
-  outline-offset: -3px;
+.shop-panel .shop-item-row.is-selected .shop-item-icon {
+  border-color: var(--shop-positive);
+  background: var(--shop-positive);
 }
+.shop-panel[data-shop-tab] .shop-item-row.is-selected .shop-device-icon { color: #fff8df; }
+.shop-panel .shop-upgrade-check.is-selected { border-color: #897438; background: #a58f49; color: #fffdf3; box-shadow: none; }
 
-@media (max-width: 720px) {
-  .shop-panel[data-shop-tab] > .shop-tab-btns {
-    background:
-      linear-gradient(#e8ddc7, #e8ddc7) 50% 0 / 1px 100% no-repeat,
-      linear-gradient(#e8ddc7, #e8ddc7) 0 50% / 100% 1px no-repeat,
-      #f7efdf;
+@media (prefers-reduced-motion: no-preference) {
+  .shop-panel :is(.shop-item-row.is-selectable, .shop-item-btn, .shop-subscription-toggle) {
+    transition: border-color 140ms ease, box-shadow 140ms ease;
   }
+}
+
+@media (hover: hover) {
+  .shop-panel[data-shop-tab] .shop-items-list > .shop-item-row.is-selectable:not(.is-selected):hover {
+    border-color: var(--shop-accent);
+    box-shadow: 0 2px 0 var(--shop-accent);
+  }
+  .shop-panel[data-shop-tab] .shop-item-row :is(.shop-item-btn, .shop-subscription-toggle):enabled:hover {
+    border-color: var(--shop-positive);
+    box-shadow: 0 2px 3px #24553d26;
+  }
+  .shop-panel[data-shop-tab] .shop-item-row .shop-item-btn.is-primary:enabled:hover { background: #153f36; }
+}
+
+.shop-panel[data-shop-tab] .shop-item-row :is(.shop-item-btn, .shop-subscription-toggle):enabled:active {
+  box-shadow: inset 0 2px 3px #15392742;
+}
+
+.shop-panel[data-shop-tab] :is(.shop-item-btn, .shop-subscription-toggle, .shop-item-row.is-selectable, .shop-tab-btn):focus-visible {
+  outline: 2px solid var(--campus-brass);
+  outline-offset: -2px;
 }

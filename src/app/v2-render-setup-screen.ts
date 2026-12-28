@@ -52,6 +52,7 @@ import { getExtremeRewards } from "../core/v2-extreme-rewards";
 import { ENABLE_LOCAL_PLAYGROUND } from "../core/v2-development-flags";
 import { renderLobbyPortrait } from "./v2-lobby-portrait";
 import "../styles/lobby-profile-layout.css";
+import "../styles/campus-lobby.css";
 
 const SPECIAL_ROLE_IDS = new Set<RoleId>(["rewinder", "research-captain"]);
 const CURSED_ROLE_IDS = new Set<RoleId>(["cursed-frail", "cursed-debt", "special-finite-life", "special-fading-genius"]);
@@ -160,7 +161,7 @@ function renderRoleCard(roleId: RoleId, accountProfile: AccountProfile, selected
           width="256"
           height="256"
           loading="lazy"
-          decoding="async"
+          decoding="sync"
           fetchpriority="low"
           alt="${escapeHtml(`${role.name}Q版头像`)}"
         />
@@ -700,7 +701,7 @@ export function renderSetupScreen(
                       ${renderRolePager(accountProfile)}
                     </div>
                   </div>
-                  <div class="lobby-role-list">
+                  <div class="lobby-role-list" data-role-page="${accountProfile.lobbyRolePage}">
                     ${rolePageRows.map((row) => `
                       <div class="lobby-role-row">
                         ${row.map((roleId) => renderRoleCard(roleId, accountProfile, selectedRoleId)).join("")}

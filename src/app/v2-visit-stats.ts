@@ -151,12 +151,23 @@ export function createVisitStats(options: VisitStatsOptions) {
     })().finally(() => { pendingLoad = null; });
     return pendingLoad;
   };
-  const getDisplayValues = (): { visitors: string; views: string; games: string } => {
+  const getActivityCounts = () => {
     const data = getSnapshot();
-    if (!data) return { visitors: "--（--）", views: "--（--）", games: "--（--）" };
-    const today = data.day === getBeijingDay(now());
-    return { visitors: `${data.visitors}（${today ? data.todayVisitors : "--"}）`,
-      views: `${data.views}（${today ? data.todayViews : "--"}）`, games: `${data.games}（${today ? data.todayGames : "--"}）` };
+    const current = data?.day === getBeijingDay(now());
+    const pair = (total?: number, today?: number) => ({
+      total: String(total ?? "--"),
+      today: String(current ? today ?? "--" : "--"),
+    });
+    return {
+      visitors: pair(data?.visitors, data?.todayVisitors),
+      views: pair(data?.views, data?.todayViews),
+      games: pair(data?.games, data?.todayGames),
+    };
+  };
+  const getDisplayValues = () => {
+    const { visitors, views, games } = getActivityCounts();
+    const format = (counts: typeof visitors) => `${counts.total}（${counts.today}）`;
+    return { visitors: format(visitors), views: format(views), games: format(games) };
   };
   const getRoleDisplayValues = (roleId: RoleId, difficulty?: CurseDifficulty): Record<"global-completed-runs" | "global-played-runs" | "phd-rate", string> => {
     const data = getSnapshot();
@@ -217,8 +228,9 @@ export function createVisitStats(options: VisitStatsOptions) {
     flush: () => options.recordVisit && !disposed ? client.flush() : Promise.resolve(),
     dispose() { disposed = true; unsubscribeActivityWrites(); if (!options.client) client.dispose(); },
     render(root: ParentNode): void {
-      for (const [metric, value] of Object.entries(getDisplayValues())) {
-        root.querySelectorAll(`[data-community-stat="${metric}"]`).forEach((target) => { target.textContent = value; });
+      for (const [metric, counts] of Object.entries(getActivityCounts())) {
+        root.querySelectorAll(`[data-community-stat="${metric}"]`).forEach((target) => { target.textContent = counts.total; });
+        root.querySelectorAll(`[data-community-today="${metric}"]`).forEach((target) => { target.textContent = counts.today; });
       }
       for (const roleId of ROLE_IDS) for (const [metric, value] of Object.entries(getRoleDisplayValues(roleId))) {
         root.querySelectorAll(`[data-role-stat="${metric}"][data-role-id="${roleId}"]`).forEach((target) => {

@@ -1,7 +1,7 @@
 .settings-panel {
   padding: 0;
   align-content: start;
-  justify-items: start;
+  justify-items: stretch;
 }
 
 .center-shell:has(> .center-main-panels > [data-tab-panel="settings"]:not([hidden])) {
@@ -10,91 +10,268 @@
 
 .local-replay-save-notice { position: fixed; z-index: 10000; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: min(420px, calc(100vw - 28px)); width: max-content; margin: 0; padding: 12px 18px; border: 1px solid #c3ab7e; border-radius: 8px; background: #fff7e7; color: #70512e; box-shadow: 0 5px 24px #4b38232b; font-size: 13px; line-height: 1.6; text-align: center; }
 
-.settings-sections { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-self: stretch; width: 100%; gap: 7px; min-width: 0; padding: 0; }
-
-.run-saves { width: 100%; max-width: 680px; min-height: 0; display: flex; flex-direction: column; gap: 9px; margin-top: 15px; color: #615037; }
-.run-saves-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 5px; background: #eadbbd; }
-.run-saves-heading h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14px; }
-.run-saves-heading h3 .lucide { width: 17px; height: 17px; }
-.run-saves-heading h3 > span { font-size: 12px; font-weight: 500; color: #806e51; }
-.run-saves-close { border: 0; padding: 3px 5px; background: transparent; color: #715936; font: inherit; font-size: 12px; cursor: pointer; }
-.run-saves-note, .run-saves-status { margin: 0; padding: 0 3px; font-size: 12px; line-height: 1.55; color: #897151; }
-.run-saves-status { color: #935941; }
-.run-saves-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); align-content: start; gap: 7px; max-height: 405px; overflow-y: auto; padding: 2px 5px 4px 2px; }
-.run-save-item { min-width: 0; }
-.run-save-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; min-height: 92px; padding: 8px 5px; border: 1px solid #d8c9ac; border-radius: 5px; background: #f8f2e6; color: #615037; font: inherit; text-align: center; cursor: pointer; box-shadow: inset 0 1px 0 #fffcf6; }
-.run-save-card.is-latest { border-color: #b79b63; background: #f4e7ca; }
-.run-save-card:hover { border-color: #ac8a51; background: #f0dfbd; }
-.run-save-title { display: block; max-width: 100%; font-size: 12px; line-height: 1.35; white-space: nowrap; }
-.run-save-position { display: flex; align-items: center; justify-content: center; gap: 5px; color: #877457; font-size: 11px; line-height: 1.3; }
-.run-save-timing { color: #92754a; }
-.run-save-card.is-latest .run-save-timing { color: #806025; font-weight: 700; }
-.run-save-detail { display: grid; gap: 1px; color: #8a775c; font-size: 11px; line-height: 1.3; }
-.run-save-detail > span { white-space: nowrap; }
-.run-save-card:focus-visible, .run-saves-close:focus-visible { outline: 2px solid #a6803f; outline-offset: 2px; }
-.run-saves-empty { grid-column: 1 / -1; padding: 24px; text-align: center; color: #8a775c; font-size: 13px; }
+.settings-sections {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
 
 .settings-panel .settings-sections > button {
+  --tool-color: #795417;
+  --tool-tint: #f5e8c9;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  width: 100%;
-  flex: 0 0 auto;
   min-width: 0;
-  min-height: 42px;
-  padding: 9px 7px;
-  border: 1px solid rgba(154, 115, 52, .34);
-  border-radius: 5px;
-  background: linear-gradient(145deg, #fffaf0, #eee3cd);
-  color: #574933;
-  box-shadow: inset 0 1px 0 #fffdf7, inset 0 -1px 0 #aa8d5030, 0 1px 2px #53422612;
+  min-height: 52px;
+  gap: 8px;
+  padding: 8px 6px;
+  border: 1px solid var(--campus-rule);
+  border-radius: 8px;
+  background: var(--campus-sheet);
+  color: var(--campus-ink);
+  box-shadow: 0 2px 0 #79613a2b;
   font: inherit;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.4;
-  text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
+
+.settings-sections > button.is-load { --tool-color: var(--campus-pine); --tool-tint: #dceee3; }
+.settings-sections > button.is-feedback { --tool-color: #355f81; --tool-tint: #e4eef6; }
+.settings-sections > button[data-ui-open-debug-window] { --tool-color: #655c73; --tool-tint: #eeebf2; }
 
 .settings-panel .settings-sections > button .lucide {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-  color: #8c6d39;
-  stroke-width: 1.7;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--tool-tint);
+  color: var(--tool-color);
+  stroke-width: 1.9;
 }
 
-.settings-panel .settings-sections > button:hover:not(:disabled) {
-  border-color: #9b7d4e;
-  background: #f1e2c6;
-  box-shadow: inset 0 1px 0 #fffdf7, 0 1px 0 #c3a97a;
-  transform: none;
+.settings-panel .settings-sections > button.is-load[aria-expanded="true"] {
+  --tool-color: #fff8de;
+  --tool-tint: #ffffff1c;
+  border-color: var(--campus-pine);
+  background: var(--campus-green-fill);
+  color: white;
 }
 
-.settings-panel .settings-sections > button:active:not(:disabled) { transform: translateY(1px); background: #ece0c6; box-shadow: inset 0 1px 2px #53422625; }
-.settings-panel .settings-sections > button.is-quit { border-color: #d8bdb1; color: #976759; background: #f8eee6; }
-.settings-panel .settings-sections > button.is-quit .lucide { color: inherit; }
-.settings-panel .settings-sections > button.is-quit:hover:not(:disabled) { border-color: #ba8a79; background: #f0dfd5; }
-.settings-panel .settings-sections > button:disabled {
-  border-color: #c9c1b2;
-  background: #ebe7dd;
-  color: #928b7d;
-  box-shadow: inset 0 1px 0 #f7f4eb;
+.settings-panel .settings-sections > button.is-quit {
+  --tool-color: #963f32;
+  --tool-tint: #f7ded4;
+  border-color: #dfb3a4;
+  background: #fff5ee;
+  color: var(--tool-color);
+}
+
+.settings-panel .settings-sections > button:disabled,
+.curse-debt-actions .settings-primary-btn:disabled {
+  --tool-color: #7a7368;
+  --tool-tint: #e7e1d4;
+  border-color: #d4ccbd;
+  background: #efeae1;
+  color: #6e6557;
+  opacity: 1;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
-.settings-panel .settings-sections > button:focus-visible {
-  outline: 2px solid #a6803f;
-  outline-offset: 2px;
+.run-saves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+  margin-top: 6px;
+  color: var(--campus-ink);
+}
+
+.run-saves-heading,
+.run-saves-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.run-saves-heading {
+  justify-content: space-between;
+  padding: 4px 4px 4px 0;
+  border-bottom: 1px solid var(--campus-rule);
+}
+
+.run-saves-heading h3 { margin: 0; color: var(--campus-pine); font-size: 15px; }
+.run-saves-heading h3 .lucide { width: 18px; height: 18px; }
+.run-saves-heading h3 > span {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #e5eddf;
+  color: #355a47;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.run-saves-close,
+.curse-debt-actions .settings-primary-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--campus-rule);
+  border-radius: 6px;
+  background: var(--campus-sheet);
+  color: var(--campus-pine);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.run-saves-note,
+.run-saves-status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #8f4531;
+}
+
+.settings-panel .run-saves-note {
+  padding: 7px 10px;
+  border-left: 3px solid #c08132;
+  border-radius: 4px;
+  background: #fff1d9;
+  color: #79471d;
+  text-wrap: balance;
+}
+
+.run-saves-list {
+  --slot-height: 92px;
+  --slot-gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--slot-gap);
+  max-height: calc(4 * var(--slot-height) + 3 * var(--slot-gap) + 6px);
+  overflow-y: auto;
+  padding: 3px;
+  scroll-padding-block: 3px;
+}
+
+.run-save-item { min-width: 0; }
+.run-save-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--slot-height);
+  padding: 6px 4px;
+  border: 1px solid var(--campus-rule);
+  border-radius: 8px;
+  background: var(--campus-sheet);
+  color: var(--campus-ink);
+  box-shadow: 0 1px 2px #67553414;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+.run-save-title { font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.run-save-position,
+.run-save-detail { font-size: 11px; line-height: 1.3; white-space: nowrap; }
+.run-save-position { display: flex; align-items: center; gap: 5px; color: #705d3f; }
+.run-save-timing { padding: 1px 5px; border-radius: 4px; background: #f2ebda; }
+.run-save-detail { display: grid; gap: 1px; color: #515e58; }
+
+.run-save-card.is-latest {
+  border-color: var(--campus-pine);
+  background: var(--campus-green-fill);
+  color: #fffdf4;
+}
+.run-save-card.is-latest :is(.run-save-detail, .run-save-position) { color: #ecf6eb; }
+.run-save-card.is-latest .run-save-timing { background: var(--campus-gold-fill); color: #624115; font-weight: 750; }
+
+.run-saves-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px;
+  background: #fffdf688;
+  border-radius: 8px;
+  text-align: center;
+  color: #695e4b;
+  font-size: 13px;
+}
+
+.curse-debt-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-left: 3px solid #ae623b;
+  border-radius: 6px;
+  background: #fff1df;
+  color: #843e28;
+}
+.curse-debt-panel > div:first-child { display: grid; gap: 4px; }
+.curse-debt-panel span { font-size: 12px; color: #705338; }
+.curse-debt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.curse-debt-actions .settings-primary-btn { min-height: 38px; }
+
+.settings-panel :is(.settings-sections > button, .run-saves-close, .run-save-card, .curse-debt-actions > button):focus-visible {
+  outline: 2px solid var(--campus-brass);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .settings-panel .settings-sections > button:hover:enabled:not([aria-expanded="true"]) { border-color: var(--tool-color); box-shadow: 0 2px 0 var(--tool-color); }
+  .settings-panel .settings-sections > button.is-quit:hover:enabled { background: #fbe4da; }
+  .settings-panel :is(.run-saves-close, .run-save-card:not(.is-latest), .curse-debt-actions > button):hover:enabled {
+    border-color: #6d9e87;
+    background: #eff7eb;
+  }
+  .settings-panel .settings-sections > button[aria-expanded="true"]:hover, .run-save-card.is-latest:hover { background: var(--campus-pine); }
+}
+
+.settings-panel button:enabled:active { transform: translateY(1px); box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .settings-panel button { transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+}
+
+@media (max-width: 820px) {
+  .settings-sections { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .settings-panel .settings-sections > button { min-height: 44px; padding: 6px; gap: 6px; font-size: 12px; }
+  .settings-panel .settings-sections > button .lucide { width: 26px; height: 26px; padding: 5px; }
+  .curse-debt-actions .settings-primary-btn { min-height: 40px; }
+  .settings-panel .run-saves-list {
+    --slot-height: 86px;
+    --slot-gap: 5px;
+    max-height: min(65dvh, 5 * var(--slot-height) + 4 * var(--slot-gap) + 6px);
+  }
+  .run-save-title { font-size: 12px; }
+}
+
+@media (max-width: 420px) {
+  .settings-panel .run-saves-note { text-align: center; }
+}
+
+@media (max-width: 370px) {
+  .settings-panel .settings-sections > button { gap: 4px; font-size: 11px; }
 }
 
 .game-confirm-dialog {
   width: min(440px, 100%);
   gap: 16px;
-  color: #574933;
+  color: #324b43;
 }
 
 .game-confirm-heading {
@@ -111,15 +288,18 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 750;
+  color: var(--campus-pine);
+  font: 800 1.17rem/1.4 var(--display-font-cjk);
 }
 
 .game-confirm-heading h2 .lucide {
-  width: 19px;
-  height: 19px;
-  color: #946d35;
+  width: 21px;
+  height: 21px;
+  color: #aa7020;
 }
+
+.game-confirm-dialog:has(.is-quit) .game-confirm-heading h2,
+.game-confirm-dialog:has(.is-quit) .game-confirm-heading h2 .lucide { color: #903d31; }
 
 .game-confirm-copy {
   font-size: 0.875rem;
@@ -160,10 +340,10 @@
 }
 
 .game-confirm-button.is-quit {
-  border-color: #b88d81;
-  background: linear-gradient(180deg, #f9efea, #efdfd8);
-  color: #7a483e;
-  box-shadow: inset 0 1px 0 #fff9f5, 0 2px 0 #d2b8ae;
+  border-color: #c88773;
+  background: linear-gradient(#fff6ed, #fcded2);
+  color: #943a30;
+  box-shadow: inset 0 1px #fff9f5, 0 2px #e3b9a9;
 }
 
 .game-confirm-button:hover {
@@ -177,18 +357,21 @@
 }
 
 .talent-start-reminder .game-confirm-copy strong {
-  color: #846126;
+  color: #8b5509;
+  background: #ffedb7;
+  border-radius: 3px;
+  padding-inline: 3px;
 }
 
 .game-confirm-button.is-talent-primary {
-  border-color: #8b6b36;
-  background: linear-gradient(180deg, #ead6a5, #d9bc7d);
-  color: #49381d;
-  box-shadow: inset 0 1px 0 #fff0ca, 0 2px 0 #a88950;
+  border-color: #1b5146;
+  background: var(--campus-green-fill);
+  color: #fffae8;
+  box-shadow: var(--campus-button-relief), 0 2px #153d34;
 }
 
 .game-confirm-button.is-talent-primary:hover {
-  background: #e5ca90;
+  background: #316e5b;
 }
 
 .game-confirm-button:focus-visible,
@@ -197,22 +380,6 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 820px) {
-  .settings-panel { padding: 0; }
-  .settings-sections { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  .settings-panel .settings-sections > button { min-height: 40px; padding: 8px 7px; gap: 4px; font-size: 12px; }
-  .settings-panel .settings-sections > button .lucide { width: 14px; height: 14px; }
-}
-
-@media (max-width: 370px) {
-  .settings-panel .settings-sections > button { gap: 4px; font-size: 11px; }
-}
-
-.curse-debt-panel { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; background: #f5ebd9; }
-.curse-debt-panel > div:first-child { display: grid; gap: 4px; }
-.curse-debt-panel span { font-size: 12px; color: #76634c; }
-.curse-debt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.curse-debt-actions .settings-primary-btn { min-height: 36px; padding: 6px 12px; }
 .lobby-level-stats-button {
   display: inline-flex;
   flex: 0 0 auto;

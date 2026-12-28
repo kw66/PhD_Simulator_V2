@@ -28,7 +28,7 @@ function createHostFixture() {
 function createPopupFixture() {
   const handlers = new Map<string, (event: any) => void>();
   const rootHandlers = new Map<string, (event: any) => void>();
-  const host = { closed: false, postMessage: vi.fn() };
+  const host = Object.assign(new EventTarget(), { closed: false, postMessage: vi.fn() });
   const root = {
     innerHTML: "",
     childElementCount: 1,
@@ -314,6 +314,25 @@ describe("independent debug window", () => {
     expect(root.innerHTML).toContain("已连接主游戏");
     handlers.get("message")!({ ...message, data: { ...message.data, hostId: "second", state: { ...state, player: { ...state.player, money: 1 } } } });
     expect(root.innerHTML).toContain('data-debug-value="money">1</b>');
+  });
+
+  it("disables the popup on host pagehide even when the final message loses its source", () => {
+    const { root, host, handlers } = createPopupFixture();
+    bootstrapDebugWindow(root as unknown as HTMLDivElement, "channel");
+    const message = { source: host, origin: "https://example.test", data: {
+      channel: "channel", type: "debug-state", state: createStartedGameState("normal"), revision: 1, hostId: "first",
+    } };
+    handlers.get("message")!(message);
+    expect(root.innerHTML).toContain("已连接主游戏");
+    host.dispatchEvent(new Event("pagehide"));
+    expect(root.innerHTML).toContain("正在尝试重连");
+    expect(root.innerHTML).toContain('data-action="reset-game" disabled');
+    handlers.get("message")!({ ...message, source: null });
+    expect(root.innerHTML).toContain("正在尝试重连");
+    handlers.get("message")!({ ...message, data: { ...message.data, hostId: "second" } });
+    expect(root.innerHTML).toContain("已连接主游戏");
+    host.dispatchEvent(new Event("pagehide"));
+    expect(root.innerHTML).toContain("正在尝试重连");
   });
 
   it("uses the restored host switch without resending an earlier click on reconnect", () => {

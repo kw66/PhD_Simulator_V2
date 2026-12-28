@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 80" fill="none">
+  <defs>
+    <linearGradient id="gold" x2=".25" y2="1">
+      <stop stop-color="#fff4bd"/><stop offset=".5" stop-color="#f5d98e"/><stop offset="1" stop-color="#d6a352"/>
+    </linearGradient>
+    <g id="laurel" fill="url(#gold)">
+      <path d="M38 72Q5 60 9 27" stroke="#e9bc70" stroke-width="1.5" fill="none"/>
+      <path d="M9 34Q3 24 12 15 14 25 9 34M11 44Q1 41 1.5 29 10 34 11 44M16 55Q4 55 3 43 14 45 16 55M25 64Q13 67 7 57 18 55 25 64M36 71Q24 77 16 69 24 65 36 71"/>
+      <path d="M10 42Q10 32 16 29L15 38ZM15 53Q11 45 17 40L19 48ZM25 63Q17 58 21 51L27 58ZM35 70Q27 68 29 60L34 64Z"/>
+    </g>
+  </defs>
+  <use href="#laurel"/><use href="#laurel" transform="matrix(-1 0 0 1 84 0)"/>
+  <path d="M42 9Q55 17 66 17V38Q64 55 42 67 20 55 18 38V17Q29 17 42 9Z" fill="#15463c" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M42 14Q54 20 62 20V38Q60 52 42 62 24 52 22 38V20Q30 20 42 14Z" stroke="#dbbb75" stroke-width=".9"/>
+  <path d="M42 0 44 4 49 5 45 7 46 11 42 9 38 11 39 7 35 5 40 4Z" fill="#ffe8a3"/>
+  <path d="m24 31 18-9 18 9-18 8Z" fill="url(#gold)"/>
+  <path d="M31 36v5q11 7 22 0v-5l-11 5Z" fill="#fff5cd"/>
+  <path d="M57 33v9" stroke="#edcb77" stroke-width="1.6"/><circle cx="57" cy="42" r="1.5" fill="#ffe399"/>
+  <path d="M31 46q7-1 10 3v6q-4-4-10-4Zm22 0q-7-1-10 3v6q4-4 10-4Z" fill="#f5d98e"/>
+  <path d="m42 70 4 4-4 4-4-4Z" fill="#f6d387"/>
+</svg>

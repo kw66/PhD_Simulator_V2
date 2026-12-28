@@ -92,7 +92,6 @@ import { getAdvisorHorizontalReward, LAB_PROJECT_VERTICAL_FUNDING_THRESHOLD } fr
 import {
   getCalendarForTotalMonths,
   getRoleDefinition,
-  getRoleOptions,
   getMonthLimitByDegree,
   isPreEnrollmentState,
 } from "../core/v2-progression";
@@ -122,7 +121,7 @@ import {
 } from "../core/v2-shop-items-effects";
 import { getRoleRestSanGain } from "../core/v2-role-talent-rest";
 import { getGpuTierDefinition } from "../core/v2-shop-items";
-import type { DateDisplayMode, EventStage, FellowProgressProfile, GameLogEntry, GameState, JournalTarget, LoverTypeId, Paper, PaperActionType, PaperPromotionId, PendingEvent, RoleId } from "../core/v2-types";
+import type { DateDisplayMode, EventStage, FellowProgressProfile, GameLogEntry, GameState, JournalTarget, LoverTypeId, Paper, PaperActionType, PaperPromotionId, PendingEvent } from "../core/v2-types";
 import { getEventNarrativeNames } from "../core/v2-event-narrative";
 import {
   type PlayRenderUiState,
@@ -140,7 +139,7 @@ import { renderPlayHelpInlineToggle, renderPlayHelpPanel } from "./v2-play-help"
 import { isEndingSystemLog, renderEndingLog, renderEndingScreen } from "./v2-render-ending";
 import type { EventLayoutSample } from "./v2-event-layout";
 import { animationNumberAttributes, animationBarAttribute, renderAnimatedNumber, renderAnimatedAttributeNumber, renderAnimatedTemplate } from "./v2-render-animation";
-import { getRoleCardPortraitUrl, getRoleDetailPortraitUrl, hasRoleCardPortrait } from "./v2-role-portrait-assets";
+import { getEventOpeningArt } from "./v2-event-art";
 import { renderDesignedGrowthBoard } from "./v2-render-setup-screen";
 import { getCaptainRelationshipTagHint, renderCaptainTags } from "./v2-render-captain-tags";
 import { renderRewinderPreview } from "./v2-render-rewinder";
@@ -160,37 +159,6 @@ const PENDING_PAGE_SIZE = 6;
 export const RESEARCH_PAGE_SIZE = 5;
 const RELATIONSHIP_SLOT_UNLOCK_THRESHOLDS = [0, 0, 6, 12, 18] as const;
 const DEFERRED_GAMEPLAY_ACTION_ATTRIBUTES = 'disabled aria-disabled="true" data-gameplay-status="deferred"';
-
-function getMonthlySupportingPortraits(state: GameState): RoleId[] {
-  const runSeed = state.conferenceLocationSeed ?? 0;
-  const candidates = getRoleOptions().map((role) => role.id)
-    .filter((id) => id !== state.selectedRoleId && hasRoleCardPortrait(id));
-  let selected: RoleId[] = [];
-  for (let month = 0; month <= Math.max(0, state.totalMonths); month += 1) {
-    const ranked = [...candidates].sort((left, right) => getStableNameSeed(`${runSeed}:${month}:${left}`)
-      - getStableNameSeed(`${runSeed}:${month}:${right}`));
-    const next = ranked.slice(0, 6);
-    if (selected.length > 0 && next.every((roleId) => selected.includes(roleId))) {
-      next[5] = ranked[6]!;
-    }
-    selected = next;
-  }
-  return selected;
-}
-
-function renderPlayCenterPortraits(state: GameState): string {
-  const supportingRoles = getMonthlySupportingPortraits(state);
-  const renderSide = (side: "left" | "right", roles: RoleId[]): string => {
-    return `<div class="play-center-cast is-${side}">${roles.map((supportRoleId) => (
-      `<img class="play-center-portrait is-support" src="${escapeHtml(getRoleCardPortraitUrl(supportRoleId))}" alt="" decoding="async">`
-    )).join("")}</div>`;
-  };
-  return `<div class="play-center-artwork" aria-hidden="true">
-    ${renderSide("left", supportingRoles.slice(0, 3))}
-    ${renderSide("right", supportingRoles.slice(3))}
-    <img class="play-center-portrait is-current" src="${escapeHtml(getRoleDetailPortraitUrl(state.selectedRoleId))}" alt="" decoding="async">
-  </div>`;
-}
 
 function getSubmittablePaperCount(state: GameState): number {
   return state.papers.filter((paper) => paper.status === "draft" && getPaperSubmissionFailure(paper, "C") === null).length;
@@ -1263,10 +1231,14 @@ function renderEventContentBox(
         label: getEventSceneLabel(currentEvent?.title ?? displayEvent.title),
       },
     ];
+  // Keep the full tab strip when a player looks back from a later scene.
+  const openingArt = currentEvent && !isCompleted && displayStage === "act1" && sceneTabs.length === 1
+    ? getEventOpeningArt(currentEvent.chainId) : "";
+  const singleMainChoice = displayEvent.choices.filter(choice => !isSecondaryEventChoice(choice)).length === 1;
 
   return `
     <div class="event-content-box${displayEvent.rewinderPresentation ? " is-rewinder-result" : paperReviewPresentation ? " is-paper-review-result" : journalAcceptancePresentation ? " is-journal-acceptance" : displayEvent.thesisReviewPresentation ? " is-thesis-review" : ""}" id="event-content-box">
-      <div class="event-content-header">
+      <div class="event-content-header"${openingArt}>
         <div class="event-scene-tabs" aria-label="${escapeHtml(displayEvent.title)}事件幕次">
           ${sceneTabs.map((scene, index) => `
             <button
@@ -1301,7 +1273,7 @@ function renderEventContentBox(
           ${displayEvent.rewinderPresentation && rewinderAct !== "relationships" ? `<button class="event-choice-btn event-action-btn" type="button" data-ui-rewinder-act="${rewinderAct === "attributes" ? "growth" : "relationships"}"><span>${rewinderAct === "attributes" ? "继续 · 成长" : "继续 · 人际"}</span></button>` : displayEvent.choices.map((choice) => {
             const disabledReason = choice.disabledReason?.trim() ?? "";
             const secondary = isSecondaryEventChoice(choice);
-            const choiceLabel = displayEvent.rewinderPresentation ? "完成轮回" : !secondary && displayEvent.choices.filter((entry) => !isSecondaryEventChoice(entry)).length === 1
+            const choiceLabel = displayEvent.rewinderPresentation ? "完成轮回" : !secondary && singleMainChoice
               ? displayStage === "act1" ? "继续" : displayStage === "act3" || displayStage === "result" ? "确定" : choice.label
               : choice.label;
             const riskChoice = riskEvent?.choices.find((candidate) => candidate.id === choice.id);
@@ -1332,6 +1304,7 @@ function renderEventContentBox(
                 class="event-choice-btn event-action-btn${choice.id === selectedChoiceId ? " is-selected" : ""}"
                 type="button"
                 ${secondary ? "data-event-secondary" : ""}
+                ${openingArt && singleMainChoice && !secondary && !noRewind && !isDisabled && !riskState ? "data-event-advance" : ""}
                 ${noRewind ? "data-event-no-rewind" : ""}
                 ${riskState ? `data-event-risk-state="${riskState}"` : ""}
                 ${buttonAttributes}
@@ -1943,7 +1916,7 @@ function renderEnhancedWorkstationSection(state: GameState): string {
                 <span class="workstation-action-icon" aria-hidden="true">💼</span>
                 <span class="btn-desc">打工</span>
               </span>
-              <span class="btn-effect">${renderSanPayment(quoteSanPayment(consumeActiveOperation(state, "work"), workPreview.sanCost), getActiveOperationAllowance(state, "work").usesTalentAction ? 1 : 0, "workstation:work")} · 金币+${renderAnimatedNumber("workstation:work:money", workPreview.moneyReward)}</span>
+              <span class="btn-effect">${renderSanPayment(quoteSanPayment(consumeActiveOperation(state, "work"), workPreview.sanCost), getActiveOperationAllowance(state, "work").usesTalentAction ? 1 : 0, "workstation:work")} · <span class="workstation-income">金币+${renderAnimatedNumber("workstation:work:money", workPreview.moneyReward)}</span></span>
             </button>
             <button class="compact-action-btn workstation-main-action-btn is-rest" type="button" ${restActionAttributes}>
               <span class="workstation-action-main">
@@ -3093,7 +3066,7 @@ function renderResearchSection(state: GameState, uiState: PlayRenderUiState = {}
       <div class="research-compact-layout">
         <section class="research-library" aria-labelledby="research-library-title">
           <div class="research-library-header">
-            <div class="research-library-heading" aria-hidden="true"></div>
+            <div class="research-library-heading"><h3 id="research-library-title">已发表论文</h3></div>
             ${researchPageCount > 1 ? `
               <div class="research-pagination" role="group" aria-label="论文分页">
                 <button type="button" data-ui-research-page="${Math.max(0, researchPageStart - RESEARCH_PAGE_SIZE)}"${researchPageIndex === 0 ? " disabled" : ""} aria-label="上一页"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
@@ -3901,7 +3874,6 @@ function renderCenterShell(state: GameState, uiState: PlayRenderUiState = {}): s
     : "";
   return `
     <section class="play-center-column game-main-area">
-      ${renderPlayCenterPortraits(state)}
       <div class="center-shell" id="center-shell">
         <div class="center-main-tabs" id="center-main-tabs">
           <button class="center-tab-btn${getTabActiveClass("events")}" type="button" aria-pressed="${getTabAriaPressed("events")}" data-ui-play-tab="events" data-tooltip="查看事件、待办和游戏日志">

@@ -3,6 +3,7 @@ import "../styles/event-ending.css";
 import { getPlayerAttributeCap } from "../core/v2-player-attributes";
 import { getAcademicCalendarMonth, getAcademicCalendarYear } from "../core/v2-calendar";
 import { getGraduationStatus } from "../core/v2-ending-system";
+import { getSeasonByMonth } from "../core/v2-sanity-rules";
 import type { CareerOffer } from "../core/v2-career-rules";
 import { ADVISOR_GRANTS, getAdvisorRankLabel } from "../core/v2-advisor-progress";
 import { getFellowName, getFellowRoleLabel } from "../core/v2-fellow-progression";
@@ -205,6 +206,7 @@ export function renderEndingScreen(state: GameState, experienceAward?: RoleExper
   const cause = state.endingCause?.text.trim() || null;
   const role = getRoleDefinition(state.selectedRoleId);
   const calendar = getCalendarForTotalMonths(state.totalMonths, state.degree);
+  const campus = ending === "master" || ending === "phd" ? ` data-event-campus="${getSeasonByMonth(calendar.month)}"` : "";
   const date = state.totalMonths > 0 ? `${getAcademicCalendarYear(calendar.year, calendar.month)}年${getAcademicCalendarMonth(calendar.month)}月` : "入学前";
   const identity = state.playerName?.trim() || "你";
   const award = experienceAward?.roleId === state.selectedRoleId ? experienceAward : null;
@@ -214,7 +216,7 @@ export function renderEndingScreen(state: GameState, experienceAward?: RoleExper
   const achievements = award?.disqualifiedByDebug || award?.disqualifiedByIntegrity ? []
     : getAllAchievementDefinitions().filter(definition => achievementIds.has(definition.id));
   return `<section class="ending-panel" data-ending="${ending ?? "unknown"}" data-tone="${copy.tone}" aria-labelledby="ending-title">
-        <header class="ending-header">
+        <header class="ending-header"${campus}>
           <div class="ending-header-copy">
             <div class="ending-heading"><span class="ending-emblem" aria-hidden="true">${copy.icon}</span><h2 id="ending-title">${copy.title}</h2><span class="ending-role">${escapeHtml(role.name)}</span></div>
             <div class="ending-identity"><span class="ending-player-name">${escapeHtml(identity)}</span><span>${degree} · 在校${state.totalMonths}个月 · ${date}</span></div>

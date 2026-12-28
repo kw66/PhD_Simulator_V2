@@ -213,8 +213,6 @@ const CHAIR_UPGRADE_ID_SET: ReadonlySet<string> = new Set([
   "chair-hammock",
 ]);
 const COFFEE_UPGRADE_ID_SET: ReadonlySet<string> = new Set(["manual", "automatic", "advanced", "unlimited"]);
-const SETUP_STAGE_WIDTH = 1540;
-const PLAY_STAGE_WIDTH = 1540;
 const ANIMATED_ATTRIBUTE_IDS = ["san", "research", "social", "favor"] as const;
 
 type ShopUpgradeNotice = {
@@ -641,7 +639,6 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     stageSelector: string,
     scaleVarName: string,
     contentHeightVarName: string,
-    stageWidth: number,
   ): void => {
     const shell = root.querySelector<HTMLElement>(shellSelector);
     const stage = root.querySelector<HTMLElement>(stageSelector);
@@ -662,7 +659,8 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       return;
     }
 
-    const scale = Math.min(1, shellWidth / stageWidth);
+    // Use the unscaled CSS width. The tablet lobby has tighter column spacing.
+    const scale = Math.min(1, shellWidth / stage.offsetWidth);
     root.style.setProperty(scaleVarName, scale.toFixed(4));
     root.style.setProperty(contentHeightVarName, `${stage.scrollHeight}px`);
   };
@@ -680,14 +678,12 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       '.lobby-page[data-scale-mode="fixed"] .lobby-stage',
       "--setup-stage-scale",
       "--setup-stage-content-height",
-      SETUP_STAGE_WIDTH,
     );
     syncFixedStageScale(
       '.play-page[data-scale-mode="fixed"] .play-stage-shell',
       '.play-page[data-scale-mode="fixed"] .play-stage',
       "--play-stage-scale",
       "--play-stage-content-height",
-      PLAY_STAGE_WIDTH,
     );
   };
 
@@ -1084,6 +1080,8 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     const previousTalentTree = !refreshTalentTree && state.phase === "setup" && lobby.selectedLobbyRoleId === lastRenderedSetupRoleId
       ? root.querySelector<HTMLElement>(".lobby-talent-tree")
       : null;
+    const roleStrip = state.phase === "setup" ? root.querySelector<HTMLElement>(".lobby-role-list") : null;
+    const roleScroll = roleStrip?.dataset.rolePage === String(lobby.lobbyRolePage) ? roleStrip.scrollLeft : 0;
     const previousTimelineTrack = root.querySelector<HTMLElement>(".event-timeline-track");
     const previousArchiveBody = root.querySelector<HTMLElement>(".academic-archive-body");
     const previousArchiveAct = previousArchiveBody?.dataset.academicActPage;
@@ -1176,6 +1174,22 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
           && button.dataset.rewinderCoffeeSource === previousArchiveButton.rewinderCoffeeSource)
         : undefined;
       (restoreFocus ?? root.querySelector<HTMLElement>("#academic-archive-title"))?.focus({ preventScroll: true });
+    }
+    // The phone carousel is recreated even for a change to history or talents.
+    // Keep its horizontal position without scrolling the whole page to the top.
+    if (state.phase === "setup" && window.matchMedia("(max-width: 820px)").matches) {
+      const strip = root.querySelector<HTMLElement>(".lobby-role-list");
+      if (strip) {
+        strip.scrollLeft = roleScroll;
+        const selected = strip.querySelector<HTMLElement>(".lobby-role-card.is-selected");
+        if (selected && lobby.selectedLobbyRoleId !== lastRenderedSetupRoleId) {
+          const card = selected.getBoundingClientRect();
+          const viewport = strip.getBoundingClientRect();
+          if (card.left < viewport.left || card.right > viewport.right) {
+            strip.scrollLeft += card.left - viewport.left - (viewport.width - card.width) / 2;
+          }
+        }
+      }
     }
     refreshTalentTree = false;
     lastRenderedSetupRoleId = state.phase === "setup" ? lobby.selectedLobbyRoleId : null;

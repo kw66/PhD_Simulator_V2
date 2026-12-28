@@ -118,6 +118,8 @@ describe("basic ending presentation", () => {
     const html = renderApp(state);
     const card = endingCard(html);
     expect(card).toContain(`<h2 id="ending-title">${title}</h2>`);
+    if (ending === "master" || ending === "phd") expect(card).toContain('data-event-campus="summer"');
+    else expect(card).not.toContain("data-event-campus");
     expect(card).not.toContain("<h1");
     expect(card).toContain(`data-ending="${ending}"`);
     expect(card).toContain("林青");

@@ -95,6 +95,7 @@ export function bootstrapDebugWindow(root: HTMLDivElement, channel: string): voi
   let connected = false;
   let revision = -1;
   let hostId: string | undefined;
+  let hostPage: AbortController | undefined;
   let connectionStatus: DebugConnectionStatus = "connecting";
   let lastReceived = Date.now();
   const render = (): void => {
@@ -108,6 +109,8 @@ export function bootstrapDebugWindow(root: HTMLDivElement, channel: string): voi
     tooltips.sync();
   };
   const disconnect = (status: DebugConnectionStatus = "disconnected"): void => {
+    hostPage?.abort();
+    hostPage = undefined;
     if (!connected && connectionStatus === status && root.childElementCount > 0) return;
     connected = false;
     connectionStatus = status;
@@ -123,6 +126,20 @@ export function bootstrapDebugWindow(root: HTMLDivElement, channel: string): voi
     if (event.data.type !== "debug-state" || !event.data.state) return;
     lastReceived = Date.now();
     if (connected && revision === event.data.revision && hostId === event.data.hostId) return;
+    // A queued disconnect may arrive with a null source after a reload.
+    // Observe the verified opener's page lifetime so stale buttons are disabled
+    // immediately. Only a fresh, authenticated state can enable them again.
+    if (!hostPage || hostId !== event.data.hostId) {
+      hostPage?.abort();
+      hostPage = new AbortController();
+      try {
+        host.addEventListener("pagehide", () => disconnect(), { once: true, signal: hostPage.signal });
+      } catch {
+        // The opener navigated to a different origin before delivery.
+        disconnect();
+        return;
+      }
+    }
     // The host may have loaded an earlier save; viewing/reconnecting must never
     // replay an old tool action onto the restored branch.
     state = event.data.state as GameState;

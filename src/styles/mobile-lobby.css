@@ -13,8 +13,6 @@
     display: contents;
   }
 
-  .lobby-page .lobby-masthead-main { order: 0; margin: 0 12px; }
-  .lobby-page .lobby-project-links a { min-height: 44px; font-size: 13px; }
   .lobby-page[data-scale-mode="fixed"] .lobby-role-rail { order: 1; padding: 6px 12px; border: 0; }
   .lobby-page .lobby-profile-main { order: 2; padding: 0 12px; }
   .lobby-page .lobby-masthead-side { order: 3; padding: 0; margin: 6px 12px 0; }
@@ -142,40 +140,7 @@
   .lobby-page .community-send-button { min-height: 44px; }
 }
 
-@media (max-width: 560px) {
-  .lobby-page .lobby-masthead-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 3px 0;
-  }
-
-  .lobby-page .lobby-brand-block { min-height: 28px; padding: 0; }
-  .lobby-page .lobby-brand-block strong { font-size: 18px; line-height: 1.4; gap: 7px; }
-  .lobby-page .lobby-brand-block strong .lucide { width: 20px; height: 20px; flex-basis: 20px; }
-
-  .lobby-page .lobby-project-links {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    justify-self: center;
-    align-self: center;
-    width: min(100%, 360px);
-  }
-  .lobby-page .lobby-project-links a { position: relative; padding: 0 6px; gap: 5px; }
-  .lobby-page .lobby-project-links .lucide { width: 16px; height: 16px; flex-basis: 16px; }
-  .lobby-page .lobby-project-links a + a { border-left: 0; }
-  .lobby-page .lobby-project-links a + a::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 16px;
-    border-left: 1px solid rgba(39, 68, 58, 0.16);
-    transform: translateY(-50%);
-  }
-}
-
 @media (max-width: 360px) {
-  .lobby-page .lobby-project-links a { padding: 0 3px; gap: 3px; font-size: 12px; }
-  .lobby-page .lobby-project-links .lucide { width: 14px; height: 14px; flex-basis: 14px; }
   .lobby-page .lobby-profile-action-group { gap: 4px; }
   .lobby-page .lobby-profile-action-group .lobby-official-replays-button { gap: 4px; padding-inline: 6px; }
   .lobby-page .lobby-profile-action-group .lobby-official-replays-button strong { font-size: 12px; }

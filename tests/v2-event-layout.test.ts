@@ -11,6 +11,35 @@ function scene(id: string, description: string, next: PendingEvent[] = [], chain
 }
 
 describe("event layout samples", () => {
+  it.each([
+    ["before-grad-school", "autumn"], ["winter-vacation", "winter"],
+    ["phd-decision", "spring"], ["summer-vacation", "summer"],
+  ])("keeps %s scenery on the opening only, including when revisiting a choice", (chainId, season) => {
+    const decision = { ...scene("choice", "选择", [], chainId), stage: "act2" as const };
+    const current = { ...scene("intro", "开场", [decision], chainId), queueOrder: 1 };
+    const samples = renderEventLayoutSamples(current, null);
+    expect(samples[0]?.html).toContain(`data-event-campus="${season}"`);
+    expect(samples[0]?.html).toContain("data-event-advance");
+    expect(samples[1]?.html).not.toMatch(/data-event-(campus|advance)/);
+    const withHistory = { ...decision, queueOrder: 1, history: [
+      { title: current.title, description: current.description, selectedChoiceId: "continue", choices: current.choices },
+    ] };
+    for (const sample of renderEventLayoutSamples(withHistory, null)) {
+      expect(sample.html).not.toMatch(/data-event-(campus|advance)/);
+      expect(sample.html.match(/data-ui-event-scene-index=/g)).toHaveLength(2);
+    }
+  });
+
+  it("does not highlight a branch as the main action or infer art from the title", () => {
+    const event = { ...scene("游玩感想", "分享或跳过", [], "midterm-message"), queueOrder: 1 };
+    event.choices.push({ id: "skip", label: "跳过", effects: {}, outcome: "" });
+    const [opening] = renderEventLayoutSamples(event, null);
+    expect(opening?.html).toContain('data-event-object="letter"');
+    expect(opening?.html).not.toContain("data-event-advance");
+    const [unknown] = renderEventLayoutSamples({ ...event, chainId: "other" }, null);
+    expect(unknown?.html).not.toMatch(/data-event-(campus|object|advance)/);
+  });
+
   it("reserves the selected advisor choice checkmark before entering the result scene", () => {
     const state = createStartedGameState("normal");
     const current: EventQueueItem = { ...createAdvisorProjectRandomEvent(state, () => 0), queueOrder: 1 };

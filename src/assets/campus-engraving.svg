@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 184" fill="none" stroke="#436857" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4">
+  <defs>
+    <pattern id="arched-windows" width="18" height="26" patternUnits="userSpaceOnUse">
+      <path d="M4 23V10a5 5 0 0 1 10 0v13z" fill="#729385" fill-opacity=".32"/>
+      <path d="M9 6v17M4 12h10M2 24h14" stroke-width=".8"/>
+    </pattern>
+    <g id="hall">
+      <path d="M40 156V98h200v58" fill="#fdf8e7"/>
+      <path d="M40 103h201v51H40z" fill="url(#arched-windows)" stroke="none"/>
+      <path d="M36 98l19-22h168l18 22z" fill="#94a599" fill-opacity=".52"/>
+      <path d="M38 101h203M42 130h197M42 154h199M55 80h170"/>
+      <path d="M49 96l12-14m-3 14 11-14m-3 14 11-14m-3 14 11-14m-3 14 11-14m57 14 10-14m-2 14 10-14m-1 14 10-14m-2 14 10-14m-2 14 10-14" stroke-width=".8"/>
+      <path d="M94 156V96h44v60M202 156V96h32v60" fill="#fff8e8"/>
+      <path d="M90 96l26-18 26 18zM198 96l20-16 20 16z" fill="#bdbda3"/>
+      <path d="M99 101h34v51H99zM206 101h24v51h-24z" fill="url(#arched-windows)"/>
+      <path d="M93 99h46m61 0h36M97 128h40m65 0h32" />
+    </g>
+    <g id="cypress">
+      <path d="M0 1Q-24-5-15-41L0-104l15 63Q24-5 0 1Z" fill="#9fb6a2"/>
+      <path d="M0 17v-96m0 63L-12-30m12 9 10-18M0-42l-8-10m8 4 6-14"/>
+    </g>
+    <g id="elm">
+      <path d="M-4 1Q-29 8-36-9q-25-13-8-36-6-20 17-23Q-10-98 11-76q26-6 26 21 25 15 8 33Q47 3 18-1q-9 6-22 2" fill="#c8cbb2"/>
+      <path d="M-1 25L1-58M0-8l28-31M0-21l-23-22m35 21 17-5m-12 0 1-18M0-3l-29-19M1-41l14-20M-2-19l-9-34"/>
+      <path d="M-29-44Q-40-52-27-59m-1 1q19 6 15-10m39 12q10 0 6 12m4 12q8 13-5 19m-51 4q-19 1-20-14" stroke-width=".9"/>
+    </g>
+    <g id="trees">
+      <use href="#elm" transform="translate(60 119) scale(1.5)"/>
+      <use href="#cypress" transform="translate(120 138) scale(1.1)"/>
+      <use href="#elm" transform="translate(172 133) scale(.92)"/>
+      <use href="#cypress" transform="translate(227 143) scale(.8)"/>
+      <use href="#elm" transform="translate(259 140) scale(.6)"/>
+      <use href="#cypress" transform="translate(301 146) scale(.57)"/>
+    </g>
+    <path id="bird" d="M0 0q10 0 14 6 5-10 16-11" stroke-width="2"/>
+  </defs>
+  <g opacity=".5">
+    <path d="M0 125Q113 40 231 102 350 49 471 118q105 3 185-28 80-38 163 13 67-73 141-61V158H0" fill="#c8d5bf" stroke="none"/>
+    <path d="M46 50h118m90-8h157m146 20h70m-18 6h115m-435-34h62m-18 14h28M109 60h112m530-36h89m-71 7h92"/>
+    <circle cx="696" cy="55" r="34" fill="#f5db98" stroke="#c49951"/>
+  </g>
+  <use href="#bird" transform="translate(196 25) scale(.8)"/>
+  <use href="#bird" transform="translate(219 43) scale(.5)"/>
+  <use href="#bird" transform="translate(242 31) scale(.55)"/>
+  <use href="#bird" transform="translate(643 35) scale(.6)"/>
+  <use href="#hall" transform="translate(480 0)"/>
+  <use href="#hall" transform="translate(480 0) scale(-1 1)"/>
+  <path d="M454 156V54h52v102" fill="#fdf9e7"/>
+  <path d="M448 54h64l-4 6h-56zM453 96h54l5 6h-64zM455 47q0-22 25-27 25 5 25 27z" fill="#9cb4a6"/>
+  <path d="M455 48v6m8-6v6m11-6v6m12-6v6m11-6v6m7-6v6M480 5v15m-5-3h10m-18 30q-1-18 13-27 13 8 13 27m-13 0V20M460 62v32m40 0V62"/>
+  <circle cx="480" cy="78" r="15" fill="#efdeb6"/>
+  <circle cx="480" cy="78" r="12" fill="#fffcec"/>
+  <path d="M473 73l7 5 6-7M480 68v2m0 16v2m10-10h-2m-16 0h-2" stroke-width="2"/>
+  <path d="M437 156v-43h86v43M430 113l50-22 50 22z" fill="#fff9e6"/>
+  <path d="M456 108l24-11 24 11zm-21 9h90m-90 36h90m-85-34v32m7-32v32m65-32v32m7-32v32"/>
+  <path d="M466 153v-19a14 14 0 0 1 28 0v19z" fill="#becbbc"/>
+  <path d="M470 153v-19a10 10 0 0 1 20 0v19m-10-29v29m-10-19h20"/>
+  <path d="M25 161h910M185 157h590M436 157h88m-101 7h114" stroke-width="1.8"/>
+  <use href="#trees"/>
+  <use href="#trees" transform="translate(960 0) scale(-1 1)"/>
+  <path d="M90 170h201m57 0h209m99-2h184m-735 8h73m59 0h145m26 0h73m-42 5h86m-19-5h74m106-2h181m-618 7h62m418-1h103" opacity=".7"/>
+</svg>

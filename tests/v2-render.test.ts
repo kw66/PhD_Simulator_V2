@@ -884,13 +884,21 @@ describe("v2 render lobby shell", () => {
     expect(masthead).toContain('class="lobby-project-links"');
     expect(masthead).toContain('data-ui-role-rail-view="achievements"');
     expect(masthead).toContain('data-ui-role-rail-view="messages"');
-    expect(masthead).not.toContain('class="lobby-live-metrics"');
-    expect(messageRailHtml).not.toContain('class="lobby-live-metrics"');
-    expect(messageRailHtml).toContain('href="https://kw66.github.io/games/xhs/#v2" target="_blank" rel="noopener noreferrer"');
-    expect(messageRailHtml).toContain("<span>小红书</span>");
-    expect(messageRailHtml).toContain("大家帮忙去小红书3连一下");
+    expect(masthead).toContain('href="https://xhslink.com/m/A2DFslJF4mb"');
+    expect(masthead).toContain('href="https://kw66.github.io/games/xhs/#v2" target="_blank" rel="noopener noreferrer"');
+    expect(masthead).toContain("<span>小红书</span>");
+    expect(masthead).toContain('title="大家帮忙去小红书3连一下"');
+    expect(masthead).toContain('class="lobby-live-metrics"');
+    for (const metric of ["views", "visitors", "games"]) {
+      expect(masthead).toContain(`data-community-stat="${metric}"`);
+      expect(masthead).toContain(`data-community-today="${metric}"`);
+    }
+    for (const html of [rolesHtml, messageRailHtml, renderApp(state, account, { activeRoleRailView: "announcements" })]) {
+      expect(html.match(/class="lobby-xiaohongshu-button"/g)).toHaveLength(1);
+      expect(html.match(/class="lobby-live-metrics"/g)).toHaveLength(1);
+      expect(html).not.toContain("lobby-message-external");
+    }
     expect(rolesHtml).not.toContain('data-community-stat="current-online"');
-    expect(rolesHtml).not.toContain('data-community-stat="views"');
     expect(rolesHtml).not.toContain("当前在线");
     expect(rolesHtml).toContain('data-ui-role-rail-view="achievements"');
     expect(rolesHtml).toContain('data-ui-role-rail-view="messages"');
@@ -1907,11 +1915,7 @@ describe("v2 render lobby shell", () => {
     expect(html).toContain('class="play-workbench"');
     expect(html).toContain("play-left-rail");
     expect(html).toContain("play-center-column");
-    expect(html).toContain('class="play-center-artwork" aria-hidden="true"');
-    expect((html.match(/class="play-center-portrait is-(?:support|current)/g) ?? [])).toHaveLength(7);
-    expect(html).toContain('class="play-center-cast is-left"');
-    expect(html).toContain('class="play-center-cast is-right"');
-    expect(html).toMatch(/class="play-center-portrait is-current" src="[^"]*01_normal_upright_final_detail\.webp"/);
+    expect(html).not.toContain("play-center-artwork");
     expect(html).toContain("play-right-rail");
     expect(html).toContain('class="new-attr-panel"');
     expect(html).toContain('data-tooltip="当前疾病概率 0%｜月末结算 -2%"');
@@ -2010,23 +2014,14 @@ describe("v2 render lobby shell", () => {
     expect(html).not.toContain("角色图鉴");
   });
 
-  it("keeps six background portraits stable within a month and changes the cast each month", () => {
-    const state = dispatchAction(createInitialState(), "start-game", { roleId: "normal" });
+  it("keeps the role portrait in the lobby and out of the monthly workspace", () => {
     const account = createDefaultAccountProfile();
-    const getCast = (totalMonths: number): string[] => {
-      const html = renderApp({ ...state, conferenceLocationSeed: 1234, totalMonths, month: totalMonths }, account);
-      return [...html.matchAll(/class="play-center-portrait is-support" src="([^"]+)"/g)].map((match) => match[1]!);
-    };
-
-    let previous = getCast(0);
-    expect(getCast(0)).toEqual(previous);
-    for (let month = 1; month <= 12; month += 1) {
-      const current = getCast(month);
-      expect(current).toHaveLength(6);
-      expect(new Set(current).size).toBe(6);
-      expect(current.every((src) => !src.includes("01_normal_upright_final_card.webp"))).toBe(true);
-      expect([...current].sort()).not.toEqual([...previous].sort());
-      previous = current;
+    const lobby = dispatchAction(createInitialState(), "select-role", { roleId: "normal" });
+    expect(renderApp(lobby, account)).toContain("01_normal_upright_final_detail.webp");
+    const state = dispatchAction(lobby, "start-game", { roleId: "normal" });
+    for (const totalMonths of [0, 1, 12]) {
+      const html = renderApp({ ...state, totalMonths }, account);
+      expect(html).not.toMatch(/play-center-(?:artwork|cast|portrait)|_final_(?:card|detail)\.webp/);
     }
   });
 
@@ -2749,7 +2744,7 @@ describe("v2 render lobby shell", () => {
     expect(slotHtml).not.toContain('data-ui-workstation-panel-index');
     expect(slotHtml).not.toContain("毕业进度");
     expect(slotHtml).toContain('data-action="part-time-work"');
-    expect(slotHtml).toMatch(/SAN-\d+ · 金币\+2/);
+    expect(slotHtml).toMatch(/SAN-\d+ · <span class="workstation-income">金币\+2<\/span>/);
     expect(slotHtml).toContain("SAN+2");
     expect(slotHtml).toContain(firstPaper.title);
     expect(slotHtml).toContain(firstPaper.topicLabel);

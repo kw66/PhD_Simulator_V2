@@ -1,74 +1,212 @@
+.relationship-section {
+  --ink: var(--campus-ink);
+  --ink-soft: #53665f;
+  --setup-label-color: var(--ink-soft);
+  --setup-body-color: var(--ink);
+  --accent-deep: #81561f;
+  color: var(--ink);
+}
+
+/* The legacy play sheet sets every text node to black. Let each row's tone
+   flow through the nested labels and animated values, keeping tier colors. */
+.relationship-section .rel-card :is(span, strong, small, button, p, a, div):not(.new-attr-level) {
+  color: var(--rel-text, inherit);
+}
+
 .relationship-section .rel-card-grid {
   gap: 8px;
 }
 
 .relationship-section .rel-card-grid > .rel-card {
-  --relationship-accent: #8a795e;
-  border: 1px solid #b5a17e;
-  border-left: 3px solid var(--relationship-accent);
-  border-radius: 5px;
-  background: #fff9ed;
-  box-shadow: inset 0 0 0 2px #fffdf6, 0 2px 5px rgba(74, 55, 30, 0.11);
-}
-
-.relationship-section .rel-card[data-relationship-type="advisor"] {
-  --relationship-accent: #9f6e72;
+  --relationship-accent: var(--campus-pine);
+  --relationship-wash: #dcece1;
+  border: 1px solid #bfac82;
+  border-radius: 7px;
+  background: var(--campus-sheet);
+  box-shadow: 0 2px #866b3630;
 }
 
 .relationship-section .rel-card[data-relationship-type="senior"] {
-  --relationship-accent: #657eab;
+  --relationship-accent: #305984;
+  --relationship-wash: #dce9f6;
 }
 
 .relationship-section .rel-card[data-relationship-type="peer"] {
-  --relationship-accent: #8273a4;
+  --relationship-accent: #694888;
+  --relationship-wash: #eae1f4;
 }
 
 .relationship-section .rel-card[data-relationship-type="junior"] {
-  --relationship-accent: #608c7a;
+  --relationship-accent: #246a65;
+  --relationship-wash: #d7eeea;
 }
 
-.relationship-section .rel-card[data-relationship-type="lover"],
-.relationship-section .rel-card-lover-locked {
-  --relationship-accent: #ad6986;
+.relationship-section .rel-card[data-relationship-type="lover"] {
+  --relationship-accent: #933e5e;
+  --relationship-wash: #f8e0e5;
 }
 
 .relationship-section .rel-card.filled .rel-card-header {
+  --rel-text: var(--relationship-accent);
   min-height: 32px;
-  border-bottom-color: #d8c6a5;
-  background: #f1e3c8;
-  box-shadow: inset 0 1px 0 #fff9eb;
+  border-bottom-color: color-mix(in srgb, var(--relationship-accent) 23%, var(--campus-sheet));
+  background: linear-gradient(104deg, var(--relationship-wash), #fff9e880), var(--relationship-wash);
+  box-shadow: inset 0 1px #ffffffb8;
+}
+
+.relationship-section .rel-header-main .rel-name {
+  --rel-text: var(--campus-ink);
+  font-weight: 780;
 }
 
 .relationship-section .rel-card .rel-type {
-  border: 1px solid color-mix(in srgb, var(--relationship-accent) 36%, #f1e3c8);
+  --rel-text: var(--relationship-accent);
+  border: 1px solid color-mix(in srgb, var(--relationship-accent) 22%, var(--campus-sheet));
   border-radius: 4px;
-  background: color-mix(in srgb, var(--relationship-accent) 15%, #fff9ed);
-  color: color-mix(in srgb, var(--relationship-accent) 82%, #29231e);
+  background: #fffdf6ac;
+}
+
+.relationship-section .rel-card .rel-type[data-rel-type-pill] {
+  --rel-text: var(--campus-sheet);
+  border-color: transparent;
+  background: var(--relationship-accent);
+  box-shadow: inset 0 1px #ffffff26;
 }
 
 .relationship-section .rel-card .rel-fellow-academic-row {
-  border-bottom-color: #e2d2b3;
-  background: #faf2e2;
+  --rel-text: var(--ink-soft);
+  border-bottom-color: #e7ddc6;
+  background: #fbf6e9;
 }
 
 .relationship-section .rel-card[data-relationship-type="advisor"] .rel-fellow-academic-row > span > .rel-inline-icon {
   margin-right: 3px;
 }
 
-.relationship-section .rel-card .rel-detail-label,
-.relationship-section .rel-card .rel-known-time,
-.relationship-section .rel-card .rel-advisor-grants {
-  color: #655746;
+.relationship-section :is(.rel-known-time, .rel-detail-label) {
+  --rel-text: var(--ink-soft);
 }
 
-.relationship-section .rel-card .rel-progress-val,
-.relationship-section .rel-card .rel-detail-value {
-  color: #433829;
+.relationship-section :is(.rel-fellow-academic-row, .rel-advisor-grants) strong,
+.relationship-section .rel-detail-value {
+  --rel-text: var(--campus-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.relationship-section .rel-card .rel-advisor-countdown {
+  --rel-text: #82591f;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.relationship-section .rel-paper-scores,
+.relationship-section .rel-paper-review-status {
+  border-color: #e4d8bd;
+  background: #f9f5e9;
+}
+
+.relationship-section .rel-paper-scores small {
+  --rel-text: var(--ink-soft);
+  font-weight: 600;
+}
+
+.relationship-section .rel-paper-scores .paper-score-total {
+  background: var(--relationship-wash);
+}
+
+.relationship-section .rel-paper-scores .paper-score-total :is(strong, small) {
+  --rel-text: var(--relationship-accent);
+}
+
+/* Associate each action with the meter it advances. */
+.relationship-section :is(.rel-advisor-metric, [data-advisor-project="vertical"], [data-lover-route="study"]) {
+  --activity-ink: #305998;
+  --activity-wash: #e4edf9;
+}
+
+.relationship-section :is([data-advisor-project="horizontal"], [data-lover-route="shopping"]) {
+  --activity-ink: #80561c;
+  --activity-wash: #fbeaca;
+}
+
+.relationship-section [data-lover-route="play"] {
+  --activity-ink: #9b3b60;
+  --activity-wash: #fae2e9;
+}
+
+.relationship-section .rel-resource-row {
+  --activity-ink: #69508c;
+  --activity-wash: #efe7f9;
+}
+
+.relationship-section .rel-progress-bar {
+  background: #eae2d0;
+  box-shadow: inset 0 1px 3px #553b1736, 0 1px #fff;
+}
+
+.relationship-section .rel-progress-fill {
+  box-shadow: inset 0 1px 1px #ffffff6b, inset 0 -2px 2px #32183524;
+}
+
+.relationship-section .rel-progress-val {
+  --rel-text: var(--activity-ink, var(--ink));
+  font-weight: 750;
+}
+
+@media (min-width: 821px) {
+  .relationship-section .rel-card-grid {
+    --rel-progress-columns: 5.5em minmax(0, 1fr) minmax(7.5ch, max-content) 118px;
+  }
+  .relationship-section .rel-lover-route {
+    grid-template-columns: 3.5em minmax(0, 1fr) minmax(7.5ch, max-content) 118px;
+  }
+}
+
+.relationship-section .rel-card .rel-action-btn {
+  --rel-text: var(--activity-ink);
+  border-color: color-mix(in srgb, var(--activity-ink) 45%, var(--activity-wash));
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--campus-sheet), var(--activity-wash));
+  box-shadow: inset 0 1px #fff, 0 1px color-mix(in srgb, var(--activity-ink) 48%, var(--activity-wash));
+}
+
+.relationship-section .rel-card .rel-action-btn:hover:not(:disabled) {
+  border-color: var(--activity-ink);
+  background: var(--activity-wash);
+  box-shadow: inset 0 1px #fff, 0 2px 3px #563e191f;
+}
+
+.relationship-section .rel-card .rel-action-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px #563e1933;
+}
+
+.relationship-section .rel-card .rel-action-btn:focus-visible {
+  outline-color: var(--campus-pine);
+}
+
+.relationship-section .rel-action-btn:not(:disabled) .rel-action-cost {
+  --rel-text: #8f452f;
+  font-variant-numeric: tabular-nums;
+}
+
+.relationship-section .rel-card .rel-action-btn:disabled {
+  --rel-text: #746c5d;
+  border-style: solid;
+  border-color: #dbd1bc;
+  background: #f3efe6;
+  box-shadow: none;
 }
 
 .relationship-section .rel-card .rel-monthly-activity {
-  border-top-color: #d8c5a1;
-  background: #f0e1c3;
+  --rel-text: #56533e;
+  border-top-color: #e1d2b3;
+  background: #f6edd6;
+}
+
+.relationship-section .rel-monthly-activity > strong,
+.relationship-section .rel-activity-history-row > strong {
+  --rel-text: var(--relationship-accent);
 }
 
 .relationship-section .rel-card-grid > .rel-card:has(.rel-activity-history[open]) {
@@ -95,10 +233,10 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border: 1px solid #b9a47f;
+  border: 1px solid #cdbb93;
   border-radius: 4px;
-  background: #f8eed8;
-  color: #594629;
+  background: var(--campus-sheet);
+  color: var(--relationship-accent);
   cursor: pointer;
   list-style: none;
 }
@@ -109,12 +247,12 @@
 
 .rel-activity-history > summary:hover,
 .rel-activity-history[open] > summary {
-  border-color: #a78958;
-  background: #efdbad;
+  border-color: var(--relationship-accent);
+  background: var(--relationship-wash);
 }
 
 .rel-activity-history > summary:focus-visible {
-  outline: 2px solid #9b7942;
+  outline: 2px solid var(--campus-pine);
   outline-offset: 2px;
 }
 
@@ -136,9 +274,9 @@
   width: min(330px, calc(100vw - 32px));
   max-height: 140px;
   overflow-y: auto;
-  border: 1px solid #b9a47f;
+  border: 1px solid #cdbb93;
   border-radius: 5px;
-  background: #fff9ed;
+  background: var(--campus-sheet);
   box-shadow: 0 6px 18px rgba(61, 43, 17, 0.2);
 }
 
@@ -156,7 +294,7 @@
 }
 
 .rel-activity-history-row + .rel-activity-history-row {
-  border-top: 1px solid #e9dac0;
+  border-top: 1px solid var(--campus-rule);
 }
 
 .rel-activity-history-row > strong {
@@ -174,40 +312,50 @@
   text-align: center;
 }
 
-.relationship-section .rel-card .rel-action-btn {
-  color: #4b3b25;
-}
-
-.relationship-section .rel-card .rel-action-btn:disabled {
-  border-style: solid;
-  border-color: #d1c5b1;
-  background: #eee9df;
-  color: #7c7163;
-}
-
-.relationship-section .rel-card.locked,
-.relationship-section .rel-card.empty {
-  background: #f7f2e8;
-  box-shadow: inset 0 0 0 2px #fbf8f1, 0 1px 3px rgba(74, 55, 30, 0.07);
+.relationship-section .rel-card-grid > .rel-card:is(.locked, .empty) {
+  --rel-text: #69634e;
+  border-color: #d6caad;
+  background: linear-gradient(148deg, #faf7ed, #f3efe2);
+  box-shadow: none;
 }
 
 .relationship-section .rel-card .rel-card-empty-header {
   min-height: 30px;
-  border-bottom-color: #dfd3bf;
-  background: #eee5d6;
-  box-shadow: inset 0 1px 0 #faf7ef;
-  color: #6b6255;
+  border-bottom-color: #dfd5bc;
+  background: #eee9d9;
   font-size: var(--workstation-font-small);
 }
 
-.relationship-section .rel-card .rel-card-empty-header > strong {
-  font-weight: 700;
+.relationship-section .rel-card .rel-card-empty-header > strong { font-weight: 700; }
+.relationship-section .rel-card .rel-card-empty-header > span { --rel-text: #746d57; }
+.relationship-section .rel-card .rel-card-empty-content { --rel-text: #645f4f; }
+.relationship-section .rel-card-lover-locked .rel-card-lover-empty-content { --rel-text: #844362; }
+
+@media (max-width: 820px) {
+  .relationship-section .rel-activity-history:not([open]) > summary:not(:hover) {
+    border-color: transparent;
+    background: transparent;
+  }
 }
 
-.relationship-section .rel-card .rel-card-empty-header > span {
-  color: #877d6d;
+@media (max-width: 380px) {
+  .relationship-section .rel-card .rel-fellow-academic-row {
+    gap: 3px 5px;
+    font-size: 12px;
+  }
+
+  .relationship-section .rel-card .rel-stat-tier {
+    margin-left: 0;
+    padding-inline: 4px;
+  }
+
+  .relationship-section .rel-card .rel-advisor-metric {
+    grid-template-columns: max-content minmax(16px, 1fr) max-content minmax(4em, 88px);
+  }
 }
 
-.relationship-section .rel-card .rel-card-empty-content {
-  color: #5d5548;
+@media (prefers-reduced-motion: reduce) {
+  .relationship-section .rel-card .rel-action-btn,
+  .relationship-section .rel-activity-history > summary > svg { transition: none; }
+  .relationship-section .rel-card .rel-action-btn:is(:hover, :active):not(:disabled) { transform: none; }
 }

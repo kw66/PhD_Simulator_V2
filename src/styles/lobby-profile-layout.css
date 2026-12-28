@@ -102,11 +102,15 @@
     --setup-stage-height: 800px;
   }
 
-  /* Fill the rail after the profile grows, while short final pages stay compact. */
+  /* A full page of 11 entries also fits below the new masthead's tab strip. */
+  .lobby-page .lobby-profile-achievement-list:has(> :nth-child(11)) > article {
+    min-height:52px;
+    padding-block:4px;
+  }
   .lobby-page .lobby-profile-achievement-list:has(> :nth-child(11)) {
     align-content: stretch;
     align-items: stretch;
-    grid-auto-rows: minmax(54px, 1fr);
+    grid-auto-rows: minmax(52px, 1fr);
   }
 }
 
