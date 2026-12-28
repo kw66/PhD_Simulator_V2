@@ -92,6 +92,13 @@ const DEFERRED_STATE_EXCLUDED_KEYS: ReadonlySet<keyof GameState> = new Set([
 ]);
 
 function stateValuesMatch(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  // Previews often copy the publication list without changing any paper.
+  if (Array.isArray(left) && Array.isArray(right) && left.length === right.length) {
+    let i = 0;
+    while (i < left.length && left[i] === right[i]) i++;
+    if (i === left.length) return true;
+  }
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
@@ -102,7 +109,7 @@ function isPlainStateRecord(value: unknown): value is Record<string, unknown> {
 function createDeferredStatePatch(previous: GameState, current: GameState): DeferredEventStatePatch | undefined {
   const patch: DeferredEventStatePatch = [];
   const collectChanges = (path: string[], previousValue: unknown, currentValue: unknown): void => {
-    if (stateValuesMatch(previousValue, currentValue)) return;
+    if (previousValue === currentValue) return;
 
     if (isPlainStateRecord(previousValue) && isPlainStateRecord(currentValue)) {
       const keys = new Set([...Object.keys(previousValue), ...Object.keys(currentValue)]);
@@ -112,6 +119,7 @@ function createDeferredStatePatch(previous: GameState, current: GameState): Defe
       return;
     }
 
+    if (stateValuesMatch(previousValue, currentValue)) return;
     patch.push({
       path,
       previousValue: structuredClone(previousValue),

@@ -25,11 +25,26 @@ export interface RunReplay {
 
 /** A corruption/difference checksum, NOT an authentication signature. */
 export function replayStateDigest(state: GameState): string {
+  // Repeated log rows, publications and event choices share their key order.
+  // Keep only keys during this digest, never state values across checkpoints.
+  const orders = new Map<string, string[]>();
   const canonical = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(canonical);
-    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value)
-      .filter(([key, child]) => key !== "runAchievementIds" && child !== undefined)
-      .sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => [key, canonical(child)]));
+    if (value && typeof value === "object") {
+      const source = value as Record<string, unknown>;
+      const keys = Object.keys(source);
+      const shape = JSON.stringify(keys);
+      let sorted = orders.get(shape);
+      if (!sorted) {
+        sorted = keys.sort((a, b) => a.localeCompare(b));
+        orders.set(shape, sorted);
+      }
+      const result: Record<string, unknown> = Object.create(null);
+      for (const key of sorted) {
+        if (key !== "runAchievementIds" && source[key] !== undefined) result[key] = canonical(source[key]);
+      }
+      return result;
+    }
     return value;
   };
   const json = JSON.stringify(canonical(state));
