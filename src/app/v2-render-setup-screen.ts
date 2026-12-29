@@ -687,9 +687,11 @@ export function renderSetupScreen(
   lobbyRoleView: LobbyRoleView = accountProfile.lobbyRolePage,
 ): string {
   const selectedRoleId = accountProfile.selectedLobbyRoleId;
+  // The default role can use every earned reward, regardless of the current preview.
+  const hasRewardSlot = getExtremeRewards(accountProfile, "normal").length > 0;
 
   return `
-    <main class="lobby-page" data-phase="setup" data-scale-mode="fixed">
+    <main class="lobby-page" data-phase="setup" data-scale-mode="fixed"${hasRewardSlot ? " data-reward-slot" : ""}>
       <section class="lobby-stage-shell">
         <div class="lobby-stage-scale">
           <section class="lobby-stage">

@@ -100,10 +100,15 @@
   }
   .lobby-page .captain-tag-effects p { text-wrap: balance; }
 
-  /* Include the reward row and grid gap in the fixed desktop stage. */
-  .lobby-page:has(.lobby-extreme-rewards) {
+  /* Reserve the account's reward row even while previewing an ineligible role. */
+  .lobby-page[data-reward-slot] {
     --setup-stage-height: 800px;
   }
+  .lobby-page[data-reward-slot] .lobby-profile-top {
+    grid-template-rows: auto minmax(42px, auto);
+  }
+  .lobby-extreme-rewards { align-self: center; }
+  .lobby-extreme-rewards > div { line-height: 1.4; row-gap: 2px; }
 
   /* A full page of 11 entries also fits below the new masthead's tab strip. */
   .lobby-page .lobby-profile-achievement-list:has(> :nth-child(11)) > article {

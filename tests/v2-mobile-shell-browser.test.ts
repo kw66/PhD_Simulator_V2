@@ -58,6 +58,58 @@ describe("mobile navigation and readable status", () => {
     } finally { await page.close(); }
   }, 30_000);
 
+  it.each([1080, 1600])("keeps the desktop profile and talent area aligned across all 18 roles at %spx", async width => {
+    const page = await browser.newPage({ viewport: { width, height: 960 }, reducedMotion: "reduce" });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    try {
+      await page.goto(url);
+      await page.locator(".lobby-start-button:enabled").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const measure = () => page.locator(".lobby-profile-main").evaluate(async root => {
+        await root.querySelector<HTMLImageElement>(".lobby-profile-portrait")!.decode();
+        const box = (selector: string) => root.querySelector(selector)!.getBoundingClientRect();
+        const profile = box(".lobby-profile-top");
+        const portrait = box(".lobby-portrait-card");
+        const stats = box(".lobby-profile-stat-columns");
+        const summary = root.querySelector<HTMLElement>(".lobby-profile-summary")!;
+        const lineHeight = parseFloat(getComputedStyle(summary).lineHeight);
+        const copy = [...root.querySelectorAll<HTMLElement>(".lobby-profile-summary, .lobby-unlock-goal")]
+          .filter(el => el.textContent?.trim()).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        const textFits = copy.length === (root.querySelector(".lobby-start-lock") ? 2 : 1) && copy.every((el, index) => {
+          const rect = el.getBoundingClientRect();
+          const above = index ? copy[index - 1].getBoundingClientRect().bottom
+            : Math.max(box(".lobby-role-identity").bottom, box(".lobby-profile-action-group").bottom);
+          return rect.height > 0 && el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1
+            && rect.left >= portrait.right - 1 && rect.right <= profile.right + 1
+            && rect.top >= above - 1 && rect.bottom <= stats.top + 1;
+        });
+        return { textFits, lines: Math.round(summary.scrollHeight / lineHeight), anchors: {
+          height: Math.round(profile.height), divider: Math.round(profile.bottom),
+          summary: Math.round(summary.getBoundingClientRect().top),
+          portrait: [portrait.top, portrait.bottom].map(Math.round), stats: Math.round(stats.top),
+          rows: [...root.querySelectorAll(".lobby-profile-stat-row")].map(row => Math.round(row.getBoundingClientRect().top)),
+          experience: Math.round(box(".lobby-growth-exp-bar").top), talents: Math.round(box(".lobby-talent-tree-pages").top),
+        } };
+      });
+      const normal = await measure();
+      for (const count of [14, 4]) {
+        if (count === 4) await page.locator('.lobby-role-rail .pager-arrow[data-delta="1"]').click();
+        const cards = await page.locator(".lobby-role-card").all();
+        expect(cards).toHaveLength(count);
+        for (const card of cards) {
+          const name = (await card.getAttribute("aria-label"))!;
+          await card.click();
+          expect(await card.getAttribute("aria-pressed"), name).toBe("true");
+          const { textFits, lines, anchors } = await measure();
+          expect(textFits, name).toBe(true);
+          expect(lines, name).toBe(3);
+          expect.soft(anchors, name).toEqual(normal.anchors);
+        }
+      }
+    } finally { await page.close(); }
+  }, 30_000);
+
   it.each([320, 390, 1440])("keeps the chosen card and the full special role descriptions visible at %spx", async width => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true });
     const url = server.resolvedUrls!.local[0]!;

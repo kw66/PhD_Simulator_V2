@@ -89,6 +89,19 @@ describe("cursed difficulty preview, direct challenge and extreme rewards", () =
       }))).toBe(true);
       await page.waitForLoadState("networkidle");
       const boundary = viewport.width > 820 ? ".lobby-detail-stage" : ".lobby-profile-main";
+      if (viewport.width > 820) {
+        const position = () => page.locator(".lobby-profile-top").evaluate(el => {
+          const { top, bottom } = el.getBoundingClientRect();
+          return [top, bottom].map(Math.round);
+        });
+        const original = await position();
+        await page.locator('.lobby-role-card[data-role-id="research-captain"]').click();
+        expect(await toggle.count()).toBe(0);
+        expect(await position()).toEqual(original);
+        await page.locator('.lobby-role-card[data-role-id="normal"]').click();
+        expect(await toggle.count()).toBe(1);
+        expect(await position()).toEqual(original);
+      }
       expect(await page.locator(".lobby-normal-tree-detail:visible p").evaluate((node, boundary) =>
         node.getBoundingClientRect().bottom <= node.closest(boundary)!.getBoundingClientRect().bottom + 1, boundary)).toBe(true);
       await mkdir("work/curse-preview", { recursive: true });
