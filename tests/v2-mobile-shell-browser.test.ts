@@ -16,6 +16,72 @@ describe("mobile navigation and readable status", () => {
   }, 30_000);
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
+  it("collapses an empty next-action rail on mobile and keeps the grid still while inspecting a read", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    try {
+      await page.goto(url);
+      await startGameFromLobby(page, true);
+      for (const choice of ["open-advisor-info", "confirm", "finish"]) {
+        await page.locator(`[data-event-choice-id="before-grad-school-${choice}"]:visible`).tap();
+      }
+      await page.locator('[data-ui-play-tab="workstation"]').tap();
+      const buttons = page.locator(".workstation-main-action-btn, .center-tab-btn-next");
+      const coordinates = () => buttons.evaluateAll(elements => elements.map(element => {
+        const bounds = element.getBoundingClientRect();
+        return [bounds.left, bounds.top + window.scrollY];
+      }));
+      const slot = page.locator("#new-effect-section-single");
+      const month = page.locator("#new-effect-section-next-month");
+      const read = page.locator(".workstation-main-action-btn.is-read");
+      // Let the tab slide into place before measuring its action grid.
+      await page.locator('[data-tab-panel="workstation"]').evaluate(async element => {
+        await Promise.allSettled(element.getAnimations().map(animation => animation.finished));
+      });
+      expect(await slot.isVisible()).toBe(false);
+      expect(await month.isVisible()).toBe(true);
+      const collapsed = (await month.boundingBox())!;
+      expect(collapsed.width).toBeGreaterThan(350);
+      expect(collapsed.height).toBeLessThanOrEqual(30);
+      const source = page.locator("#new-effect-section-source");
+      const monthChip = month.locator(".effect-chip:visible").first();
+      await monthChip.tap();
+      expect(await source.isVisible()).toBe(true);
+      await monthChip.tap();
+      expect(await source.isVisible()).toBe(false);
+      expect(await slot.isVisible()).toBe(false);
+      await read.tap();
+      expect(await slot.isVisible()).toBe(true);
+      expect((await slot.boundingBox())!.y).toBe((await month.boundingBox())!.y);
+      const initial = await coordinates();
+      const chip = slot.locator(".effect-chip:visible").first();
+      expect(await chip.textContent()).toBe("idea +1分");
+      await chip.tap();
+      expect(await source.textContent()).toContain("看论文 · 第 1 次 · idea +1分");
+      expect(await coordinates()).toEqual(initial);
+      await page.keyboard.press("Escape");
+      expect(await source.isVisible()).toBe(false);
+      await chip.tap();
+      await page.locator(".effect-source-dismiss").tap();
+      expect(await source.isVisible()).toBe(false);
+      expect(await coordinates()).toEqual(initial);
+
+      // The next available idea action consumes the last pending read.
+      await page.locator(".paper-empty-create-btn").first().tap();
+      await page.locator(".month-blocker-link").tap();
+      for (const choice of ["continue", "message", "finish"]) {
+        await page.locator(`[data-event-choice-id^="teachers-day-${choice}-"]:visible`).tap();
+      }
+      await page.locator(".center-tab-btn-next").tap();
+      await page.locator('[data-ui-play-tab="workstation"]').tap();
+      await page.locator(".workstation-paper-action-btn.is-idea").tap();
+      expect(await slot.isVisible()).toBe(false);
+      expect((await month.boundingBox())!.height).toBe(collapsed.height);
+      expect((await month.boundingBox())!.width).toBe(collapsed.width);
+    } finally { await page.close(); }
+  }, 30_000);
+
   it("keeps project links and total/today counts in the masthead when the side panel changes", async () => {
     const page = await browser.newPage();
     const url = server.resolvedUrls!.local[0]!;
@@ -151,8 +217,8 @@ describe("mobile navigation and readable status", () => {
     } finally { await page.close(); }
   }, 30_000);
 
-  it.each([320, 390, 736])("keeps all role groups legible and preserves paired positions at %spx", async width => {
-    const page = await browser.newPage({ viewport: { width, height: width === 736 ? 414 : width === 320 ? 568 : 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  it.each([[320, 568], [375, 667], [390, 844], [736, 414]])("keeps role groups aligned and paired actions below the introduction at %s×%s", async (width, height) => {
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
     const url = server.resolvedUrls!.local[0]!;
     await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
     try {
@@ -203,17 +269,21 @@ describe("mobile navigation and readable status", () => {
           expect(await page.locator(".lobby-role-status").innerText()).toBe(`${playable ? "已选" : "预览"} · ${label}`);
           expect(await page.locator(".lobby-start-button").isEnabled()).toBe(playable);
           expect(await page.locator("#lobby-unlock-goal").isVisible()).toBe(!playable);
-          if (playable) {
-            const start = page.locator('[data-action="start-game"]');
-            expect(await start.getAttribute("data-role-id")).toBe(id);
-            expect(await start.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), id).toBe(true);
-          }
-          if (width === 320) {
-            expect(await summary.evaluate(el => el.getBoundingClientRect().top >= Math.max(
-              ...[...document.querySelectorAll(".lobby-portrait-card, .lobby-start-button, .lobby-unlock-goal")]
-                .map(item => item.getBoundingClientRect().bottom),
-            )), id).toBe(true);
-          }
+          if (playable) expect(await page.locator('[data-action="start-game"]').getAttribute("data-role-id")).toBe(id);
+          // Short phones may scroll to see the buttons. Never put them ahead of the introduction.
+          const actions = page.locator(".lobby-profile-action-group");
+          if (width <= 375) await actions.scrollIntoViewIfNeeded();
+          expect(await actions.evaluate(el => {
+            const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+            const replay = box(".lobby-official-replays-button");
+            const start = box(".lobby-start-button");
+            const goal = document.querySelector("#lobby-unlock-goal")?.getBoundingClientRect();
+            return el.getBoundingClientRect().top >= Math.max(box(".lobby-profile-summary").bottom, box(".lobby-portrait-card").bottom)
+              && Math.abs(replay.top - start.top) <= 1 && replay.right <= start.left
+              && [replay, start].every(rect => rect.height >= 44 && rect.top >= 0 && rect.bottom <= innerHeight
+                && rect.left >= 0 && rect.right <= innerWidth)
+              && (!goal || goal.top >= start.bottom);
+          }), id).toBe(true);
         }
       }
     } finally { await page.close(); }

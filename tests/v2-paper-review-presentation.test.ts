@@ -40,7 +40,7 @@ function content(state: GameState) {
 }
 
 describe("paper review presentation", () => {
-  it("introduces the conference before the paper, with real stats and separate rule references", async () => {
+  it("introduces the conference with a manuscript subject, real stats and separate rule references", async () => {
     const stats = createConferenceStats({ onChange: () => {}, storage: null,
       fetch: async () => new Response(JSON.stringify({ epoch: DATA_EPOCH, submissions: 100, accepted: 40,
         counts: { Poster: 30, Spotlight: 3, Oral: 5, "Best Paper Candidate": 1, "Best Paper": 1 },
@@ -61,10 +61,45 @@ describe("paper review presentation", () => {
     expect(html).toContain("paper-review-distribution-grid");
     expect(html).not.toContain("<table");
     expect(html).not.toMatch(/P90|P99|审稿通知|参考分/);
-    expect(html).not.toContain("&lt;Paper&gt; &amp; &quot;review&quot;");
+    expect(html).toContain("&lt;Paper&gt; &amp; &quot;review&quot;");
     const reviewers = content(advance(state));
     expect(reviewers).toContain("&lt;Paper&gt; &amp; &quot;review&quot;");
     expect(reviewers).toContain("paper-review-paper-block");
+  });
+
+  it.each([true, false])("labels all scenes and reserves the PC decision for scene three (accepted: %s)", accepted => {
+    const { state } = fixture(accepted);
+    const reviewers = advance(state);
+    const decision = advance(reviewers);
+    const pages = [content(state), content(reviewers), content(decision)];
+    for (const [index, html] of pages.entries()) {
+      expect(html.split("&lt;Paper&gt; &amp; &quot;review&quot;")).toHaveLength(2);
+      expect(html).not.toContain("<Paper>");
+      expect(html).toContain(`data-review-stage="${["overview", "reviewers", "decision"][index]}"`);
+      expect(html).toContain(`<small>${index + 1} / 3</small>`);
+    }
+    expect(pages[0]).not.toMatch(/新颖性审稿人|需要解释方法差异/);
+    for (const page of pages.slice(0, 2)) {
+      expect(page).not.toMatch(/is-accepted|is-rejected|paper-review-decision-head|paper-review-settlement|PC Meta Review/);
+    }
+    expect(pages[2]).toContain(accepted ? "is-accepted" : "is-rejected");
+    expect(decision.eventHistory).toHaveLength(0);
+  });
+
+  it("uses the workstation slot to tell two same-venue letters apart in forecasts and pending scenes", () => {
+    const { state, paper, settlement } = fixture(true);
+    const second = { ...paper, id: "another-paper", paperSlotIndex: 1 };
+    const first = { ...paper, paperSlotIndex: 0 };
+    const venue = state.eventQueue[0]!.title;
+    const expected = [`#1 ${venue}`, `#2 ${venue}`];
+    const forecast = renderApp({ ...state, eventQueue: [], papers: [second, first].map(p => ({ ...p, reviewMonthsLeft: 1 })) });
+    for (const label of expected) expect(forecast).toContain(`class="todo-title">${label}</strong>`);
+    const nextReview = createPaperReviewResultEvent(second, { ...settlement, paperId: second.id });
+    state.papers = [second, first];
+    state.eventQueue.push(createEventQueueItem(nextReview.choices[0]!.effects.enqueueEvents![0]!, 2));
+    const pending = renderApp(state);
+    for (const label of expected) expect(pending).toContain(`class="event-title">${label}</span>`);
+    expect(pending).toContain(`aria-label="${expected[1]}，&lt;Paper&gt; &amp; &quot;review&quot;"`);
   });
 
   it("does not fabricate counts when global stats cannot be loaded", async () => {
@@ -161,7 +196,7 @@ describe("paper review presentation", () => {
     expect(html).not.toContain("paper-review-talents");
     expect(decision.eventHistory).toHaveLength(0);
     expect(html).toContain("审稿影响 SAN -2");
-    expect(html).not.toContain("&lt;Paper&gt; &amp; &quot;review&quot;");
+    expect(html).toContain("&lt;Paper&gt; &amp; &quot;review&quot;");
     expect(html).not.toContain("奖励递减");
     const confirmed = advance(decision);
     const history = confirmed.eventHistory.find((entry) => entry.chainId === decision.eventQueue[0]!.chainId)!;

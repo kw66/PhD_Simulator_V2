@@ -1,6 +1,7 @@
 import * as gameRandomSource from "../src/core/v2-game-random";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../src/app/v2-render";
+import { getFirstBlockingTodo } from "../src/app/v2-render-play";
 import { createInitialState, dispatchAction } from "../src/core/v2-engine";
 import { createStartedGameState } from "../src/core/v2-engine-state-factory";
 import { canAutoResolveLinearEvent, getBranchEventIntroChoice, isEventBlocking, isLinearEvent, settleLinearEvents } from "../src/core/v2-event-auto-resolution";
@@ -166,6 +167,31 @@ describe("automatic linear event resolution", () => {
     store.dispatch("reset-game");
     store.dispatch("start-game", { roleId: "normal" });
     expect(store.getState().blockLinearEvents).toBe(false);
+  });
+
+  it("locates only due manual blockers in agenda order and leaves every choice untouched", () => {
+    const branch = event("needs-choice");
+    branch.choices.push({ id: "other", label: "另一选择", outcome: "", effects: {} });
+    const other = { ...branch, id: "later-choice", chainId: "later-choice" };
+    const state = stateWith([
+      event("automatic"),
+      { ...branch, id: "deferred", chainId: "deferred", deadlineMonths: 1 },
+      ...Array.from({ length: 6 }, (_, i) => ({ ...branch, id: `optional-${i}`, chainId: `optional-${i}`, blocking: false })),
+      branch, other,
+    ]);
+    const before = structuredClone(state);
+    expect(getFirstBlockingTodo(state)).toEqual({ eventId: branch.id, page: 1 });
+    const html = renderApp(state);
+    expect(html).toContain('data-ui-locate-blocking');
+    expect(html).toContain(">先办 2 件</button>");
+    expect(html).toMatch(/data-action="next-month"\s+disabled/);
+    expect(html).toContain('aria-label="10 个待办事件"');
+    expect(state).toEqual(before);
+    const automatic = stateWith([event("automatic")]);
+    expect(getFirstBlockingTodo(automatic)).toBeNull();
+    expect(renderApp(automatic)).not.toContain("data-ui-locate-blocking");
+    expect(renderApp({ ...automatic, blockLinearEvents: true })).toContain(">先办 1 件</button>");
+    expect(renderApp(state, undefined, { isReplay: true })).not.toContain("data-ui-locate-blocking");
   });
 
   it("enables Next Month for automatic events while keeping branching blockers disabled", () => {

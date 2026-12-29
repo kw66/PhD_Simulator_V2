@@ -141,12 +141,17 @@ function addActionEffects(effects: Map<string, AccumulatedEffect>, buff: Buff): 
     const actionLabel = ACTION_LABELS[typedAction];
 
     if (actionEffect.bonus !== undefined) {
+      // A stacked chip still needs a separate receipt for each actual read.
+      const pendingIdea = buff.timing === "next-action" && action === "idea";
+      const readNumber = pendingIdea ? /^read-paper-idea-\d+-(\d+)$/.exec(buff.id)?.[1] : undefined;
+      const origin = readNumber ? `${buff.source} · 第 ${readNumber} 次` : source;
       addEffect(effects, {
         id: `${buff.timing}:action:${typedAction}:bonus${buff.id.startsWith("ai-") ? ":ai" : ""}`,
         timing: buff.timing,
         operation: "sum",
         value: actionEffect.bonus,
-        source,
+        source: pendingIdea ? `${origin} · idea ${formatSignedNumber(actionEffect.bonus)}分` : source,
+        showWhenZero: readNumber !== undefined,
         renderLabel: (value) => `${actionLabel} ${formatSignedNumber(value)}分`,
       });
     }

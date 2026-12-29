@@ -135,9 +135,12 @@ import { getAvailableAcademicYears, isAcademicArchivePending } from "../core/v2-
 import { createAchievementStats } from "./v2-achievement-stats";
 import { countMessageCharacters, createCommunityMessages, MESSAGE_MAX_LENGTH, NICKNAME_MAX_LENGTH, refreshCommunityComposerLayout, refreshCommunityContentOverflow, renderCommunityMessages } from "./v2-community-messages";
 import { createValueAnimations, getVisibleValueDelta } from "./v2-value-animations";
+import { createPaperFeedback } from "./v2-paper-feedback";
+import { bindPressGuard, createViewMemory } from "./v2-interaction-stability";
+import { createEffectFeedback } from "./v2-effect-feedback";
 import { createEventLayout } from "./v2-event-layout";
 import { createRelationshipTooltips } from "./v2-relationship-tooltips";
-import { RESEARCH_PAGE_SIZE, renderEventLayoutSamples, renderRelationTalentCard } from "./v2-render-play";
+import { getFirstBlockingTodo, RESEARCH_PAGE_SIZE, renderEventLayoutSamples, renderRelationTalentCard } from "./v2-render-play";
 import { getCurrentEvent, getEventRootId, getSortedEventQueue } from "../core/v2-event-queue";
 import { getBranchEventIntroChoice } from "../core/v2-event-auto-resolution";
 import { getRoleOptions, isPreEnrollmentState } from "../core/v2-progression";
@@ -190,6 +193,7 @@ import "../styles/mobile-lobby.css";
 import "../styles/mobile-panels.css";
 import "../styles/mobile-events.css";
 import "../styles/community-mobile.css";
+import "../styles/paper-feedback.css";
 
 const ROLE_IDS: ReadonlySet<string> = new Set(getRoleOptions().map((role) => role.id));
 const ROLE_IDS_IN_DISPLAY_ORDER = getRoleOptions().map((role) => role.id);
@@ -467,6 +471,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
   let isEventContentOpen = false;
   let isEndingContentOpen = true;
   let activeEventId: string | null = null;
+  let openedReviewStage: string | null = null;
   let activeEventHistoryId: string | null = null;
   let activeEventChainId: string | null = null;
   let activeEventRootId: string | null = null;
@@ -505,6 +510,8 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
   let lastRenderedPlayer: PlayerStats | null = null;
   let lastRenderedSetupRoleId: RoleId | null = null;
   const animatePanelValues = createValueAnimations(root);
+  bindPressGuard(root);
+  const viewMemory = createViewMemory(root);
   let lastRenderedPaperSlotCount: number | null = null;
   let animateEventPanelAfterNextMonth = false;
   let skipNextPlayerAnimation = false;
@@ -575,6 +582,12 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       const displayedDelta = statId === "money" ? String(delta) : formatAttributeDetail(delta);
       floatingChange.textContent = delta > 0 ? `+${displayedDelta}` : displayedDelta;
       value?.appendChild(floatingChange);
+      const neighbor = value?.previousElementSibling;
+      if (neighbor && floatingChange.getBoundingClientRect().left < neighbor.getBoundingClientRect().right + 2) {
+        const meter = item.querySelector<HTMLElement>(".new-attr-bar-row");
+        if (meter) meter.appendChild(floatingChange);
+        else floatingChange.classList.add("is-tight-currency");
+      }
       value?.classList.add(`is-value-${direction}`);
       item.classList.add(`is-stat-${direction}`);
 
@@ -671,6 +684,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
 
   const eventLayout = createEventLayout(root);
   const relationshipTooltips = createRelationshipTooltips(root);
+  const paperFeedback = createPaperFeedback(root, relationshipTooltips.toggleActionHint);
   const responsiveScoreCharts = createResponsiveScoreCharts(root);
   bindLobbyPortrait(root);
   const syncAllFixedStageScales = (): void => {
@@ -755,9 +769,13 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     sourceBox.replaceChildren();
   };
 
+  const updateEffectFeedback = createEffectFeedback(root, resetEffectSourceUi);
+
   const showEffectSource = (chip: HTMLButtonElement): void => {
     const sourceBox = root.querySelector<HTMLElement>("#new-effect-source-box");
     if (!sourceBox) return;
+    // A touch on WebKit need not focus the chip. Keep Escape scoped to this rail.
+    chip.focus({ preventScroll: true });
 
     const rawSources = chip.dataset.effectSources?.trim() ?? "[]";
     let sources: string[] = [];
@@ -777,6 +795,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
 
     const textNode = document.createElement("div");
     textNode.className = "effect-source-text";
+    if (chip.scrollWidth > chip.clientWidth && chip.textContent) sources.unshift(chip.textContent);
     for (const source of sources) {
       const lineNode = document.createElement("div");
       lineNode.className = "effect-source-line";
@@ -791,6 +810,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       textNode.appendChild(lineNode);
     }
     sourceBox.replaceChildren(textNode);
+    sourceBox.scrollTop = 0;
   };
 
   const resetEventContentUiState = (): void => {
@@ -829,7 +849,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     return state.eventHistory.find((event) => event.id === activeEventHistoryId) ?? null;
   };
 
-  const openEventContent = (eventId: string): void => {
+  const openEventContent = (eventId: string, locateOnly = false): void => {
     const state = store.getState();
     if (state.phase === "setup") {
       return;
@@ -851,9 +871,11 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     activeEventChainId = nextEvent.chainId;
     activeEventRootId = getEventRootId(nextEvent);
     activeEventHistoryIndex = null;
-    const introChoice = getBranchEventIntroChoice(state, nextEvent);
+    // A blocked month shortcut is pure navigation, even with "skip introduction" enabled.
+    const introChoice = locateOnly ? null : getBranchEventIntroChoice(state, nextEvent);
     if (introChoice) store.dispatch("resolve-event", { eventId: nextEvent.id, eventChoiceId: introChoice.id });
     render();
+    if (locateOnly) root.querySelector<HTMLElement>("#event-content-box .event-scene-tab.is-active")?.focus({ preventScroll: true });
     scrollToEventContent();
   };
 
@@ -1133,6 +1155,9 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     } else if (previousTimelineTrack && previousTimelineTrack.clientWidth > 0) {
       timelineScrollLeft = previousTimelineTrack.scrollLeft;
     }
+    const restoreView = viewMemory.capture([state.phase, activePlayTab,
+      activePlayTab === "shop" ? activeShopTab : "", activePlayTab === "talent" ? activeTalentTab : "",
+      state.selectedRoleId, state.conferenceLocationSeed].join(":"), state.totalMonths);
     root.dataset.phase = state.phase;
     root.innerHTML = renderApp(state, lobby, {
       activePlayTab,
@@ -1384,8 +1409,19 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     showNewPaperSlotUnlocks(state);
     resetEffectSourceUi();
     eventLayout.update(isEventContentOpen ? renderEventLayoutSamples(getActiveQueueEvent(state), getActiveHistoryEvent(state), state) : []);
+    const reviewHead = isEventContentOpen && activeEventId && activeEventHistoryIndex === null && !activeEventHistoryId
+      ? root.querySelector<HTMLElement>("#event-content-body [data-review-stage]") : null;
+    const reviewStage = reviewHead ? `${activeEventId}:${reviewHead.dataset.reviewStage}` : null;
+    if (!isEventContentOpen) openedReviewStage = null;
+    if (reviewHead && reviewStage !== openedReviewStage) {
+      reviewHead.classList.add("is-opening");
+      openedReviewStage = reviewStage;
+    }
     scheduleAllFixedStageScales();
+    restoreView?.();
     animatePanelValues(shouldAnimatePlayer);
+    paperFeedback.render();
+    updateEffectFeedback(state, shouldAnimatePlayer);
     if (shouldAnimatePlayer && previousRenderedPlayer) {
       animatePlayerStatChanges(previousRenderedPlayer, state.player);
     }
@@ -1429,10 +1465,13 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       void store.confirmAcademicYearArchive(dataset.saveReplay === "true");
       return;
     }
-    if (actionId === "start-game" && !skipTalentReminder && store.getState().phase === "setup") {
+    let resumingRole: RoleId | undefined;
+    if (actionId === "start-game" && store.getState().phase === "setup") {
       const roleId = isRoleId(dataset.roleId) ? dataset.roleId : store.getLobbyState().selectedLobbyRoleId;
       const continuing = store.hasRoleSave(roleId);
-      const points = getStartTalentReminderPoints(store.getLobbyState(), roleId, continuing, store.getRoleSaveTalentState(roleId));
+      if (continuing) resumingRole = roleId;
+      const points = skipTalentReminder ? null
+        : getStartTalentReminderPoints(store.getLobbyState(), roleId, continuing, store.getRoleSaveTalentState(roleId));
       if (points !== null) {
         pendingTalentStart = { dataset: { ...dataset }, points, continuing };
         render();
@@ -1488,6 +1527,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       resetEventContentUiState();
 
     }
+    paperFeedback.begin(dataset);
     store.dispatch(actionId, {
       curseDifficulty: actionId === "start-game" ? getSelectedCurseDifficulty(store.getLobbyState(), isRoleId(dataset.roleId) ? dataset.roleId : store.getState().selectedRoleId) : undefined,
       debtRepayment: typeof dataset.delta === "string" ? Number(dataset.delta) : undefined,
@@ -1541,8 +1581,14 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       }
     }
     if (actionId === "start-game") {
-      const openingEvent = store.getState().eventQueue.find((event) => event.chainId === "before-grad-school");
+      const started = store.getState();
+      const openingEvent = started.eventQueue.find((event) => event.chainId === "before-grad-school");
       if (openingEvent) openEventContent(openingEvent.id);
+      else if (phoneLobby.matches && started.phase === "playing" && started.selectedRoleId === resumingRole
+        && !isAcademicArchivePending(started)) {
+        // A scrolled lobby must not hide the restored player's attributes.
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
     if ((actionId === "set-linear-event-blocking" || actionId === "set-event-intro-skipping")
       && window.matchMedia("(hover: none)").matches) {
@@ -1604,6 +1650,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       void roleLevelStats.syncAccount(account);
     }
     const before = previousConferenceState;
+    paperFeedback.record(before, state);
     previousConferenceState = state;
     const wasDisqualified = previousRunDisqualified;
     const debugUsed = store.isCurrentRunDisqualified();
@@ -2364,6 +2411,15 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
         resetEffectSourceUi();
       } else {
         showEffectSource(effectChip);
+      }
+      return;
+    }
+
+    if (target.closest("button[data-ui-locate-blocking]")) {
+      const next = getFirstBlockingTodo(store.getState());
+      if (next) {
+        activePendingPage = next.page;
+        openEventContent(next.eventId, true);
       }
       return;
     }

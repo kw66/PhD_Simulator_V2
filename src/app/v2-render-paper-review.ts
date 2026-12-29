@@ -6,6 +6,7 @@ import { getAcademicCalendarMonth, getAcademicCalendarYear } from "../core/v2-ca
 import { getConferenceGlobalStats, type ConferenceStatsMeanKey } from "./v2-conference-stats";
 import { getJournalGlobalStats } from "./v2-journal-stats";
 import { renderPaperTerm } from "./v2-paper-terms";
+import "../styles/review-letter.css";
 
 function escapeHtml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -37,6 +38,27 @@ const RESULT_COLUMNS: Array<{ key: ConferenceStatsMeanKey; tone: string }> = [
   { key: "Best Paper", tone: "best" },
 ];
 
+function renderReviewLetterHead({ kind, paperTitle }: PaperReviewEventPresentation): string {
+  const [page, label] = {
+    overview: [1, "会议概览"],
+    reviewers: [2, "审稿人意见"],
+    decision: [3, "PC 最终决定"],
+  }[kind];
+  return `<header class="review-letter-head" data-review-stage="${kind}">
+    <svg class="review-letter-envelope" viewBox="0 0 40 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M3 14 20 2l17 12v18H3Z" fill="#e5d6ad"/>
+      <g class="review-letter-sheet">
+        <path d="M8 26V6h24v20" fill="#fffef7"/>
+        <path d="M13 11h14M13 15h10" stroke="#578074"/>
+      </g>
+      <path d="M3 14 20 25 37 14v18H3Z" fill="#fff6dc"/>
+      <path d="M3 32 17 22h6l14 10" fill="#f8eac6"/>
+    </svg>
+    <h2 class="review-letter-title">${escapeHtml(paperTitle)}</h2>
+    <div class="review-letter-page"><span>${label}</span><small>${page} / 3</small></div>
+  </header>`;
+}
+
 function renderOverview(presentation: Extract<PaperReviewEventPresentation, { kind: "overview" }>): string {
   const stats = getConferenceGlobalStats(presentation.conferenceName, presentation.conferenceYear, presentation.target).data;
   const show = (value: number | null | undefined): string => value == null ? "−" : formatMoney(value);
@@ -44,6 +66,7 @@ function renderOverview(presentation: Extract<PaperReviewEventPresentation, { ki
     ? `${(count / stats.submissions * 100).toFixed(1)}%` : "−";
   const acceptedRate = rate(stats?.accepted);
   return `<section class="paper-review-event is-overview" data-conference-stats-name="${escapeHtml(presentation.conferenceName)}" data-conference-stats-year="${presentation.conferenceYear}" data-conference-stats-target="${presentation.target}">
+    ${renderReviewLetterHead(presentation)}
     <header class="paper-review-conference-hero is-grade-${presentation.target.toLowerCase()}"><div class="paper-review-conference-title"><span class="paper-review-conference-grade">${presentation.target} 类会议</span><h2>${escapeHtml(presentation.conferenceName)}${presentation.conferenceYear}</h2></div><p class="paper-review-conference-fullname">${escapeHtml(presentation.conferenceFullName)}</p></header>
     <div class="paper-review-global-totals"><div><span>影响力</span><b>×${presentation.venueInfluence.toFixed(2)}</b></div><div><span>投稿数</span><b>${stats ? stats.submissions.toLocaleString("zh-CN") : "−"}</b></div><div><span>录用数</span><b>${stats ? stats.accepted.toLocaleString("zh-CN") : "−"}</b></div><div><span>录用率</span><b>${acceptedRate}</b></div></div>
     <section class="paper-review-distribution" aria-label="会议评审统计"><h3>本届结果分布 ${stats ? "" : '<span class="paper-review-distribution-status">统计暂未同步</span>'}</h3><div class="paper-review-distribution-grid">${RESULT_COLUMNS.map((column) => {
@@ -64,7 +87,8 @@ function renderReviewers(presentation: Extract<PaperReviewEventPresentation, { k
     return `<div class="paper-review-score-item is-${field} ${change < 0 ? "is-decayed" : change > 0 ? "is-gained" : "is-steady"}"><span>${label}</span><strong>${formatMoney(submitted)} <i aria-hidden="true">→</i> ${formatMoney(reviewed)}</strong><small>${change < 0 ? `衰减 ${formatMoney(-change)}` : change > 0 ? `增加 ${signed(change)}` : "未变化"}</small></div>`;
   });
   return `<section class="paper-review-event is-reviewers">
-    <header class="paper-review-paper-block"><h2>${escapeHtml(presentation.paperTitle)} <span aria-hidden="true">📄</span></h2><p>投稿分 → 审稿时${presentation.reviewDurationMonths ? ` · 送审 ${presentation.reviewDurationMonths} 月` : ""}</p><div class="paper-review-score-grid" aria-label="送审期间四项分数变化">${scores.join("")}</div></header>
+    ${renderReviewLetterHead(presentation)}
+    <section class="paper-review-paper-block"><p>投稿分 → 审稿时${presentation.reviewDurationMonths ? ` · 送审 ${presentation.reviewDurationMonths} 月` : ""}</p><div class="paper-review-score-grid" aria-label="送审期间四项分数变化">${scores.join("")}</div></section>
     <div class="paper-reviewer-grid">${presentation.reports.map((report, index) => {
       const label = renderPaperTerm(report.decision);
       const improvement = improvementText(report);
@@ -113,6 +137,7 @@ export function renderPaperReviewEvent(
   const award = renderPaperTerm(presentation.acceptType ?? "Poster");
   const assessment = pcAssessment(presentation);
   return `<section class="paper-review-event is-decision ${presentation.accepted ? "is-accepted" : "is-rejected"}">
+    ${renderReviewLetterHead(presentation)}
     <section class="paper-review-pc"><h3>${renderPaperTerm("PC Meta Review")} <span aria-hidden="true">📝</span></h3><p>${assessment.votes}</p><p class="paper-review-pc-comment">${assessment.comment}</p><dl class="paper-review-pc-summary"><div><dt>总审稿分</dt><dd>${signed(presentation.totalReviewScore)}</dd></div>${presentation.borderlineChance === null ? "" : `<div><dt>${renderPaperTerm("Borderline")} 录用概率</dt><dd>${(presentation.borderlineChance * 100).toFixed(1)}%</dd></div>`}<div><dt>最终决定</dt><dd class="paper-review-pc-verdict">${renderPaperTerm(presentation.accepted ? "Accept" : "Reject")}</dd></div></dl></section>
     <div class="paper-review-decision-head"><span class="paper-review-result-icon" aria-hidden="true">${presentation.accepted ? "🎉" : "😥"}</span><strong>${presentation.accepted ? "恭喜" : "很遗憾"}，${escapeHtml(venue)} 给出了 ${renderPaperTerm(presentation.accepted ? "Accept" : "Reject")}</strong><p>${presentation.accepted ? `录用类型：${award}` : "可根据审稿意见修改后重投其他会议"}</p></div>
     <section class="paper-review-settlement" aria-label="${settled ? "结算记录" : "本次结算"}">${renderSettlement(resultItems.map((item) => `结果：${item}`))}</section>

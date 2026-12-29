@@ -211,6 +211,52 @@ describe("run save controls in the game", () => {
     } finally { await page.close(); }
   }, 30_000);
 
+  it.each([false, true])("resumes at the admission event or the attributes on a short phone (talent allocated: %s)", async allocated => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const base = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
+    const start = page.locator('[data-action="start-game"]');
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const returnToLobby = async () => {
+      await page.evaluate(() => (window as unknown as SaveWindow).saveStore.flushSaves());
+      await page.reload();
+      await page.waitForFunction(() => (window as unknown as SaveWindow).saveStore?.isReady());
+      expect(await start.textContent()).toContain("继续游戏");
+      await start.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      expect(await scrollY()).toBeGreaterThan(0);
+    };
+    try {
+      await page.goto(base);
+      if (allocated) await page.locator('[data-talent-id="first-month-drive"]').tap();
+      await startGameFromLobby(page, true);
+      await returnToLobby();
+      await startGameFromLobby(page, true);
+      const opening = page.locator('[data-event-choice-id="before-grad-school-open-advisor-info"]:visible');
+      await opening.waitFor();
+      await expect.poll(() => opening.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+      expect(await scrollY()).toBeGreaterThan(0);
+      for (const choice of ["open-advisor-info", "confirm", "finish"]) {
+        await page.locator(`[data-event-choice-id="before-grad-school-${choice}"]:visible`).press("Enter");
+      }
+      const runId = await page.evaluate(() => (window as unknown as SaveWindow).saveStore.getCurrentRunId());
+      await returnToLobby();
+      if (!allocated) {
+        const before = await scrollY();
+        await start.tap();
+        await page.locator(".game-confirm-close[data-ui-close-talent-reminder]").tap();
+        expect(await scrollY()).toBe(before);
+      }
+      await start.tap();
+      const proceed = page.locator("[data-ui-start-without-talents]");
+      expect(await proceed.isVisible()).toBe(!allocated);
+      if (!allocated) await proceed.tap();
+      await page.locator("#new-attr-panel").waitFor();
+      expect(await scrollY()).toBe(0);
+      expect(await page.locator("#new-attr-panel").evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+      expect(await page.evaluate(() => (window as unknown as SaveWindow).saveStore.getCurrentRunId())).toBe(runId);
+    } finally { await page.close(); }
+  }, 30_000);
+
   it("resumes after reload, rewinds through settings from the ending, then settles exactly once", async () => {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     const base = server.resolvedUrls!.local[0]!;

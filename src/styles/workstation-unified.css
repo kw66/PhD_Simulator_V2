@@ -1,3 +1,5 @@
+@import "./workstation-guidance.css";
+
 .workstation-section {
   --workstation-paper: var(--campus-sheet);
   --workstation-muted: #f6f2e7;
@@ -63,7 +65,7 @@
 }
 
 #workstation-section .workstation-main-action-btn:hover:enabled {
-  transform: translateY(-1px);
+  transform: none;
   border-color: var(--action-accent);
   box-shadow: 0 2px var(--action-edge), 0 4px 6px #573f2319;
 }
@@ -269,6 +271,7 @@
 }
 
 .workstation-section .workstation-submit-target > button:hover:enabled {
+  transform: none;
   border-color: var(--venue-accent);
   box-shadow: 0 2px 3px #573f2326;
 }

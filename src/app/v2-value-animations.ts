@@ -48,6 +48,9 @@ export function createValueAnimations(root: HTMLElement): (enabled: boolean) => 
     const motionAllowed = enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     root.querySelectorAll<HTMLElement>("[data-animate-key], [data-animate-bar]").forEach((element) => {
+      // Paper rows have a local, inspectable receipt. Avoid separate flying
+      // copies for the own, collaboration and total cells of every manuscript.
+      if (element.closest("#workstation-section .paper-score-breakdown")) return;
       const bar = element.hasAttribute("data-animate-bar");
       const dimension = bar ? (element.style.width ? "width" : "height") : null;
       const key = `${bar ? "bar" : "number"}:${bar ? element.dataset.animateBar : element.dataset.animateKey}`;
@@ -62,6 +65,8 @@ export function createValueAnimations(root: HTMLElement): (enabled: boolean) => 
     });
     previous = current;
 
+    const overlayOpen = !!root.querySelector('[aria-modal="true"]');
+    let remaining = 3;
     changes.forEach(({ element, delta, before, dimension }) => {
       const direction = delta > 0 ? "increase" : "decrease";
       const className = dimension ? `is-stat-${direction}` : `is-value-${direction}`;
@@ -73,8 +78,14 @@ export function createValueAnimations(root: HTMLElement): (enabled: boolean) => 
           [{ [dimension]: `${before}%` }, { [dimension]: element.style[dimension] }],
           { duration: 650, easing: "ease-out" },
         );
-      } else {
+      } else if (remaining && !overlayOpen && !element.closest(".new-player-action-points, .workstation-action-points")) {
         const bounds = element.getBoundingClientRect();
+        if (bounds.top < 25 || bounds.top >= window.innerHeight ||
+            bounds.right <= 0 || bounds.left >= window.innerWidth) {
+          element.classList.remove(className);
+          return;
+        }
+        remaining--;
         floatingChange = document.createElement("span");
         floatingChange.className = `stat-floating-change panel-floating-change is-${direction}`;
         floatingChange.setAttribute("aria-hidden", "true");

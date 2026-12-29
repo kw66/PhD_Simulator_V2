@@ -10354,7 +10354,7 @@ button[data-card-icon-action]:focus-visible {
 }
 
 .event-content-buttons .event-choice-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: none;
   border-color: rgba(146, 105, 37, 0.62);
   background: rgba(233, 215, 169, 0.28);
   box-shadow: 0 2px 0 rgba(146, 105, 37, 0.2);

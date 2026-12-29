@@ -80,6 +80,156 @@ describe("workstation visual layout through real bootstrap", () => {
     await settleLayout(page);
   }
 
+  it("shows actual changes on the acted-on card, with no duplicated or off-screen score popups", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+      await openWorkstation(page);
+      const first = page.locator("#workstation-section .paper-card-filled").first();
+      const experiment = page.locator(".workstation-paper-action-btn.is-experiment");
+      await page.evaluate(() => {
+        const store = (window as WorkstationWindow).workstationVisualStore;
+        const state = store.getState();
+        const paper = state.papers[0]!;
+        paper.collaborationScores = { idea: 0, experiment: 10, writing: 0 };
+        state.advisorProgressState.funding = 2;
+        store.dispatch("set-date-display-mode", { dateDisplayMode: "academic" });
+      });
+      const before = await experiment.boundingBox();
+      await experiment.tap();
+      const receipt = first.locator(".paper-score-receipt");
+      await receipt.waitFor();
+      const changed = await page.evaluate(() => {
+        const state = (window as WorkstationWindow).workstationVisualStore.getState();
+        return [state.papers[0]!.experiment, state.actionState.used, state.player.money];
+      });
+      expect(changed).toEqual([46, 1, 99]);
+      expect(await receipt.innerText()).toContain("+1");
+      expect(await first.locator(".paper-score-up").count()).toBe(2);
+      expect(await first.locator(".paper-collaboration-score-strip .paper-score-up").count()).toBe(0);
+      expect((await experiment.boundingBox())?.y).toBe(before?.y);
+      await receipt.tap();
+      const tip = page.locator("#relationship-tooltip");
+      expect(await tip.innerText()).toContain("自身 35 → 36，协作 10 不变");
+      expect(await tip.innerText()).toContain("导师经费 2　自付 1 金币");
+      await page.keyboard.press("Escape");
+      expect(await tip.isHidden()).toBe(true);
+      await page.locator('[data-ui-play-tab="events"]').click();
+      await page.locator('[data-ui-play-tab="workstation"]').click();
+      expect(await first.locator(".paper-score-receipt").count()).toBe(1);
+      expect(await page.evaluate(() => (window as WorkstationWindow).workstationVisualStore.getState().actionState.used)).toBe(1);
+    } finally { await page.close(); }
+  }, 30_000);
+
+  it("folds only locked slots on touch, leaves creation free and distinguishes full review slots", async () => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+    try {
+      await openWorkstation(page);
+      const before = await page.evaluate(() => {
+        const store = (window as WorkstationWindow).workstationVisualStore;
+        const state = store.getState();
+        Object.assign(state, { papers: [], selectedPaperId: null, paperSlotsUnlocked: 1 });
+        state.player.research = 2;
+        store.dispatch("set-date-display-mode", { dateDisplayMode: "academic" });
+        return [state.actionState.used, state.player.san, state.player.money];
+      });
+      const locks = page.locator(".workstation-locks");
+      const cards = page.locator("#workstation-paper-grid .paper-slot-card:visible");
+      expect(await cards.count()).toBe(1);
+      expect(await locks.locator("li:visible").count()).toBe(0);
+      await locks.locator("summary").tap();
+      expect(await locks.locator("li:visible strong").allTextContents()).toEqual(["科研达到 6 · 入门", "科研达到 12 · 熟练", "科研达到 18 · 大佬"]);
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      expect(await locks.isHidden()).toBe(true);
+      expect(await cards.count()).toBe(4);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('[data-action="create-paper"]').tap();
+      expect(await page.evaluate(() => {
+        const state = (window as WorkstationWindow).workstationVisualStore.getState();
+        return [state.actionState.used, state.player.san, state.player.money];
+      })).toEqual(before);
+      const reasons = page.locator(".workstation-paper-action-btn .workstation-action-reason");
+      expect(await reasons.allTextContents()).toEqual(["先想idea", "先做实验"]);
+      expect(await page.locator(".workstation-paper-action-btn.is-experiment .btn-effect").innerText()).toContain("SAN");
+      await page.evaluate(() => {
+        const store = (window as WorkstationWindow).workstationVisualStore;
+        Object.assign(store.getState().papers[0]!, { idea: 19, experiment: 19, writing: 19 });
+        store.dispatch("set-date-display-mode", { dateDisplayMode: "calendar" });
+      });
+      await page.locator('[data-action="submit-paper"][data-paper-target="B"]').tap();
+      expect(await reasons.allTextContents()).toEqual(Array(3).fill("均在审稿"));
+      expect(await page.locator('[data-action="create-paper"]').count()).toBe(0);
+      await page.evaluate(() => {
+        const store = (window as WorkstationWindow).workstationVisualStore;
+        store.getState().player.research = 6;
+        Object.assign(store.getState().papers[0]!, { idea: 17, experiment: 17, writing: 17 });
+        store.dispatch("set-date-display-mode", { dateDisplayMode: "academic" });
+      });
+      expect(await reasons.allTextContents()).toEqual(Array(3).fill("先新建"));
+      expect(await page.locator('[data-action="create-paper"]').isVisible()).toBe(true);
+      const scores = await page.locator(".workstation-review-scores").innerText();
+      expect(scores).toContain("评审采用送审稿 57 分");
+      expect(scores).toContain("当前稿 51 分");
+    } finally { await page.close(); }
+  }, 30_000);
+
+  it("does not submit the next draft on a double press, and keeps a conference inquiry open on redraw", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    try {
+      await openWorkstation(page);
+      const conference = page.locator(".workstation-conferences");
+      await conference.locator("summary").click();
+      await page.evaluate(() => {
+        const store = (window as WorkstationWindow).workstationVisualStore;
+        store.dispatch("set-date-display-mode", { dateDisplayMode: "academic" });
+      });
+      expect(await conference.locator("tbody tr:visible").count()).toBe(3);
+      await conference.locator("summary").click();
+      const button = page.locator('[data-action="submit-paper"][data-paper-target="B"]');
+      await button.dblclick();
+      expect(await page.evaluate(() =>
+        (window as WorkstationWindow).workstationVisualStore.getState().papers.map(paper => paper.status),
+      )).toEqual(["reviewing", "draft", "draft", "draft"]);
+      expect(await button.getAttribute("data-paper-id")).toBe("visual-paper-1");
+      await button.press("Enter");
+      expect(await page.evaluate(() =>
+        (window as WorkstationWindow).workstationVisualStore.getState().papers.map(paper => paper.status),
+      )).toEqual(["reviewing", "reviewing", "draft", "draft"]);
+    } finally { await page.close(); }
+  }, 30_000);
+
+  it("checks the selected draft and late reply date without submitting or moving the real submit buttons", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+    try {
+      await openWorkstation(page);
+      const conference = page.locator(".workstation-conferences");
+      const target = page.locator('[data-action="submit-paper"][data-paper-target="A"]');
+      await page.locator('[data-ui-select-workstation-paper="visual-paper-1"]').tap();
+      expect(await page.locator(".workstation-active-paper").innerText()).toContain("#2");
+      expect(await target.getAttribute("data-paper-id")).toBe("visual-paper-1");
+      for (const month of [7, 8, 10]) {
+        await page.evaluate(month => {
+          const store = (window as WorkstationWindow).workstationVisualStore;
+          Object.assign(store.getState(), { year: 3, month, totalMonths: 24 + month });
+          store.dispatch("set-date-display-mode", { dateDisplayMode: month === 8 ? "calendar" : "academic" });
+        }, month);
+        expect(await conference.locator("summary").innerText()).toContain(`2026年${month - 1}月回信`);
+        expect(await conference.locator(".workstation-late-reply").isVisible()).toBe(month > 7);
+      }
+      const position = () => target.evaluate(button => button.getBoundingClientRect().top - button.closest("#workstation-section")!.getBoundingClientRect().top);
+      const before = await position();
+      await conference.locator("summary").tap();
+      expect(await conference.locator("tbody tr:visible").count()).toBe(3);
+      expect(await conference.locator(".workstation-conference-selection").textContent()).toContain(titles[1]);
+      expect(await conference.locator('button, [data-action]').count()).toBe(0);
+      expect(await position()).toBeCloseTo(before, 0);
+      expect(await page.evaluate(() => (window as WorkstationWindow).workstationVisualStore.getState().papers.every(paper => paper.status === "draft"))).toBe(true);
+      await conference.locator("summary").tap();
+      await target.tap();
+      expect(await page.evaluate(() => (window as WorkstationWindow).workstationVisualStore.getState().papers
+        .filter(paper => paper.status === "reviewing").map(paper => paper.id))).toEqual(["visual-paper-1"]);
+    } finally { await page.close(); }
+  }, 30_000);
+
   it.each([1920, 390])("keeps desktop paper slots equal-height and mobile empty slots compact at %ipx", async width => {
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 1080 }, reducedMotion: "reduce" });
     try {

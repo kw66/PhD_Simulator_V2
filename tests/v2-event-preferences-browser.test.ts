@@ -121,6 +121,17 @@ describe("event preferences and compact mobile agenda", () => {
         expect(positions.actionRight).toBeLessThanOrEqual(positions.moneyLeft);
         expect(positions.border).toBe("0px");
       }
+      const shortcut = page.locator("[data-ui-locate-blocking]");
+      const queue = () => page.evaluate(() => (window as unknown as TestWindow).eventPreferencesStore.getState().eventQueue);
+      const before = await queue();
+      expect(await page.locator('[data-action="next-month"]').isDisabled()).toBe(true);
+      expect(await shortcut.textContent()).toBe("先办 2 件");
+      await (touch ? shortcut.tap() : shortcut.press("Enter"));
+      expect(await page.locator("#event-content-body").textContent()).toContain("这是第一幕");
+      expect(await page.locator('[data-ui-open-event-id="branch"]').getAttribute("aria-current")).toBe("true");
+      expect(await page.locator(".event-scene-tab:focus").count()).toBe(1);
+      expect(await queue()).toEqual(before);
+      await page.locator('[data-ui-close-event-content]').click();
       await page.locator('[data-ui-open-event-id="branch"]').click();
       expect(await page.locator("#event-content-body").textContent()).toContain("这是第二幕");
       if (touch) {
@@ -139,6 +150,7 @@ describe("event preferences and compact mobile agenda", () => {
       expect(await page.locator("#event-content-body").textContent()).toContain("这是第一幕");
       await page.locator('[data-ui-close-event-content]').click();
       await (touch ? linearToggle.tap() : linearToggle.click());
+      expect(await shortcut.textContent()).toBe("先办 1 件");
       expect(await linearToggle.getAttribute("aria-pressed")).toBe("true");
       expect(await introToggle.getAttribute("aria-pressed")).toBe("true");
       await (touch ? introToggle.tap() : introToggle.click());

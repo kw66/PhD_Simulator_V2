@@ -76,7 +76,7 @@ import {
 } from "../core/v2-publication-rules";
 import { getPaperCitationMultiplier, getPaperConferencePromotionMultiplier } from "../core/v2-publication-system";
 import { getPublicationTalentChecklist } from "../core/v2-publication-talent";
-import { getAvailablePaperSlotCount, getPaperDecayReduction, getPaperSubmissionFailure, getWorkstationPaperSlotMap } from "../core/v2-paper-rules";
+import { getAvailablePaperSlotCount, getPaperDecayReduction, getPaperSubmissionFailure, getWorkstationPaperSlotMap, PAPER_REVIEW_MONTHS } from "../core/v2-paper-rules";
 import { getPaperScoreBreakdown, getRoleCollaborationScore } from "../core/v2-paper-collaboration";
 import { getAvailablePaperTopics, getPaperHeatTier } from "../core/v2-paper-topics";
 import {
@@ -507,22 +507,36 @@ function renderAttrItem(
   `;
 }
 
-function renderEffectItems(items: EffectBucketItem[]): string {
+function renderEffectItems(items: EffectBucketItem[], compact?: "single" | "month"): string {
   if (items.length === 0) {
     return "";
   }
 
-  return items
+  // Desktop keeps the original list and order. Phone rails keep one row,
+  // prioritising reading and the two month-start resources over other items.
+  const pinned = compact === "single"
+    ? [items.find(item => item.id.startsWith("next-action:action:idea:bonus-")) ?? items[0]]
+    : items.filter(item => item.id === "next-month-san" || item.id === "next-month-money");
+  const overflow = compact && items.length > pinned.length;
+  const chips = items
     .map((item) => `
       <button
         type="button"
         class="effect-chip is-${item.category ?? inferEffectCategory(item.id, item.label)}${item.isDebuff ? " is-debuff" : ""}"
         data-effect-id="${escapeHtml(item.id)}"
+        ${overflow && !pinned.includes(item) ? 'data-effect-secondary' : ""}
         data-effect-sources="${escapeHtml(JSON.stringify(item.sources))}"
+        aria-controls="new-effect-source-box"
         aria-pressed="false"
       >${escapeHtml(item.label)}</button>
     `)
     .join("");
+  if (!overflow) return chips;
+  const lines = items.map(item => [item.label, ...item.sources].join("\n"));
+  return `${chips}<button type="button" class="effect-chip effect-more"
+    data-effect-id="all-${compact}" data-effect-sources="${escapeHtml(JSON.stringify(lines))}"
+    aria-controls="new-effect-source-box" aria-pressed="false"
+    aria-label="查看全部${items.length}项${compact === "single" ? "下次效果" : "下个月初效果"}">全部 ${items.length} ›</button>`;
 }
 
 function buildNextMonthEffectItems(state: GameState): EffectBucketItem[] {
@@ -820,16 +834,17 @@ function renderLeftRail(state: GameState): string {
           </div>
           <div class="new-effect-section" id="new-effect-section-single">
             <div class="new-effect-subtitle">下次效果</div>
-            <div class="new-effect-list" id="new-single-effect-list">${renderEffectItems(effectBuckets.single)}</div>
+            <div class="new-effect-list" id="new-single-effect-list">${renderEffectItems(effectBuckets.single, "single")}</div>
           </div>
           <div class="new-effect-section" id="new-effect-section-next-month">
             <div class="new-effect-subtitle">下个月初</div>
-            <div class="new-effect-list" id="new-next-month-effect-list">${state.phase !== "finished" && state.totalMonths >= state.maxMonths ? '<span class="effect-empty">培养期末，先处理到期事件与转博决定；继续学业后才有下月结算。</span>' : renderEffectItems(effectBuckets.nextMonth)}</div>
+            <div class="new-effect-list" id="new-next-month-effect-list">${state.phase !== "finished" && state.totalMonths >= state.maxMonths ? '<span class="effect-empty">培养期末，先处理到期事件与转博决定；继续学业后才有下月结算。</span>' : renderEffectItems(effectBuckets.nextMonth, "month")}</div>
           </div>
         </div>
         <div class="new-effect-section" id="new-effect-section-source">
           <div class="new-effect-subtitle">效果来源</div>
-          <div class="new-effect-source-box" id="new-effect-source-box"></div>
+          <button type="button" class="effect-source-dismiss" aria-label="关闭效果来源">×</button>
+          <div class="new-effect-source-box" id="new-effect-source-box" aria-live="polite"></div>
         </div>
       </div>
     </aside>
@@ -850,7 +865,40 @@ function getEventRootTitle(title: string): string {
 }
 
 
-export function buildFutureTodoPreviewItems(state: GameState): TodoPreviewItem[] {
+function getFutureReviewTitle(paper: Paper): string {
+  const venue = paper.target && paper.submittedMonth != null && paper.submittedYear != null
+    ? getConferenceInfo(paper.submittedMonth, paper.target, paper.submittedYear).name : "论文";
+  return `${venue}结果`;
+}
+
+// Compare the whole agenda, including other pages. Keep the workstation's # number
+// when a manuscript moves from the forecast to any of the three review scenes.
+function getAgendaReviewTitles(state: GameState): Map<string, string> {
+  const titles = new Map<string, string>();
+  for (const event of state.eventQueue) {
+    if (event.paperReviewPresentation) titles.set(event.chainId, getEventRootTitle(event.title));
+  }
+  for (const paper of state.papers) {
+    if (paper.status !== "reviewing" || paper.reviewMonthsLeft <= 0 || paper.reviewMonthsLeft > FUTURE_MONTH_LOOKAHEAD
+      || state.totalMonths + paper.reviewMonthsLeft > state.maxMonths) continue;
+    titles.set(`paper-review-result-${paper.id}`, getFutureReviewTitle(paper));
+  }
+  if (titles.size === new Set(titles.values()).size) return titles;
+
+  const slots = new Map<string, number>([...getWorkstationPaperSlotMap(state.papers)].map(([index, paper]) =>
+    [`paper-review-result-${paper.id}`, index + 1] as const));
+  const entries = [...titles];
+  for (const [chainId, title] of entries) {
+    const group = entries.filter(([, name]) => name === title);
+    if (group.length < 2) continue;
+    const slot = slots.get(chainId);
+    const mark = slot ? `#${slot}` : `第${group.findIndex(([id]) => id === chainId) + 1}封`;
+    titles.set(chainId, `${mark} ${title}`);
+  }
+  return titles;
+}
+
+export function buildFutureTodoPreviewItems(state: GameState, reviewTitles?: ReadonlyMap<string, string>): TodoPreviewItem[] {
   const items: TodoPreviewItem[] = [];
   const reviewingPapers = state.papers.filter((paper) => paper.status === "reviewing" && paper.reviewMonthsLeft > 0);
   const pendingConferenceActivities = (state.conferenceAttendancePlans ?? [])
@@ -884,9 +932,7 @@ export function buildFutureTodoPreviewItems(state: GameState): TodoPreviewItem[]
 
     for (const paper of reviewingPapers) {
       if (paper.reviewMonthsLeft === monthsLater) {
-        const venue = paper.target && paper.submittedMonth != null && paper.submittedYear != null
-          ? getConferenceInfo(paper.submittedMonth, paper.target, paper.submittedYear).name : "论文";
-        addItem({ title: `${venue}结果`, monthsLater });
+        addItem({ title: reviewTitles?.get(`paper-review-result-${paper.id}`) ?? getFutureReviewTitle(paper), monthsLater });
       }
     }
     for (const activity of pendingConferenceActivities) {
@@ -1474,14 +1520,14 @@ function renderPaperTopicMeta(paper: Paper, showTooltip = true, showParticipatio
   `;
 }
 
-function renderPaperTitleWithMeta(state: GameState, paper: Paper, trailingAction = ""): string {
+function renderPaperTitleWithMeta(state: GameState, paper: Paper, slotIndex: number): string {
   return `
-    <div class="paper-title-meta-row${trailingAction ? " has-trailing-action" : ""}">
+    <div class="paper-title-meta-row">
       <div class="paper-title-meta-content">
+        ${state.papers.length > 1 ? `<span class="workstation-paper-number">#${slotIndex + 1}</span>` : ""}
         <strong class="paper-title" title="${escapeHtml(paper.title)}">${escapeHtml(paper.title)}</strong>
         ${renderPaperTopicMeta(paper, true, false, getPaperDecayReduction(state))}
       </div>
-      ${trailingAction}
     </div>
   `;
 }
@@ -1530,6 +1576,11 @@ function renderPaperStats(paper: Paper): string {
   const total = idea.total + experiment.total + writing.total;
   const collaborationScores = [idea.collaboration, experiment.collaboration, writing.collaboration];
   return `
+    ${paper.status === "reviewing" ? `
+      <div class="workstation-review-scores">
+        <span>评审采用送审稿 <strong>${getAcceptedPaperScore(paper)}</strong> 分</span>
+        <span>当前稿 <strong>${total}</strong> 分</span>
+      </div>` : ""}
     <div class="paper-score-breakdown">
       <div class="paper-score-strip" aria-label="自身分：idea ${idea.own}，实验 ${experiment.own}，写作 ${writing.own}，总分 ${total}">
         <span><small>idea</small><strong ${animationNumberAttributes(`paper:${paper.id}:workstation:idea:own`, idea.own)}>${idea.own}</strong></span>
@@ -1589,13 +1640,6 @@ function renderPaperParticipants(state: GameState, paper: Paper): string {
   `;
 }
 
-function getWorkstationPaperByPanelIndex(state: GameState, panelIndex: number): Paper | null {
-  if (panelIndex < 0 || panelIndex >= PAPER_SLOT_RESEARCH_THRESHOLDS.length) {
-    return null;
-  }
-  return getWorkstationPaperSlotMap(state.papers).get(panelIndex) ?? null;
-}
-
 function renderPaperReviewAction(paper: Paper): string {
   if (paper.status === "reviewing") {
     return `<button class="paper-withdraw-btn" data-card-icon-action type="button" title="撤稿" aria-label="撤稿" data-action="withdraw-paper" data-paper-id="${escapeHtml(paper.id)}"><span aria-hidden="true">📥</span></button>`;
@@ -1610,16 +1654,29 @@ function renderPaperPublishedSummary(paper: Paper): string {
   return "";
 }
 
-function getSelectedWorkstationPaper(state: GameState): Paper | null {
+function getWorkstationSelection(state: GameState) {
   const isEditable = (paper: Paper) => paper.status === "draft" || paper.status === "journal-reviewing";
-  return state.papers.find((paper) => paper.id === state.selectedPaperId && isEditable(paper))
+  const paper = state.papers.find((paper) => paper.id === state.selectedPaperId && isEditable(paper))
     ?? state.papers.find(isEditable)
     ?? null;
+  const slots = getWorkstationPaperSlotMap(state.papers);
+  const unlocked = getAvailablePaperSlotCount(state);
+  const openSlots = Array.from({ length: unlocked }, (_, index) => slots.get(index));
+  const index = paper ? openSlots.indexOf(paper) : -1;
+  const noPaperReason = openSlots.includes(undefined) ? "先新建"
+    : openSlots.every(entry => entry?.status === "reviewing") ? "均在审稿" : "暂无可改稿";
+  return { paper, number: index < 0 ? "" : `#${index + 1}`, noPaperReason, slots, unlocked };
+}
+
+type WorkstationSelection = ReturnType<typeof getWorkstationSelection>;
+
+function renderWorkstationRequirement(reason: string): string {
+  return reason ? `<span class="workstation-action-reason">${escapeHtml(reason)}</span>` : "";
 }
 
 function renderWorkstationPaperResearchActions(
   state: GameState,
-  paper: Paper | null,
+  { paper, noPaperReason }: WorkstationSelection,
 ): string {
   const actionDefinitions: Array<{ type: PaperActionType; label: string; icon: string }> = [
     { type: "idea", label: "想idea", icon: "💡" },
@@ -1635,24 +1692,20 @@ function renderWorkstationPaperResearchActions(
       ? getResearchExperimentCostBreakdown(state)
       : { total: 0, advisorFunding: 0, playerMoney: 0 };
     const payment = quoteSanPayment(consumeActiveOperation({ ...state, player: { ...state.player, money: state.player.money - experimentCost.playerMoney } }, type), preview.sanCost);
-    const enabled = prerequisiteMet && preview.allowed && payment.allowed
-      && state.player.money >= experimentCost.playerMoney;
-    const disabledReason = paper === null
-      ? "请先新建一篇论文"
-      : !prerequisiteMet
-        ? type === "experiment" ? "先想出 idea" : "先完成实验"
-        : !preview.allowed
-          ? "行动点和 AI行动均不可用"
-          : !payment.allowed ? `需要 ${preview.sanCost} SAN`
-            : type === "experiment" && state.player.money < experimentCost.playerMoney ? `金币不足，需自付 ${formatMoney(experimentCost.playerMoney)}` : "";
+    const [shortReason, disabledReason = shortReason] = !paper ? [noPaperReason]
+      : !prerequisiteMet ? [type === "experiment" ? "先想idea" : "先做实验"]
+        : !preview.allowed ? ["行动用完", "本月没有可用行动"]
+          : state.player.money < experimentCost.playerMoney ? ["金币不足", `金币不足，需自付 ${formatMoney(experimentCost.playerMoney)}`]
+            : !payment.allowed ? ["SAN 不足", `需要 ${preview.sanCost} SAN`] : [""];
+    const enabled = !shortReason;
     const aiClass = preview.usesAiResearchBonus ? " is-ai-bonus" : "";
     const prerequisiteClass = paper !== null && !prerequisiteMet ? " is-prerequisite-locked" : "";
     // The button shows only the player's own coins; advisor funding stays in
     // the tooltip. A fully covered experiment shows no coin cost, not "金币-0".
     const moneyText = type === "experiment" && experimentCost.playerMoney > 0
-      ? ` · 金币-${formatMoney(experimentCost.playerMoney)}`
+      ? ` · <span class="workstation-expense">${payment.moneyCost ? "实验" : ""}金币-${formatMoney(experimentCost.playerMoney)}</span>`
       : "";
-    const effectText = `${renderSanPayment(payment, getActiveOperationAllowance(state, type).usesTalentAction ? 1 : 0, paper ? `paper:${paper.id}:action:${type}` : undefined)}${moneyText}${preview.usesAiResearchBonus ? " · AI行动" : ""}`;
+    const effectText = `${renderSanPayment(payment, getActiveOperationAllowance(state, type).usesTalentAction ? 1 : 0, paper ? `paper:${paper.id}:action:${type}` : undefined)}${moneyText}${preview.usesAiResearchBonus ? ' · <span class="workstation-expense">AI行动</span>' : ""}`;
     const fundingHint = experimentCost.total === 0 ? "实验费用已减至0"
       : `${experimentCost.advisorFunding > 0 ? `消耗${formatMoney(experimentCost.advisorFunding)}导师经费` : ""}${experimentCost.playerMoney > 0 ? `${experimentCost.advisorFunding > 0 ? "，差额" : ""}自付${formatMoney(experimentCost.playerMoney)}金币` : ""}`;
     const experimentHint = [fundingHint, enabled ? "" : disabledReason].filter(Boolean).join("\n");
@@ -1668,6 +1721,7 @@ function renderWorkstationPaperResearchActions(
         <span class="workstation-action-main">
           <span class="workstation-action-icon" aria-hidden="true">${prerequisiteClass ? "🔒" : icon}</span>
           <span class="btn-desc">${label}</span>
+          ${renderWorkstationRequirement(shortReason)}
         </span>
         <span class="btn-effect">${effectText}</span>
       </button>
@@ -1676,14 +1730,25 @@ function renderWorkstationPaperResearchActions(
   return actionButtons;
 }
 
+function getConferenceReplyDate(state: GameState): string {
+  // The playable calendar clamps the last year to June. A late submission
+  // still needs its actual projected reply date, even past that cutoff.
+  const month = state.month - 1 + PAPER_REVIEW_MONTHS;
+  return formatGameDate(state.year + Math.floor(month / 12), month % 12 + 1, "calendar");
+}
+
 function renderWorkstationPaperActions(
   state: GameState,
-  paper: Paper | null,
+  { paper, number, noPaperReason }: WorkstationSelection,
 ): string {
   const targetLabel = paper ? "当前论文" : "论文操作";
   const targetTitle = paper ? paper.title : "尚无草稿";
-  const submitFailure = paper ? getPaperSubmissionFailure(paper, "C") : "请先新建一篇论文";
-  const canSubmit = paper !== null && submitFailure === null;
+  const canSubmit = getPaperSubmissionFailure(paper, "C") === null;
+  const status = !paper ? noPaperReason
+    : paper.status === "journal-reviewing" ? "已投期刊"
+      : paper.idea <= 0 ? "先想 idea" : paper.experiment <= 0 ? "先做实验"
+        : paper.writing <= 0 ? "先写论文" : `${getPaperTotalScore(paper)} 分`;
+  const late = state.totalMonths + PAPER_REVIEW_MONTHS > state.maxMonths;
   const conferenceOptions = (["A", "B", "C"] as const).map((target) => {
     const conference = getConferenceInfo(state.month, target, state.year);
     const location = getConferenceLocation(state.month, target, state.year, state.conferenceLocationSeed);
@@ -1729,6 +1794,8 @@ function renderWorkstationPaperActions(
       ? `data-action="submit-journal-paper" data-paper-id="${escapeHtml(paper.id)}" data-journal-target="${id}"`
       : "disabled aria-disabled=\"true\"";
     const isRevision = paper?.status === "journal-reviewing" && paper.journalTarget === id;
+    const shortfall = paper && (isRevision || canSubmit)
+      ? (isRevision ? journal.acceptanceScore : journal.submissionScore) - getJournalScore(paper) : 0;
     const hint = `送审分 ${journal.submissionScore}\n达标分 ${journal.acceptanceScore}\n${isRevision
       ? journalFailure ?? "点击确认发表，也可继续提升分数"
       : "点击送审，达标后再次点击发表"}`;
@@ -1736,18 +1803,43 @@ function renderWorkstationPaperActions(
       <div class="workstation-submit-target is-${id}" data-card-tooltip data-tooltip="${escapeHtml(hint)}" tabindex="0" aria-label="${escapeHtml(`${name}：${hint}`)}">
         <button class="paper-journal-btn is-${id}" type="button" aria-label="${isRevision ? "发表" : "投稿"} ${name}" ${journalAttributes}>
           <strong class="paper-submit-destination">${name}</strong>
+          ${shortfall > 0 ? `<small class="workstation-journal-gap">差 ${shortfall} 分</small>`
+            : isRevision && !journalFailure ? '<small class="workstation-journal-gap">点击发表</small>' : ""}
         </button>
       </div>
     `;
   }).join("");
   return `
-    <div class="workstation-paper-toolbar" data-paper-selected="${paper ? "true" : "false"}"
+    <div class="workstation-paper-toolbar" data-paper-selected="${paper ? "true" : "false"}" data-selected-paper-id="${escapeHtml(paper?.id ?? "")}"
       aria-label="${escapeHtml(paper ? `${targetLabel}：${targetTitle}` : "论文操作")}">
       <div class="workstation-submit-target-grid" role="group" aria-label="选择投稿类别和期刊入口">
         <div class="workstation-submit-heading" aria-hidden="true">投稿</div>
         ${conferenceTargets}
         ${journalTargets}
       </div>
+      <details class="workstation-conferences">
+        <summary>
+          <span class="workstation-conference-context">
+            <strong>${number ? `${number} · ` : ""}${status}</strong>
+            <span>本月投稿，${getConferenceReplyDate(state)}回信</span>
+            ${late ? '<span class="workstation-late-reply">超出当前培养期</span>' : ""}
+          </span>
+          <span class="workstation-more">查看会议</span>
+        </summary>
+        <div class="workstation-conference-list">
+          <div class="workstation-conference-selection">${paper
+            ? `<strong>当前稿 ${number} · ${getPaperTotalScore(paper)} 分</strong> ${escapeHtml(paper.title)}`
+            : `<strong>暂无可选稿件</strong> · ${noPaperReason}`}</div>
+          <table aria-label="本月会议">
+            <thead><tr><th>会议</th><th>地点</th><th>影响力</th><th>参考分</th></tr></thead>
+            <tbody>${conferenceOptions.map(({ target, displayName, conference, locationText, influenceText, referenceScore }) => `
+              <tr><th scope="row">${target} · ${escapeHtml(displayName)} ${conference.year}</th>
+                <td>${escapeHtml(locationText)}</td><td>${influenceText}</td><td>${referenceScore}</td></tr>`).join("")}
+            </tbody>
+          </table>
+          <p>本月投稿，${PAPER_REVIEW_MONTHS} 个月后回信。参考分是三项均衡时录用概率约为 50% 的分数。</p>
+        </div>
+      </details>
     </div>
   `;
 }
@@ -1781,44 +1873,36 @@ function renderLockedWorkstationSlot(slotIndex: number): string {
   `;
 }
 
-function renderEmptyWorkstationSlot(state: GameState, slotIndex: number): string {
-  const preEnrollment = isGameplayModuleLocked(state);
-  const canCreate = !preEnrollment && getWorkstationPaperByPanelIndex(state, slotIndex) === null;
+function renderEmptyWorkstationSlot(slotIndex: number): string {
   return `
     <article class="paper-card paper-slot-card paper-card-empty paper-slot-compact" data-paper-slot-index="${slotIndex}">
       <div class="paper-card-header paper-empty-card-header">
         <span class="paper-empty-slot-label">论文卡片 ${slotIndex + 1}</span>
-        <span class="paper-empty-slot-state">可创建</span>
+        <span class="paper-empty-slot-state">新建不耗行动点</span>
       </div>
       <div class="paper-empty-body">
         <button
           class="paper-action-btn is-primary paper-empty-create-btn"
           type="button"
-          ${canCreate
-            ? `data-action="create-paper" data-paper-slot-index="${slotIndex}"`
-            : `disabled aria-disabled="true"`}
+          data-action="create-paper" data-paper-slot-index="${slotIndex}"
         ><span aria-hidden="true">＋</span> 新建论文</button>
       </div>
     </article>
   `;
 }
 
-function renderWorkstationPaperCard(state: GameState, panelIndex: number): string {
-  if (panelIndex < 0 || panelIndex >= PAPER_SLOT_RESEARCH_THRESHOLDS.length) {
-    return renderEmptyWorkstationSlot(state, 0);
-  }
-
-  if (panelIndex >= getAvailablePaperSlotCount(state)) {
+function renderWorkstationPaperCard(state: GameState, panelIndex: number, selection: WorkstationSelection): string {
+  if (panelIndex >= selection.unlocked) {
     return renderLockedWorkstationSlot(panelIndex);
   }
 
-  const selectedPaper = getWorkstationPaperByPanelIndex(state, panelIndex);
+  const selectedPaper = selection.slots.get(panelIndex);
   if (!selectedPaper) {
-    return renderEmptyWorkstationSlot(state, panelIndex);
+    return renderEmptyWorkstationSlot(panelIndex);
   }
 
+  const selected = selectedPaper.id === selection.paper?.id;
   if (selectedPaper.status === "draft") {
-    const selected = selectedPaper.id === getSelectedWorkstationPaper(state)?.id;
     return `
       <article
         class="paper-card paper-slot-card paper-card-filled paper-card-selectable is-draft${selected ? " is-selected" : ""}${getPaperDisplayStatus(selectedPaper) === "ready" ? " is-ready" : ""}"
@@ -1834,7 +1918,7 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
             </div>
             ${renderPaperDraftActions(state, selectedPaper)}
           </div>
-          ${renderPaperTitleWithMeta(state, selectedPaper)}
+          ${renderPaperTitleWithMeta(state, selectedPaper, panelIndex)}
           ${renderPaperStats(selectedPaper)}
         </div>
       </article>
@@ -1842,12 +1926,11 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
   }
 
   if (selectedPaper.status === "journal-reviewing") {
-    const selected = selectedPaper.id === getSelectedWorkstationPaper(state)?.id;
     return `
       <article class="paper-card paper-slot-card paper-card-filled paper-card-selectable is-journal-reviewing${selected ? " is-selected" : ""}" data-paper-id="${escapeHtml(selectedPaper.id)}" data-paper-slot-index="${panelIndex}">
         <div class="paper-card-selection-content" data-ui-select-workstation-paper="${escapeHtml(selectedPaper.id)}">
           ${renderPaperJournalHeader(state, selectedPaper, selected)}
-          ${renderPaperTitleWithMeta(state, selectedPaper)}
+          ${renderPaperTitleWithMeta(state, selectedPaper, panelIndex)}
           ${renderPaperStats(selectedPaper)}
         </div>
       </article>
@@ -1859,22 +1942,37 @@ function renderWorkstationPaperCard(state: GameState, panelIndex: number): strin
       ${selectedPaper.status === "reviewing"
         ? renderPaperReviewHeader(state, selectedPaper)
         : `<div class="paper-card-header"><div class="paper-card-header-main"><span class="paper-card-status is-${selectedPaper.status}">${getPaperStatusBadgeText(selectedPaper)}</span>${renderPaperParticipants(state, selectedPaper)}</div></div>`}
-      ${renderPaperTitleWithMeta(state, selectedPaper)}
+      ${renderPaperTitleWithMeta(state, selectedPaper, panelIndex)}
       ${renderPaperStats(selectedPaper)}
       ${renderPaperPublishedSummary(selectedPaper)}
     </article>
   `;
 }
 
-function renderWorkstationPaperCards(state: GameState): string {
-  return PAPER_SLOT_RESEARCH_THRESHOLDS
-    .map((_threshold, panelIndex) => renderWorkstationPaperCard(state, panelIndex))
+function renderWorkstationPaperCards(state: GameState, selection: WorkstationSelection): string {
+  const cards = PAPER_SLOT_RESEARCH_THRESHOLDS
+    .map((_threshold, panelIndex) => renderWorkstationPaperCard(state, panelIndex, selection))
     .join("");
+  const locked = PAPER_SLOT_RESEARCH_THRESHOLDS.slice(selection.unlocked);
+  if (!locked.length) return cards;
+  return `${cards}
+    <details class="workstation-locks">
+      <summary>
+        <span>未解锁 ${locked.length} 张 · 下一张需科研 ${locked[0]}</span>
+        <span class="workstation-more">查看门槛</span>
+      </summary>
+      <ul>${locked.map((threshold, offset) => `
+        <li><span>论文卡片 ${selection.unlocked + offset + 1}</span>
+          <strong>科研达到 ${threshold} · ${getAttrTierName("research", threshold)}</strong></li>`).join("")}
+      </ul>
+    </details>`;
 }
 
 function renderEnhancedWorkstationSection(state: GameState): string {
   const preEnrollment = isGameplayModuleLocked(state);
-  const selectedPaper = getSelectedWorkstationPaper(state);
+  const selection = getWorkstationSelection(state);
+  const selectedPaper = selection.paper;
+  const selectedId = escapeHtml(selectedPaper?.id ?? "");
   const readPreview = previewReadPaperAction(state);
   const readDisabledText = readPreview.blockedReason === "action-limit"
     ? "本月行动次数已用尽"
@@ -1901,13 +1999,14 @@ function renderEnhancedWorkstationSection(state: GameState): string {
 
   const html = `
     <div class="right-section workstation-section" id="workstation-section">
-      <div class="workstation-action-toolbar" ${preEnrollment ? "hidden" : ""}>
+      <div class="workstation-action-toolbar" data-selected-paper-id="${selectedId}" ${preEnrollment ? "hidden" : ""}>
       <div class="workstation-main-row">
           <div class="workstation-main-actions" id="workstation-main-actions">
             <button class="compact-action-btn workstation-main-action-btn is-read" type="button" ${readActionAttributes}>
               <span class="workstation-action-main">
                 <span class="workstation-action-icon" aria-hidden="true">📚</span>
                 <span class="btn-desc">看论文${readPreview.readCount > 1 ? ` ×${renderAnimatedNumber("workstation:read:count", readPreview.readCount)}` : ""}</span>
+                ${renderWorkstationRequirement(readDisabledText ? readPreview.blockedReason === "action-limit" ? "行动用完" : "SAN 不足" : "")}
               </span>
               <span class="btn-effect">${renderSanPayment(quoteSanPayment(consumeActiveOperation(state, "read"), readPreview.sanCost), getActiveOperationAllowance(state, "read").usesTalentAction ? 1 : 0, "workstation:read")}</span>
             </button>
@@ -1915,6 +2014,7 @@ function renderEnhancedWorkstationSection(state: GameState): string {
               <span class="workstation-action-main">
                 <span class="workstation-action-icon" aria-hidden="true">💼</span>
                 <span class="btn-desc">打工</span>
+                ${renderWorkstationRequirement(workDisabledText ? workPreview.blockedReason === "action-limit" ? "行动用完" : "SAN 不足" : "")}
               </span>
               <span class="btn-effect">${renderSanPayment(quoteSanPayment(consumeActiveOperation(state, "work"), workPreview.sanCost), getActiveOperationAllowance(state, "work").usesTalentAction ? 1 : 0, "workstation:work")} · <span class="workstation-income">金币+${renderAnimatedNumber("workstation:work:money", workPreview.moneyReward)}</span></span>
             </button>
@@ -1922,23 +2022,28 @@ function renderEnhancedWorkstationSection(state: GameState): string {
               <span class="workstation-action-main">
                 <span class="workstation-action-icon" aria-hidden="true">🛋</span>
                 <span class="btn-desc">休息</span>
+                ${renderWorkstationRequirement(remainingActions ? "" : "行动用完")}
               </span>
               <span class="btn-effect">SAN+${renderAnimatedAttributeNumber("workstation:rest:san-gain", restSanGain)}</span>
             </button>
-            ${renderWorkstationPaperResearchActions(state, selectedPaper)}
+            ${renderWorkstationPaperResearchActions(state, selection)}
           </div>
           <div class="workstation-action-points" aria-label="行动点 ${remainingActions}/${state.actionState.limit}">
             <span><span class="workstation-action-points-icon" aria-hidden="true">👣</span>行动点</span>
             <strong>${renderAnimatedNumber("workstation:actions:remaining", remainingActions)}/${renderAnimatedNumber("workstation:actions:limit", state.actionState.limit)}</strong>
           </div>
         </div>
+        ${selectedPaper && state.papers.length > 1 ? `
+          <div class="workstation-active-paper">
+            <strong>当前稿 ${selection.number}</strong><span>${escapeHtml(selectedPaper.title)}</span>
+          </div>` : ""}
       </div>
       <div class="workstation-paper-grid" id="workstation-paper-grid">
         ${preEnrollment
           ? '<div class="section-empty play-module-lock-state">入学后开放</div>'
-          : renderWorkstationPaperCards(state)}
+          : renderWorkstationPaperCards(state, selection)}
       </div>
-      ${preEnrollment ? "" : renderWorkstationPaperActions(state, selectedPaper)}
+      ${preEnrollment ? "" : renderWorkstationPaperActions(state, selection)}
       ${renderGraduationCards(state)}
     </div>
   `;
@@ -3822,6 +3927,7 @@ function renderQuitConfirmationOverlay(): string {
 
 function renderCenterShell(state: GameState, uiState: PlayRenderUiState = {}): string {
   const blockingEventCount = state.eventQueue.filter((event) => isEventBlocking(state, event)).length;
+  const showBlockingShortcut = state.phase === "playing" && blockingEventCount > 0 && !uiState.isReplay && !uiState.replayTransport;
   const researchActionsAvailable = state.phase === "playing" && !isGameplayModuleLocked(state);
   const remainingResearchActions = researchActionsAvailable
     ? Math.max(0, state.actionState.limit - state.actionState.used) : 0;
@@ -3886,15 +3992,21 @@ function renderCenterShell(state: GameState, uiState: PlayRenderUiState = {}): s
           <button class="center-tab-btn${getTabActiveClass("research")}" type="button" aria-pressed="${getTabAriaPressed("research")}" data-ui-play-tab="research" data-tooltip="查看论文成果、引用和宣传"><span class="center-tab-icon" aria-hidden="true"><i data-lucide="trophy"></i></span><span>成果</span>${renderTabBadge(availablePromotionCount, "available", `${availablePromotionCount} 个可推广操作`)}</button>
           <button class="center-tab-btn${getTabActiveClass("talent")}" type="button" aria-pressed="${getTabAriaPressed("talent")}" data-ui-play-tab="talent" data-tooltip="查看角色、关系、装备和成长"><span class="center-tab-icon" aria-hidden="true"><i data-lucide="sprout"></i></span><span>天赋</span></button>
           <button class="center-tab-btn${getTabActiveClass("settings")}" type="button" aria-pressed="${getTabAriaPressed("settings")}" data-ui-play-tab="settings" data-tooltip="调整游戏设置"><span class="center-tab-icon" aria-hidden="true"><i data-lucide="settings"></i></span><span>设置</span></button>
+          ${showBlockingShortcut ? '<div class="center-month-gate">' : ""}
           <button
             class="center-tab-btn center-tab-btn-next"
             type="button"
             data-action="next-month"
             ${state.phase === "finished" ? 'disabled aria-disabled="true" title="本轮已结束，可继续查看各栏目"' : blockingEventCount > 0 ? 'disabled aria-disabled="true" title="请先处理本月事件"' : ""}
           >
+            ${showBlockingShortcut ? '<i data-lucide="lock" aria-hidden="true"></i>' : ""}
             <span class="center-tab-next-label">下一月</span>
             <span class="center-tab-next-arrow" aria-hidden="true">→</span>
           </button>
+          ${showBlockingShortcut ? `
+            <button type="button" class="month-blocker-link" data-ui-locate-blocking
+              aria-label="先办 ${blockingEventCount} 件，定位本月必须处理的事件">先办 ${blockingEventCount} 件</button>
+          </div>` : ""}
         </div>
 
         <div class="center-main-panels" id="center-main-panels">
@@ -3979,14 +4091,27 @@ type PendingAgendaPage = {
   items: PendingAgendaItem[];
   pageIndex: number;
   pageCount: number;
+  reviewTitles: Map<string, string>;
 };
 
-function buildPendingAgendaPage(state: GameState, requestedPageIndex = 0): PendingAgendaPage {
-  const pendingItems: PendingAgendaItem[] = getSortedEventQueue(state.eventQueue)
+function sortedAgendaEvents(state: GameState) {
+  return getSortedEventQueue(state.eventQueue)
     .map((event) => ({ kind: "pending" as const, event, linear: isLinearEvent(state, event) }))
     .sort((left, right) => getEventQueuePriority(left.event) - getEventQueuePriority(right.event)
       || left.event.deadlineMonths - right.event.deadlineMonths || Number(left.linear) - Number(right.linear));
-  const futureItems: PendingAgendaItem[] = sortTodoPreviewItems(buildFutureTodoPreviewItems(state))
+}
+
+export function getFirstBlockingTodo(state: GameState): { eventId: string; page: number } | null {
+  if (state.phase !== "playing") return null;
+  const pending = sortedAgendaEvents(state);
+  const index = pending.findIndex(({ event }) => isEventBlocking(state, event));
+  return index < 0 ? null : { eventId: pending[index]!.event.id, page: Math.floor(index / PENDING_PAGE_SIZE) };
+}
+
+function buildPendingAgendaPage(state: GameState, requestedPageIndex = 0): PendingAgendaPage {
+  const pendingItems = sortedAgendaEvents(state);
+  const reviewTitles = getAgendaReviewTitles(state);
+  const futureItems: PendingAgendaItem[] = sortTodoPreviewItems(buildFutureTodoPreviewItems(state, reviewTitles))
     .map((preview) => ({ kind: "future" as const, preview }));
   const allItems = [...pendingItems, ...futureItems];
   const pageCount = Math.max(1, Math.ceil(allItems.length / PENDING_PAGE_SIZE));
@@ -3996,10 +4121,11 @@ function buildPendingAgendaPage(state: GameState, requestedPageIndex = 0): Pendi
     items: allItems.slice(pageIndex * PENDING_PAGE_SIZE, (pageIndex + 1) * PENDING_PAGE_SIZE),
     pageIndex,
     pageCount,
+    reviewTitles,
   };
 }
 
-function renderPendingAgendaList(state: GameState, page: PendingAgendaPage): string {
+function renderPendingAgendaList(state: GameState, page: PendingAgendaPage, activeEventId?: string | null): string {
   if (page.items.length === 0) {
     return `<div class="todo-empty">暂无待办事件</div>`;
   }
@@ -4009,10 +4135,13 @@ function renderPendingAgendaList(state: GameState, page: PendingAgendaPage): str
       <div class="todo-group">${page.items.map((item) => {
         if (item.kind !== "pending") return renderTodoPreviewRow(item.preview);
         const automatic = canAutoResolveLinearEvent(state, item.event);
-        const title = getEventRootTitle(item.event.title);
+        const active = item.event.id === activeEventId;
+        const title = page.reviewTitles.get(item.event.chainId) ?? getEventRootTitle(item.event.title);
+        const subject = item.event.paperReviewPresentation?.paperTitle;
+        const label = [title, subject, automatic ? "下一月自动处理" : ""].filter(Boolean).join("，");
         return `
           <article class="pending-event-row">
-            <button class="event-card${automatic ? " is-auto" : ""}" type="button" data-ui-open-event-id="${escapeHtml(item.event.id)}" aria-describedby="agenda-status-${escapeHtml(item.event.id)}" aria-label="${escapeHtml(`${title}${automatic ? "，下一月自动处理" : ""}`)}"${automatic ? ' title="下一月自动处理"' : ""}>
+            <button class="event-card${automatic ? " is-auto" : ""}${active ? " is-active" : ""}" type="button" data-ui-open-event-id="${escapeHtml(item.event.id)}" aria-describedby="agenda-status-${escapeHtml(item.event.id)}" aria-label="${escapeHtml(label)}"${active ? ' aria-current="true"' : ""}${automatic ? ' title="下一月自动处理"' : ""}>
               <span class="event-title">${escapeHtml(title)}</span>
               ${automatic ? '<span class="event-auto-indicator" aria-hidden="true"><i data-lucide="fast-forward"></i></span>' : ""}
             </button>
@@ -4455,7 +4584,7 @@ function renderRightRail(state: GameState, uiState: PlayRenderUiState = {}): str
             </div>
           </div>
           <div class="new-calendar-content new-pending-event-content event-queue" id="pending-event-list">
-            ${renderPendingAgendaList(state, pendingPage)}
+            ${renderPendingAgendaList(state, pendingPage, uiState.isEventContentOpen ? uiState.activeEventId : null)}
           </div>
         </div>
       </div>

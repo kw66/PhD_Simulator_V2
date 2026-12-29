@@ -282,45 +282,6 @@
   .lobby-page[data-scale-mode="fixed"] .lobby-profile-top { padding-top: 8px; }
 }
 
-/* Short portrait screens keep the role name and both actions next to the art.
-   Give the full introduction its own row, with the same 16px text as on taller phones. */
-@media (max-width: 619px) and (max-height: 767px) {
-  .lobby-page .lobby-profile-art { grid-row: 1 / 4; }
-  .lobby-page .lobby-profile-action-group {
-    grid-area: 2 / 2;
-    grid-template-columns: 1fr;
-    align-self: center;
-    padding: 0;
-    margin: 0;
-    border: 0;
-  }
-  .lobby-page .lobby-unlock-goal { grid-area: 3 / 2; padding: 3px 6px; font-size: 12px; }
-  .lobby-page .lobby-profile-summary {
-    grid-area: 4 / 1 / 5 / -1;
-    padding: 4px 0 8px;
-    border-bottom: 1px solid var(--campus-rule);
-  }
-  .lobby-page .lobby-profile-stat-columns { grid-row: 5; }
-  .lobby-page .lobby-profile-growth-summary { grid-row: 6; }
-}
-
-/* On very short screens the two buttons share a row, leaving room for the unlock goal. */
-@media (max-width: 619px) and (max-height: 619px) {
-  .lobby-page .lobby-profile-art > .lobby-portrait-card { --portrait-image-height: 130px; }
-  .lobby-page .lobby-profile-art { align-self: start; }
-  .lobby-page .is-owned .lobby-profile-art { grid-row: 1 / 3; }
-  .lobby-page .lobby-profile-action-group {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-self: start;
-  }
-  .lobby-page[data-scale-mode="fixed"] .lobby-profile-action-group :is(.lobby-start-button, .lobby-official-replays-button) {
-    padding-inline: 3px;
-    gap: 2px;
-  }
-  .lobby-page .lobby-profile-action-group .lobby-start-button-arrow { width: 12px; }
-  .lobby-page .lobby-unlock-goal { align-self: start; }
-}
-
 /* Wide phones can show the selected portrait alongside the catalogue. The rest
    of the lobby keeps the full width, including long talent and year previews. */
 @supports (grid-template-rows: subgrid) {

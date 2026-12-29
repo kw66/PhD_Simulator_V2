@@ -47,6 +47,8 @@
   }
   .play-left-rail .new-effect-panel,
   .play-left-rail .new-effect-grid { height: auto; min-height: 0; gap: 3px; }
+  .play-left-rail .new-effect-panel { position: relative; }
+  .play-left-rail .new-effect-grid { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }
   .play-left-rail .new-effect-section,
   .play-left-rail .new-effect-list { min-height: 0; height: auto; max-height: 126px; }
   /* 24px chips + 4px row gaps + 4px padding: keep each row fully visible. */
@@ -56,16 +58,118 @@
     max-height: 112px;
     padding: 2px 0;
   }
-  .play-left-rail .new-effect-grid .new-effect-section:nth-child(1) { max-height: 56px; }
-  .play-left-rail .new-effect-grid .new-effect-section:nth-child(3) { max-height: 84px; }
-  .play-left-rail .new-effect-grid .new-effect-section:nth-child(4) { min-height: 28px; max-height: 28px; }
-  .play-left-rail .new-effect-section:has(> .new-effect-list:empty),
+  .play-left-rail .new-effect-grid .new-effect-section:nth-child(-n+2) { grid-column: 1/-1; }
+  .play-left-rail .new-effect-grid .new-effect-section:first-child { max-height: 56px; }
+  .play-left-rail #new-effect-grid .new-effect-section:has(> .new-effect-list:empty),
   .play-left-rail #new-effect-section-source:has(.new-effect-source-box:empty) { display: none; }
-  .play-left-rail .new-effect-panel:not(:has(.effect-chip)) { display: none; }
+  .play-left-rail .new-effect-panel:not(:has(.effect-chip, .effect-empty)) { display: none; }
   .play-left-rail .new-effect-panel .new-effect-list .effect-chip { min-height: 24px; line-height: 1.4; white-space: normal; }
-  .play-left-rail .new-effect-grid .new-effect-subtitle { min-height: 24px; }
+  .play-left-rail .new-effect-grid .new-effect-subtitle { min-height: 24px; justify-self: start; }
+  /* Show the two columns together only while a next-action effect exists. */
+  .play-left-rail .new-effect-grid :is(#new-effect-section-single, #new-effect-section-next-month) {
+    position: relative;
+    display: grid;
+    grid-template: 22px 32px / minmax(0, 1fr);
+    gap: 1px;
+    min-height: 59px;
+    max-height: none;
+    border-bottom: 0;
+    align-items: center;
+    overflow: visible;
+  }
+  .play-left-rail #new-effect-section-single { border-right: 1px solid #8e8c6140; padding-right: 5px; }
+  .play-left-rail #new-effect-section-next-month { padding-left: 5px; }
+  .play-left-rail .new-effect-grid #new-effect-section-next-month:has(.effect-empty) {
+    display: flex;
+    flex-wrap: nowrap;
+    min-height: 0;
+    align-self: center;
+  }
+  .play-left-rail #new-effect-section-next-month:has(.effect-empty) .new-effect-subtitle { display: none; }
+  .play-left-rail .new-effect-grid :is(#new-effect-section-single, #new-effect-section-next-month) .new-effect-list {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+  .play-left-rail .new-effect-grid :is(#new-effect-section-single, #new-effect-section-next-month) .effect-chip {
+    display: block;
+    min-width: 0;
+    min-height: 32px;
+    max-width: 100%;
+    padding-inline: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .play-left-rail .new-effect-grid :is(#new-effect-section-single, #new-effect-section-next-month) .effect-chip[data-effect-secondary] { display: none; }
+  .play-left-rail #new-single-effect-list .effect-chip:not(.effect-more)::after { content: " ›"; }
+  .play-left-rail .new-effect-grid :is(#new-effect-section-single, #new-effect-section-next-month) .effect-more {
+    position: absolute;
+    right: 3px;
+    top: 0;
+    color: #755120;
+    background: none;
+    border: 0;
+    min-width: 44px;
+    min-height: 24px;
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  /* With no pending effects, use the original compact month-start row.
+     A zero net score with live sources still has a chip and remains inspectable. */
+  .play-left-rail .new-effect-grid:has(#new-single-effect-list:empty) #new-effect-section-next-month:has(.effect-chip, .effect-empty) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 2px 0;
+
+    & .new-effect-list { flex: 1; }
+    & .effect-chip { min-height: 24px; }
+    & .effect-more { position: static; margin-left: auto; }
+  }
   .play-left-rail #new-effect-section-source { flex: 0 0 auto; max-height: none; padding: 3px 0; }
   .play-left-rail #new-effect-section-source .new-effect-source-box { flex: 0 0 auto; height: auto; max-height: 180px; overflow-y: auto; }
+  .play-left-rail .has-source-overlay #new-effect-section-source {
+    position: absolute;
+    z-index: 40;
+    inset: calc(100% + 3px) 0 auto;
+    padding: 8px 10px 10px;
+    border: 1px solid var(--campus-brass);
+    border-radius: 7px;
+    background: var(--campus-sheet);
+    box-shadow: 0 5px 16px #3b2a1a2e;
+  }
+  .play-left-rail .has-source-overlay .effect-source-dismiss {
+    display: block;
+    position: absolute;
+    right: 1px;
+    top: 0;
+    width: 40px;
+    height: 35px;
+    border: 0;
+    background: none;
+    color: var(--campus-pine);
+    font-size: 20px;
+  }
+  .play-left-rail .has-source-overlay #new-effect-source-box {
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .play-left-rail .new-effect-panel:has(.effect-more.is-selected) .effect-source-line {
+    white-space: pre-line;
+    line-height: 1.55;
+  }
+  .play-left-rail .new-effect-panel:has(.effect-more.is-selected) .effect-source-line::first-line {
+    color: var(--campus-pine);
+    font-weight: 750;
+  }
+  .play-left-rail .has-source-overlay #new-effect-section-source .new-effect-subtitle { margin-bottom: 7px; }
   .play-page[data-scale-mode="fixed"] .play-right-rail {
     display: flex;
     flex-direction: column;
@@ -180,6 +284,7 @@
   .play-right-rail .play-help-area:has(.play-help-panel.is-open) { display: block; }
   .play-right-rail .play-help-inline-toggle {
     position: static;
+    z-index: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;

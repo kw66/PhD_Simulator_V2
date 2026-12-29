@@ -204,7 +204,7 @@ export function createRelationshipTooltips(root: HTMLElement) {
     } else sync();
   }, true);
   window.addEventListener("resize", hide);
-  return { sync, showActionHint(element: HTMLElement): void {
+  return { sync, toggleActionHint: toggleTouchTooltip, showActionHint(element: HTMLElement): void {
     show(element, true);
     if (active !== element) return;
     touchPinned = true;
