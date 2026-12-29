@@ -1,4 +1,4 @@
-import { startGameFromLobby } from "./helpers/v2-start-game";
+import { startGameFromLobby, tapAdmissionChoices } from "./helpers/v2-start-game";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
@@ -235,9 +235,7 @@ describe("run save controls in the game", () => {
       await opening.waitFor();
       await expect.poll(() => opening.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
       expect(await scrollY()).toBeGreaterThan(0);
-      for (const choice of ["open-advisor-info", "confirm", "finish"]) {
-        await page.locator(`[data-event-choice-id="before-grad-school-${choice}"]:visible`).press("Enter");
-      }
+      await tapAdmissionChoices(page);
       const runId = await page.evaluate(() => (window as unknown as SaveWindow).saveStore.getCurrentRunId());
       await returnToLobby();
       if (!allocated) {

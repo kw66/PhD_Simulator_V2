@@ -1,4 +1,4 @@
-import { startGameFromLobby } from "./helpers/v2-start-game";
+import { startGameFromLobby, tapAdmissionChoices } from "./helpers/v2-start-game";
 import { DATA_EPOCH } from "../src/core/v2-data-epoch";
 import { getRoleDefinition } from "../src/core/v2-progression";
 import { getRoleProfileSummary } from "../src/core/v2-role-lobby-meta";
@@ -16,6 +16,23 @@ describe("mobile navigation and readable status", () => {
   }, 30_000);
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
+  it("does not confirm an advisor when the previous choice is double-clicked on a short screen", async () => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    try {
+      await page.goto(url);
+      await startGameFromLobby(page, true);
+      await page.locator('[data-event-choice-id="before-grad-school-open-advisor-info"]:visible').dblclick();
+      const confirm = page.locator('[data-event-choice-id="before-grad-school-confirm"]:visible');
+      const finish = page.locator('[data-event-choice-id="before-grad-school-finish"]:visible');
+      expect(await confirm.isVisible()).toBe(true);
+      expect(await finish.isVisible()).toBe(false);
+      await confirm.tap({ position: { x: 20, y: 20 } });
+      expect(await finish.isVisible()).toBe(true);
+    } finally { await page.close(); }
+  }, 30_000);
+
   it("collapses an empty next-action rail on mobile and keeps the grid still while inspecting a read", async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const url = server.resolvedUrls!.local[0]!;
@@ -23,9 +40,7 @@ describe("mobile navigation and readable status", () => {
     try {
       await page.goto(url);
       await startGameFromLobby(page, true);
-      for (const choice of ["open-advisor-info", "confirm", "finish"]) {
-        await page.locator(`[data-event-choice-id="before-grad-school-${choice}"]:visible`).tap();
-      }
+      await tapAdmissionChoices(page);
       await page.locator('[data-ui-play-tab="workstation"]').tap();
       const buttons = page.locator(".workstation-main-action-btn, .center-tab-btn-next");
       const coordinates = () => buttons.evaluateAll(elements => elements.map(element => {

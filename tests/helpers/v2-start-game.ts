@@ -11,3 +11,11 @@ export async function startGameFromLobby(page: Page, touch = false): Promise<voi
     else await continueButton.click();
   }
 }
+
+/** Tap three distinct choices. A long advisor bio can put the first two button
+ * centers at the same point, where a rapid second tap is deliberately ignored. */
+export async function tapAdmissionChoices(page: Page): Promise<void> {
+  await page.locator('[data-event-choice-id="before-grad-school-open-advisor-info"]:visible').tap();
+  await page.locator('[data-event-choice-id="before-grad-school-confirm"]:visible').tap({ position: { x: 20, y: 20 } });
+  await page.locator('[data-event-choice-id="before-grad-school-finish"]:visible').tap();
+}

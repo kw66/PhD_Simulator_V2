@@ -1,4 +1,4 @@
-import { startGameFromLobby } from "./helpers/v2-start-game";
+import { startGameFromLobby, tapAdmissionChoices } from "./helpers/v2-start-game";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -136,9 +136,7 @@ for (const engine of [chromium, webkit]) {
       try {
         await page.goto(url);
         await startGameFromLobby(page, true);
-        for (const id of ["before-grad-school-open-advisor-info", "before-grad-school-confirm", "before-grad-school-finish"]) {
-          await page.locator(`[data-event-choice-id="${id}"]:visible`).tap();
-        }
+        await tapAdmissionChoices(page);
         for (const tab of ["workstation", "research", "relationship", "shop", "talent", "events", "settings"]) {
           await page.locator(`[data-ui-play-tab="${tab}"]`).tap();
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
