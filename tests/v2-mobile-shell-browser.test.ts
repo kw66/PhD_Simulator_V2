@@ -2,6 +2,7 @@ import { startGameFromLobby, tapAdmissionChoices } from "./helpers/v2-start-game
 import { DATA_EPOCH } from "../src/core/v2-data-epoch";
 import { getRoleDefinition } from "../src/core/v2-progression";
 import { getRoleProfileSummary } from "../src/core/v2-role-lobby-meta";
+import type { createStore } from "../src/core/v2-store";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
@@ -11,7 +12,15 @@ describe("mobile navigation and readable status", () => {
   let browser: Browser;
   beforeAll(async () => {
     server = await createServer({ configFile: false, cacheDir: "node_modules/.vite-mobile-shell", logLevel: "error",
-      server: { host: "127.0.0.1", port: 0, hmr: false, watch: null } });
+      server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+      plugins: [{
+        name: "mobile-shell-test-store",
+        transform(code, id) {
+          if (id.replaceAll("\\", "/").endsWith("/src/app/v2-bootstrap.ts")) {
+            return code.replace("const store = createStore();", "const store = createStore(); globalThis.mobileShellStore = store;");
+          }
+        },
+      }] });
     await server.listen(); browser = await chromium.launch();
   }, 30_000);
   afterAll(async () => { await browser?.close(); await server?.close(); });
@@ -39,6 +48,13 @@ describe("mobile navigation and readable status", () => {
     await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
     try {
       await page.goto(url);
+      // Use a September with only Teachers' Day blocking the next month. A
+      // random lab event can otherwise keep the month button disabled.
+      await page.locator('[data-action="start-game"]').waitFor();
+      await page.evaluate(() => {
+        const { mobileShellStore } = window as typeof window & { mobileShellStore: ReturnType<typeof createStore> };
+        mobileShellStore.getState().randomState = { seed: 1700000000, cursor: 0 };
+      });
       await startGameFromLobby(page, true);
       await tapAdmissionChoices(page);
       await page.locator('[data-ui-play-tab="workstation"]').tap();
@@ -88,7 +104,9 @@ describe("mobile navigation and readable status", () => {
       for (const choice of ["continue", "message", "finish"]) {
         await page.locator(`[data-event-choice-id^="teachers-day-${choice}-"]:visible`).tap();
       }
-      await page.locator(".center-tab-btn-next").tap();
+      const nextMonth = page.locator(".center-tab-btn-next");
+      expect(await nextMonth.isEnabled(), "Teachers' Day should be the last required event in this fixture").toBe(true);
+      await nextMonth.tap();
       await page.locator('[data-ui-play-tab="workstation"]').tap();
       await page.locator(".workstation-paper-action-btn.is-idea").tap();
       expect(await slot.isVisible()).toBe(false);
