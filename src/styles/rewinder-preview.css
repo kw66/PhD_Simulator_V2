@@ -12,14 +12,6 @@
 .is-rewinder-tree .captain-tag-effects:has(p + p) p:last-child {
   color: #79501a;
 }
-/* Five lines of year rules need a taller caption. Keep the combined board
-   height stable by using the two avatar rows instead of three talent tiers. */
-@media (min-width: 821px) {
-  .lobby-page .rewinder-preview-card .lobby-talent-tree.is-designed-tree.is-rewinder-tree {
-    --lobby-talent-node-height: 168px;
-    --lobby-talent-detail-height: 126px;
-  }
-}
 @media (max-width: 520px) {
   .talent-panel .rewinder-preview-card .lobby-talent-tree.is-designed-tree.is-rewinder-tree {
     --lobby-talent-detail-height: 178px;

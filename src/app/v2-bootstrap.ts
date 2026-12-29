@@ -121,7 +121,7 @@ import { DEBUG_RELATIONSHIP_TYPES, DEBUG_STAT_IDS, GAME_ACTION_IDS } from "../co
 import { AI_SLOT_IDS, getAiModelForTotalMonths } from "../core/v2-ai-shop";
 import { getCurrentCoffeeBonus } from "../core/v2-coffee-system";
 import { createStore } from "../core/v2-store";
-import { isRoleOwned } from "../core/v2-lobby";
+import { getLobbyRolePageCount, getLobbyRolePageIndex, isRoleOwned } from "../core/v2-lobby";
 import { getSelectedCurseDifficulty } from "../core/v2-curse-progress";
 import { createVisitStats } from "./v2-visit-stats";
 import { createConferenceStats } from "./v2-conference-stats";
@@ -164,12 +164,13 @@ import type {
 import {
   renderApp,
 } from "./v2-render";
-import { renderRoleRail } from "./v2-render-setup-screen";
+import { LOBBY_ROLE_GROUPS, renderLobbyRolePicker, renderRoleRail } from "./v2-render-setup-screen";
 import { getAnnouncementPageIndex } from "./v2-announcements";
 import { bindAnnouncementCollapse, renderAnnouncementPage } from "./v2-render-announcements";
 import { normalizeShopTab, type ShopTabId } from "./v2-render-shop-panel";
 import {
   type RoleRailViewId,
+  type LobbyRoleView,
   type PlayTabId,
   type ResearchAuthorshipFilter,
   type ResearchSortMode,
@@ -179,7 +180,7 @@ import {
 import { warmRoleDetailPortraits } from "./v2-role-portrait-assets";
 import { getAllPlayHelpPageIds, getPlayHelpContext, getPlayHelpPageIndex } from "./v2-play-help";
 import { createResponsiveScoreCharts } from "./v2-responsive-score-charts";
-import { bindLobbyPortrait } from "./v2-lobby-portrait";
+import { bindLobbyPortrait, getLobbyRoleGroup } from "./v2-lobby-portrait";
 import { getStartTalentReminderPoints, renderStartTalentReminder } from "./v2-start-talent-reminder";
 import { createRoleLevelStats } from "./v2-role-level-stats";
 import { renderRoleLevelStatsOverlay } from "./v2-render-role-level-stats";
@@ -343,6 +344,9 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
   let activeRoleRailView: RoleRailViewId = "announcements";
   let announcementPageIndex = 0;
   let roleHistoryPageIndex = 0;
+  const phoneLobby = window.matchMedia("(max-width: 820px)");
+  const viewForRole = (id: RoleId): LobbyRoleView => phoneLobby.matches ? getLobbyRoleGroup(id) : getLobbyRolePageIndex(id);
+  let lobbyRoleView: LobbyRoleView = viewForRole(store.getLobbyState().selectedLobbyRoleId);
   let talentTreePageIndex = 0;
   const talentTreeSelectedNodeByPage: number[] = [0];
   let refreshTalentTree = false;
@@ -706,6 +710,39 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
   resizeObserver.observe(root);
   window.addEventListener("resize", scheduleAllFixedStageScales);
   window.visualViewport?.addEventListener("resize", scheduleAllFixedStageScales);
+
+  // Browsing does not change the role, reload a save or rebuild the details and talent tree.
+  function browseLobbyRoles(view: LobbyRoleView, focus = false): void {
+    const panel = root.querySelector<HTMLElement>(".lobby-role-panel");
+    if (!panel || view === lobbyRoleView) return;
+    const restore = focus || panel.contains(document.activeElement);
+    lobbyRoleView = view;
+    panel.innerHTML = renderLobbyRolePicker(store.getLobbyState(), view);
+    createIcons({ icons: { BookOpen, ChevronLeft, ChevronRight, Lock }, root: panel });
+    if (restore) {
+      const selected = panel.querySelector<HTMLButtonElement>(typeof view === "number"
+        ? ".lobby-role-card.is-selected" : '[role="tab"][aria-selected="true"]');
+      (selected ?? panel.querySelector<HTMLButtonElement>(".lobby-role-card"))?.focus({ preventScroll: true });
+    }
+    scheduleAllFixedStageScales();
+  }
+
+  const revealSelectedRole = (): void => {
+    if (store.getState().phase === "setup") browseLobbyRoles(viewForRole(store.getLobbyState().selectedLobbyRoleId));
+  };
+  phoneLobby.addEventListener("change", revealSelectedRole);
+  window.matchMedia("(orientation: landscape)").addEventListener("change", revealSelectedRole);
+  root.addEventListener("keydown", event => {
+    if (!(event.target instanceof Element) || !event.target.closest("[data-ui-role-group]") || typeof lobbyRoleView === "number") return;
+    const index = LOBBY_ROLE_GROUPS.indexOf(lobbyRoleView);
+    const count = LOBBY_ROLE_GROUPS.length;
+    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1
+      : event.key === "ArrowLeft" ? (index + count - 1) % count
+      : event.key === "ArrowRight" ? (index + 1) % count : null;
+    if (next === null) return;
+    event.preventDefault();
+    browseLobbyRoles(LOBBY_ROLE_GROUPS[next]!, true);
+  });
 
   const resetEffectSourceUi = (): void => {
     root.querySelectorAll<HTMLElement>(".new-effect-list .effect-chip.is-selected").forEach((chip) => {
@@ -1080,8 +1117,11 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
     const previousTalentTree = !refreshTalentTree && state.phase === "setup" && lobby.selectedLobbyRoleId === lastRenderedSetupRoleId
       ? root.querySelector<HTMLElement>(".lobby-talent-tree")
       : null;
-    const roleStrip = state.phase === "setup" ? root.querySelector<HTMLElement>(".lobby-role-list") : null;
-    const roleScroll = roleStrip?.dataset.rolePage === String(lobby.lobbyRolePage) ? roleStrip.scrollLeft : 0;
+    const focusedPicker = state.phase === "setup" && document.activeElement instanceof HTMLButtonElement
+      && document.activeElement.closest(".lobby-role-panel") ? document.activeElement.dataset : undefined;
+    if (state.phase === "setup" && lobby.selectedLobbyRoleId !== lastRenderedSetupRoleId) {
+      lobbyRoleView = viewForRole(lobby.selectedLobbyRoleId);
+    }
     const previousTimelineTrack = root.querySelector<HTMLElement>(".event-timeline-track");
     const previousArchiveBody = root.querySelector<HTMLElement>(".academic-archive-body");
     const previousArchiveAct = previousArchiveBody?.dataset.academicActPage;
@@ -1107,6 +1147,7 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       activeRoleRailView,
       announcementPageIndex,
       roleHistoryPageIndex,
+      lobbyRoleView,
       rewinderStartYear: state.phase === "setup" && lobby.selectedLobbyRoleId === "rewinder" && store.hasRoleSave("rewinder")
         ? store.getRunSaves("rewinder").find(save => save.kind === "latest")?.year ?? rewinderStartYear : rewinderStartYear,
       talentTreePageIndex,
@@ -1175,21 +1216,10 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
         : undefined;
       (restoreFocus ?? root.querySelector<HTMLElement>("#academic-archive-title"))?.focus({ preventScroll: true });
     }
-    // The phone carousel is recreated even for a change to history or talents.
-    // Keep its horizontal position without scrolling the whole page to the top.
-    if (state.phase === "setup" && window.matchMedia("(max-width: 820px)").matches) {
-      const strip = root.querySelector<HTMLElement>(".lobby-role-list");
-      if (strip) {
-        strip.scrollLeft = roleScroll;
-        const selected = strip.querySelector<HTMLElement>(".lobby-role-card.is-selected");
-        if (selected && lobby.selectedLobbyRoleId !== lastRenderedSetupRoleId) {
-          const card = selected.getBoundingClientRect();
-          const viewport = strip.getBoundingClientRect();
-          if (card.left < viewport.left || card.right > viewport.right) {
-            strip.scrollLeft += card.left - viewport.left - (viewport.width - card.width) / 2;
-          }
-        }
-      }
+    if (focusedPicker && !pendingTalentStart && !isRoleLevelStatsOpen) {
+      const selector = focusedPicker.uiRoleGroup ? '.lobby-role-tabs [aria-selected="true"]'
+        : isRoleId(focusedPicker.roleId) ? `.lobby-role-card[data-role-id="${focusedPicker.roleId}"]` : null;
+      if (selector) root.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
     }
     refreshTalentTree = false;
     lastRenderedSetupRoleId = state.phase === "setup" ? lobby.selectedLobbyRoleId : null;
@@ -2045,6 +2075,19 @@ export async function bootstrapApp(root: HTMLDivElement): Promise<void> {
       return;
     }
     suppressTimelineClick = false;
+
+    const roleGroupButton = target.closest<HTMLButtonElement>("[data-ui-role-group]");
+    if (roleGroupButton) {
+      const group = LOBBY_ROLE_GROUPS.find(id => id === roleGroupButton.dataset.uiRoleGroup);
+      if (group) browseLobbyRoles(group, true);
+      return;
+    }
+    const rolePageButton = target.closest<HTMLButtonElement>('[data-action="change-lobby-role-page"]');
+    if (rolePageButton && typeof lobbyRoleView === "number") {
+      const page = lobbyRoleView + Number(rolePageButton.dataset.delta);
+      if (page >= 0 && page < getLobbyRolePageCount()) browseLobbyRoles(page);
+      return;
+    }
 
     const roleRailViewButton = target.closest<HTMLButtonElement>("button[data-ui-role-rail-view]");
     if (

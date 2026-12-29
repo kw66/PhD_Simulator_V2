@@ -2,17 +2,17 @@ import "../styles/lobby-portrait.css";
 import { isCursedRole } from "../core/v2-curse-system";
 import { getRoleDefinition } from "../core/v2-progression";
 import type { RoleId } from "../core/v2-types";
+import type { LobbyRoleGroup } from "./v2-render-types";
 
 const boundRoots = new WeakSet<HTMLElement>();
-type PortraitTone = "upright" | "reversed" | "special" | "cursed";
 
-function getPortraitTone(roleId: RoleId): PortraitTone {
+export function getLobbyRoleGroup(roleId: RoleId): LobbyRoleGroup {
   if (isCursedRole(roleId)) return "cursed";
   if (roleId === "rewinder" || roleId === "research-captain") return "special";
   return getRoleDefinition(roleId).mode;
 }
 
-const cornerOrnaments: Record<PortraitTone, string> = {
+const cornerOrnaments: Record<LobbyRoleGroup, string> = {
   upright: `<path d="M5 47V15Q5 5 15 5H47M14 39V20Q14 14 20 14H39"/>
     <path class="portrait-frame-fill" d="M19 35C10 30 11 22 13 20C22 23 24 29 19 35ZM26 26C18 23 18 16 20 14C27 16 30 21 26 26ZM35 19C29 24 23 22 20 13C22 11 30 10 35 19Z"/>
     <path d="M17 37L37 17M7 53L11 57L7 61L3 57ZM53 7L57 3L61 7L57 11Z"/>`,
@@ -27,14 +27,14 @@ const cornerOrnaments: Record<PortraitTone, string> = {
     <path d="M24 33L30 28L28 36M33 24L28 30L36 28M6 58L12 64M58 6L64 12"/>`,
 };
 
-const crestOrnaments: Record<PortraitTone, string> = {
+const crestOrnaments: Record<LobbyRoleGroup, string> = {
   upright: `<path d="M-38 0H-14M14 0H38M0-11L4-4L11 0L4 4L0 11L-4 4L-11 0L-4-4Z"/><circle class="portrait-frame-fill" r="2.5"/>`,
   reversed: `<path d="M-38-3H-17L-10 4M38-3H17L10 4M0-10L10-1L0 13L-10-1ZM-7-1H7"/>`,
   special: `<circle r="10"/><ellipse rx="18" ry="5" transform="rotate(-25)"/><path d="M-40 0H-24M24 0H40M0-5L5 0L0 5L-5 0Z"/>`,
   cursed: `<path d="M-38 0H-26L-21-4L-16 2H-10M38 0H26L21 4L16-2H10M0-12L10 0L0 12L-10 0ZM0-10L-3-2L3 2L0 10"/>`,
 };
 
-function renderPortraitFrame(tone: PortraitTone): string {
+function renderPortraitFrame(tone: LobbyRoleGroup): string {
   return `<svg class="lobby-portrait-frame" viewBox="0 0 432 774" fill="none" aria-hidden="true" focusable="false">
     <rect class="portrait-frame-outline" x="3" y="3" width="426" height="768" rx="10"/>
     <path class="portrait-frame-rail" d="M76 8H164M268 8H356M76 766H164M268 766H356M8 76V352M8 422V698M424 76V352M424 422V698"/>
@@ -57,14 +57,16 @@ function escapeHtml(value: string): string {
 }
 
 export function renderLobbyPortrait(src: string, roleName: string, roleId: RoleId = "normal"): string {
-  const tone = getPortraitTone(roleId);
+  const tone = getLobbyRoleGroup(roleId);
   return `
     <div class="lobby-profile-art">
       <button
         type="button"
         class="lobby-portrait-card"
         data-portrait-tone="${tone}"
-        aria-label="${escapeHtml(`${roleName}立绘卡牌，点击触发微光`)}"
+        data-portrait-name="${escapeHtml(roleName)}"
+        aria-label="${escapeHtml(`放大查看${roleName}立绘`)}"
+        aria-haspopup="dialog"
       >
         <img
           class="lobby-profile-portrait"
@@ -78,9 +80,56 @@ export function renderLobbyPortrait(src: string, roleName: string, roleId: RoleI
           alt="${escapeHtml(`${roleName}立绘`)}"
         />
         ${renderPortraitFrame(tone)}
+        <span class="lobby-portrait-zoom-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9v5h5m2-12h5v5M2 14L14 2"/>
+          </svg>
+        </span>
       </button>
     </div>
   `;
+}
+
+/** Keep the viewer outside the scaled stage and survive background statistics refreshes. */
+function showPortrait(root: HTMLElement, card: HTMLButtonElement, motion: boolean): void {
+  const portrait = card.querySelector("img");
+  const frame = card.querySelector(".lobby-portrait-frame");
+  if (!portrait || !frame) return;
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "lobby-portrait-dialog";
+  dialog.setAttribute("aria-label", portrait.alt);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.dataset.uiClosePortrait = "";
+  close.autofocus = true;
+  close.setAttribute("aria-label", "收起立绘");
+  const art = document.createElement("span");
+  art.className = "lobby-portrait-zoom-art";
+  art.dataset.portraitTone = card.dataset.portraitTone;
+  if (motion) art.classList.add("is-shimmer-a");
+  const image = portrait.cloneNode() as HTMLImageElement;
+  image.removeAttribute("class");
+  // Curse illustrations are wider. Show the whole original inside the same trim.
+  image.removeAttribute("width");
+  image.removeAttribute("height");
+  const zoomFrame = frame.cloneNode(true) as SVGElement;
+  zoomFrame.setAttribute("preserveAspectRatio", "none");
+  art.append(image, zoomFrame);
+  const caption = document.createElement("span");
+  caption.textContent = `${card.dataset.portraitName}　·　收起`;
+  close.append(art, caption);
+  dialog.append(close);
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    root.querySelector<HTMLButtonElement>(".lobby-portrait-card")?.focus({ preventScroll: true });
+  }, { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 /** Bind to the persistent app root so role changes need no listener rebinding. */
@@ -92,7 +141,9 @@ export function bindLobbyPortrait(root: HTMLElement): void {
     if (!(event.target instanceof Element)) return;
     const card = event.target.closest<HTMLButtonElement>(".lobby-portrait-card");
     if (!card || !root.contains(card)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    showPortrait(root, card, motion);
+    if (!motion) return;
 
     // Alternate animation names to replay the sheen without forcing a layout read.
     const useFirst = !card.classList.contains("is-shimmer-a");

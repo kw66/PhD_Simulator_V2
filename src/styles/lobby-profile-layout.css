@@ -1,8 +1,4 @@
 /* Share the same slots when switching between talent trees and passive roles. */
-.lobby-page .lobby-profile-summary {
-  min-height: calc(3 * 1.58em);
-}
-
 .lobby-page .lobby-growth-summary-row {
   min-height: 26px;
 }
@@ -97,6 +93,13 @@
 }
 
 @media (min-width: 821px) {
+  /* The captain and rewinder show two portrait rows and longer rules. */
+  .lobby-page .lobby-profile-growth-card .lobby-talent-tree.is-captain-tag-tree {
+    --lobby-talent-node-height: 168px;
+    --lobby-talent-detail-height: 132px;
+  }
+  .lobby-page .captain-tag-effects p { text-wrap: balance; }
+
   /* Include the reward row and grid gap in the fixed desktop stage. */
   .lobby-page:has(.lobby-extreme-rewards) {
     --setup-stage-height: 800px;
@@ -123,10 +126,6 @@
     grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
     gap: 4px 12px;
     font-size: 13px;
-  }
-
-  .lobby-page .lobby-profile-summary {
-    min-height: calc(5 * 1.45em);
   }
 
   .lobby-page .lobby-growth-summary-row,
@@ -163,11 +162,5 @@
     grid-row: -2 / -1;
     height: auto;
     margin-top: var(--lobby-talent-caption-gap);
-  }
-}
-
-@media (max-width: 360px) {
-  .lobby-page .lobby-profile-summary {
-    min-height: calc(6 * 1.45em);
   }
 }

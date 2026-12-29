@@ -1,4 +1,10 @@
 /* Phone lobby: preserve desktop composition, use the available width at touch sizes. */
+@media (max-width: 820px) and (pointer: coarse) {
+  /* WebKit otherwise adds the custom 9px desktop track outside the touch viewport,
+     making even a perfectly fitted catalogue pan sideways. Keep nested tracks. */
+  body:has(#app[data-phase="setup"])::-webkit-scrollbar { width: 0; height: 0; }
+}
+
 @media (max-width: 820px) {
   .lobby-page[data-scale-mode="fixed"] .lobby-grid {
     display: flex;
@@ -28,43 +34,169 @@
   .lobby-page .lobby-profile-main,
   .lobby-page .lobby-role-panel { min-width: 0; }
 
-  .lobby-page .lobby-panel-header { min-height: 44px; gap: 8px; }
-  .lobby-page .lobby-panel-title-block { flex-wrap: wrap; gap: 4px 8px; }
+  .lobby-page .lobby-panel-header { min-height: 30px; gap: 8px; border: 0; }
+  .lobby-page .lobby-panel-title-block { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
   .lobby-page .lobby-panel-title-block h2 { font-size: 16px; }
   .lobby-page .lobby-role-owned-count { font-size: 12px; }
   .lobby-page .lobby-role-pagination { gap: 5px; flex-wrap: nowrap; }
   .lobby-page .pager-arrow { min-width: 40px; width: 40px; height: 40px; min-height: 40px; }
 
+  .lobby-page .lobby-role-panel {
+    --picker-accent: #185a49;
+    --picker-art: clamp(62px, 17.8vw, 80px);
+    --picker-label: 25px;
+    --picker-spacing: 7px;
+    --picker-height: calc(var(--picker-art) + var(--picker-label) + 2px);
+    grid-template-rows: auto auto auto;
+    gap: 6px;
+  }
+  .lobby-role-panel:has([data-role-group="reversed"]) { --picker-accent: #674590; }
+  .lobby-role-panel:has([data-role-group="special"]) { --picker-accent: #1b6083; }
+  .lobby-role-panel:has([data-role-group="cursed"]) { --picker-accent: #923845; }
+  .lobby-role-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    border-bottom: 2px solid var(--picker-accent);
+  }
+  .lobby-role-tabs button {
+    position: relative;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    font: 700 14px/1.3 var(--ui-font-cjk);
+    color: #78521d;
+    cursor: pointer;
+    border: 1px solid #dfc28a;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(#fdf4db, #f8edcf);
+  }
+  .lobby-role-tabs small { font: 600 12px/1.2 Georgia, serif; }
+  .lobby-role-tabs button[aria-selected="true"] {
+    background: var(--picker-accent);
+    color: #fff9df;
+    border-color: var(--picker-accent);
+  }
+  .lobby-role-tabs button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 40% 5px;
+    height: 2px;
+    background: #f7d783;
+  }
+  .lobby-role-tabs button:focus-visible { outline: 2px solid #916119; outline-offset: 1px; }
   .lobby-page[data-scale-mode="fixed"] .lobby-role-list {
-    display: flex;
-    gap: 9px;
-    height: auto;
-    min-height: 0;
-    padding-bottom: 6px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, var(--picker-height));
+    gap: var(--picker-spacing);
+    padding: 3px 0 5px;
   }
-  .lobby-page[data-scale-mode="fixed"] .lobby-role-row { display: contents; }
+  .lobby-page[data-scale-mode="fixed"] .lobby-role-list:is([data-role-group="special"],[data-role-group="cursed"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .lobby-page[data-scale-mode="fixed"] .lobby-role-card {
-    flex: 0 0 108px;
-    scroll-snap-align: start;
+    display: grid;
+    align-content: stretch;
+    grid-template-rows: minmax(0, 1fr) var(--picker-label);
+    gap: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: linear-gradient(155deg, #fffdf6, color-mix(in srgb, var(--face) 54%, #fffcf3));
   }
-  .lobby-page .lobby-role-card-name { font-size: 13px; min-height: 2.48em; }
-  .lobby-page .lobby-role-card-mode-band,
-  .lobby-page .lobby-role-card-level-badge { font-size: 11px; }
+  .lobby-page .lobby-role-card .lobby-role-card-name {
+    grid-row: 2;
+    align-self: stretch;
+    font-size: 13px;
+    min-height: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--edge);
+    letter-spacing: .04em;
+    color: var(--picker-accent);
+    background: var(--face);
+  }
+  .lobby-page .lobby-role-card.is-selected .lobby-role-card-name {
+    border-color: var(--picker-accent);
+    background: var(--picker-accent);
+    color: #fff9df;
+  }
+  .lobby-page .lobby-role-card .lobby-role-card-portrait-shell {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    background: none;
+  }
+  .lobby-page .lobby-role-card .lobby-role-card-portrait-shell::before { display: none; }
+  .lobby-page .lobby-role-list .lobby-role-card .lobby-role-card-meta {
+    position: absolute;
+    inset: 4px 4px auto auto;
+    width: auto;
+    min-height: 0;
+    background: #fffcf1ed;
+    border: 0;
+    border-radius: 3px;
+  }
+  .lobby-page .lobby-role-card .lobby-role-card-level-badge {
+    border: 0;
+    font-size: 11px;
+    color: var(--card-color);
+    min-width: 0;
+    padding: 2px;
+  }
+  .lobby-role-card .lobby-role-card-level-badge.is-locked .lucide { width: 12px; height: 12px; }
+  .lobby-role-card.is-selected::after {
+    content: "✓";
+    position: absolute;
+    inset: 4px auto auto 4px;
+    width: 16px;
+    border-radius: 3px;
+    background: var(--picker-accent);
+    color: #fff9df;
+    font: bold 12px/16px Arial, sans-serif;
+  }
+  .lobby-role-card.is-selected.is-locked::after { content: "◆"; font-size: 10px; }
+  .lobby-page .lobby-role-list[data-role-group="special"] .lobby-role-card {
+    grid-row: 1 / -1;
+    --picker-label: 30px;
+    background: radial-gradient(ellipse at center, #fffdf6, var(--face));
+  }
+  .lobby-page .lobby-role-list[data-role-group="special"] .lobby-role-card-portrait-shell {
+    height: 89%;
+    align-self: center;
+  }
+  .lobby-page .lobby-role-list[data-role-group="special"] .lobby-role-card-name { font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) {
+    .lobby-page .lobby-role-card { transform: none; transition: none; }
+  }
 
   .lobby-page[data-scale-mode="fixed"] .lobby-profile-top {
-    grid-template-columns: 94px minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    gap: 6px 12px;
-    padding: 8px 0;
+    grid-template-columns: min(30%, 122px) minmax(0, 1fr);
+    gap: 6px 13px;
+    padding: 12px 0 8px;
+    border-top: 1px solid var(--campus-rule);
   }
-  .lobby-page[data-scale-mode="fixed"] .lobby-profile-info { display: contents; }
+  .lobby-page[data-scale-mode="fixed"] .lobby-profile-info,
+  .lobby-page[data-scale-mode="fixed"] .lobby-profile-info-head { display: contents; }
   .lobby-page .lobby-profile-art { grid-column: 1; grid-row: 1 / 3; align-self: center; }
-  .lobby-page[data-scale-mode="fixed"] .lobby-profile-portrait { width: 94px; max-height: 168px; }
-  .lobby-page[data-scale-mode="fixed"] .lobby-profile-info-head { grid-column: 2; gap: 6px; min-width: 0; flex-direction: column; align-items: stretch; }
+  .lobby-page .lobby-profile-art > .lobby-portrait-card { --portrait-image-height: 209px; }
+  .lobby-page .lobby-role-identity { grid-column: 2; grid-row: 1; align-self: end; gap: 5px; }
+  .lobby-page .lobby-profile-info-head .lobby-profile-art-name { font-size: clamp(18px,5.6vw,23px); line-height: 1.25; }
+  .lobby-page .lobby-profile-summary {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: justify;
+    overflow-wrap: anywhere;
+  }
   .lobby-page .lobby-profile-action-group {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--campus-rule);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-self: stretch;
@@ -75,18 +207,12 @@
   }
   .lobby-page .lobby-profile-action-group .lobby-official-replays-button { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
   .lobby-page .lobby-profile-action-group .lobby-start-lock { display: flex; width: 100%; min-width: 0; }
-  .lobby-page .lobby-profile-art-name { font-size: 21px; line-height: 1.25; }
   .lobby-page[data-scale-mode="fixed"] .lobby-profile-action-group .lobby-start-button { width: 100%; min-width: 0; min-height: 44px; align-self: stretch; box-sizing: border-box; }
   .lobby-page .lobby-start-lock { width: auto; }
-  .lobby-page .lobby-profile-summary {
-    grid-column: 2;
-    display: block;
-    overflow: visible;
-    font-size: 13px;
-    line-height: 1.45;
-  }
+  .lobby-page .lobby-unlock-goal { grid-row: 4; padding-block: 5px; }
   .lobby-page .lobby-profile-stat-columns {
     grid-column: 1 / -1;
+    margin-top: 3px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
@@ -138,6 +264,105 @@
   .lobby-page .community-compose input,
   .lobby-page .community-compose textarea { font-size: 16px; }
   .lobby-page .community-send-button { min-height: 44px; }
+}
+
+@media (max-width: 820px) and (max-height: 680px) {
+  .lobby-page .lobby-role-panel { --picker-art: 55px; --picker-spacing: 5px; gap: 4px; }
+  .lobby-page .lobby-role-tabs button { min-height: 40px; }
+  .lobby-page .lobby-masthead-main {
+    --title-height: 50px;
+    grid-template-rows: var(--title-height) 45px auto;
+  }
+  .lobby-page .lobby-brand-block strong { font-size: clamp(19px, 5.6vw, 22px); }
+  .lobby-page .lobby-masthead-main::before {
+    mask-image: linear-gradient(90deg, transparent calc(50% + min(31vw, 229px) - 146px), #000 calc(50% + min(31vw, 229px) - 48px));
+  }
+  .lobby-page .lobby-live-metrics { padding-block: 3px; }
+  .lobby-page .lobby-profile-action-group { margin-top: 0; padding-top: 6px; }
+  .lobby-page[data-scale-mode="fixed"] .lobby-profile-top { padding-top: 8px; }
+}
+
+/* Short portrait screens keep the role name and both actions next to the art.
+   Give the full introduction its own row, with the same 16px text as on taller phones. */
+@media (max-width: 619px) and (max-height: 767px) {
+  .lobby-page .lobby-profile-art { grid-row: 1 / 4; }
+  .lobby-page .lobby-profile-action-group {
+    grid-area: 2 / 2;
+    grid-template-columns: 1fr;
+    align-self: center;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .lobby-page .lobby-unlock-goal { grid-area: 3 / 2; padding: 3px 6px; font-size: 12px; }
+  .lobby-page .lobby-profile-summary {
+    grid-area: 4 / 1 / 5 / -1;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid var(--campus-rule);
+  }
+  .lobby-page .lobby-profile-stat-columns { grid-row: 5; }
+  .lobby-page .lobby-profile-growth-summary { grid-row: 6; }
+}
+
+/* On very short screens the two buttons share a row, leaving room for the unlock goal. */
+@media (max-width: 619px) and (max-height: 619px) {
+  .lobby-page .lobby-profile-art > .lobby-portrait-card { --portrait-image-height: 130px; }
+  .lobby-page .lobby-profile-art { align-self: start; }
+  .lobby-page .is-owned .lobby-profile-art { grid-row: 1 / 3; }
+  .lobby-page .lobby-profile-action-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: start;
+  }
+  .lobby-page[data-scale-mode="fixed"] .lobby-profile-action-group :is(.lobby-start-button, .lobby-official-replays-button) {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  .lobby-page .lobby-profile-action-group .lobby-start-button-arrow { width: 12px; }
+  .lobby-page .lobby-unlock-goal { align-self: start; }
+}
+
+/* Wide phones can show the selected portrait alongside the catalogue. The rest
+   of the lobby keeps the full width, including long talent and year previews. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 620px) and (max-width: 820px) {
+    .lobby-page[data-scale-mode="fixed"] .lobby-grid {
+      display: grid;
+      grid-template-columns: 43% clamp(100px, 15vw, 122px) minmax(0, 1fr);
+      grid-template-rows: auto;
+    }
+    .lobby-page[data-scale-mode="fixed"] .lobby-role-rail {
+      grid-area: 2 / 1 / 6 / 2;
+      align-self: center;
+      z-index: 1;
+      padding: 6px 10px;
+    }
+    .lobby-page .lobby-profile-main {
+      grid-area: 2 / 1 / 10 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+      align-self: stretch;
+      gap: 0;
+      padding: 8px 10px;
+    }
+    .lobby-page[data-scale-mode="fixed"] .lobby-profile-top { display: contents; }
+    .lobby-page .lobby-profile-top::after { display: none; }
+    .lobby-page .lobby-profile-art { grid-area: 1 / 2 / 3 / 3; margin-inline: 4px 9px; }
+    .lobby-page .lobby-role-identity { grid-area: 1 / 3; gap: 2px; }
+    .lobby-page .lobby-profile-summary { grid-area: 2 / 3; padding-block: 6px; line-height: 1.4; }
+    .lobby-page .lobby-profile-action-group { grid-area: 3 / 2 / 4 / -1; align-self: center; }
+    .lobby-page .lobby-unlock-goal { grid-area: 4 / 2 / 5 / -1; margin-top: 6px; }
+    .lobby-page .lobby-profile-stat-columns {
+      grid-area: 5 / 1 / 6 / -1;
+      margin-block: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--campus-rule);
+    }
+    .lobby-page .lobby-profile-growth-summary { grid-area: 6 / 1 / 7 / -1; }
+    .lobby-page .lobby-extreme-rewards { grid-area: 7 / 1 / 8 / -1; }
+    .lobby-page .lobby-profile-growth-card { grid-area: 8 / 1 / 9 / -1; }
+    .lobby-page .lobby-masthead-side,
+    .lobby-page .lobby-profile-achievement-rail { grid-column: 1 / -1; }
+  }
 }
 
 @media (max-width: 360px) {

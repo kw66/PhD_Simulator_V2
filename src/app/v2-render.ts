@@ -34,6 +34,7 @@ export function renderApp(
       playUiState.isSaveLoading,
       playUiState.roleHistoryPageIndex,
       playUiState.rewinderStartYear,
+      playUiState.lobbyRoleView,
     )
     : renderPlayScreen(displayState, {
       ...playUiState,

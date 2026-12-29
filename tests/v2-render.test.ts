@@ -989,8 +989,8 @@ describe("v2 render lobby shell", () => {
     for (const achievement of getAchievementDisplayPages("genius-reversed")[0]!.achievements) {
       expect(html).toContain(`data-achievement-id="${achievement.id}"`);
     }
-    expect(html).toContain('class="lobby-start-lock" role="group" tabindex="0"');
-    expect(html).toContain('data-tooltip="解锁目标：院士转世 · 一局内AI订阅累计30金币"');
+    expect(html).toContain('class="lobby-role-status">预览 · 逆位</span>');
+    expect(html).toContain('id="lobby-unlock-goal">解锁目标：院士转世 · 一局内AI订阅累计30金币</p>');
     expect(html).toContain('<button class="lobby-start-button is-disabled" type="button" disabled');
     expect(html).not.toContain("成就系统待接入：完成院士路线的逆位挑战后解锁");
     expect(html).not.toContain("查看解锁条件");
@@ -1000,14 +1000,17 @@ describe("v2 render lobby shell", () => {
   it.each([
     ["rich", "大多数 · 金币达到30"],
     ["normal-reversed", "大多数 · 获得电动按摩椅"],
+    ["research-captain", "通用 · 解锁全部6个基础正位角色"],
+    ["rewinder", "通用 · 完成24个不同成就"],
   ] as const)("shows the displayed unlock goal for %s on the locked start control", (roleId, description) => {
     const account = createDefaultAccountProfile();
     account.selectedLobbyRoleId = roleId;
     const html = renderApp(createInitialState(), account);
 
-    expect(html).toContain(`data-tooltip="解锁目标：${description}"`);
-    expect(html).toContain('class="lobby-start-lock" role="group" tabindex="0"');
+    expect(html).toContain(`id="lobby-unlock-goal">解锁目标：${description}</p>`);
+    expect(html).toContain('class="lobby-start-lock" role="group" aria-describedby="lobby-unlock-goal"');
     expect(html).toContain('<button class="lobby-start-button is-disabled" type="button" disabled');
+    expect(html).not.toContain('data-action="start-game"');
   });
 
   it("shows the four-tier normal talent design with independent prices without spending points", () => {

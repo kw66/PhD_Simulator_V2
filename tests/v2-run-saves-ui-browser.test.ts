@@ -140,6 +140,77 @@ describe("run save controls in the game", () => {
     } finally { await page.close(); }
   }, 30_000);
 
+  it("keeps browsing separate from the selected role, its talents and its save across the mobile breakpoint", async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 }, reducedMotion: "reduce" });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    const group = (id: string) => page.locator(`[data-ui-role-group="${id}"]`);
+    const role = (id: string) => page.locator(`.lobby-role-card[data-role-id="${id}"]`);
+    const start = page.locator('[data-action="start-game"]');
+    const waitForStore = () => page.waitForFunction(() => (window as unknown as SaveWindow).saveStore?.isReady());
+    try {
+      await page.goto(url);
+      await waitForStore();
+      await page.locator('[data-talent-id="first-month-drive"]').click();
+      await group("special").click();
+      await page.locator("[data-ui-role-history-page]").click();
+      expect(await group("special").getAttribute("aria-selected")).toBe("true");
+      expect(await start.getAttribute("data-role-id")).toBe("normal");
+      expect(await page.locator(".lobby-role-card.is-selected").count()).toBe(0);
+      await start.click();
+      const runId = await page.evaluate(async () => {
+        const store = (window as unknown as SaveWindow).saveStore;
+        await store.flushSaves();
+        return store.getCurrentRunId();
+      });
+      expect(runId).toBeTruthy();
+
+      await page.reload();
+      await waitForStore();
+      expect(await group("upright").getAttribute("aria-selected")).toBe("true");
+      expect(await start.textContent()).toContain("继续游戏");
+      await group("cursed").click();
+      await role("cursed-debt").click();
+      expect(await start.textContent()).toContain("开始游戏");
+      await page.locator('[data-curse-difficulty="5"]').click();
+      await group("reversed").click();
+      await page.reload();
+      await waitForStore();
+      expect(await group("cursed").getAttribute("aria-selected")).toBe("true");
+      expect(await page.locator('[data-curse-difficulty="5"]').getAttribute("aria-pressed")).toBe("true");
+      await page.setViewportSize({ width: 821, height: 900 });
+      const next = page.locator('[data-action="change-lobby-role-page"].pager-arrow[data-delta="1"]');
+      await next.waitFor();
+      expect(await next.isDisabled()).toBe(true);
+      expect(await role("cursed-debt").getAttribute("aria-pressed")).toBe("true");
+      expect(await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const profile = box(".lobby-profile-main");
+        return profile.width > 0 && box(".lobby-role-rail").right <= profile.left + 1
+          && profile.right <= box(".lobby-profile-achievement-rail").left + 1;
+      })).toBe(true);
+      await page.locator('[data-action="change-lobby-role-page"].pager-arrow[data-delta="-1"]').click();
+      expect(await page.locator(".lobby-role-card").count()).toBe(14);
+      expect(await page.locator(".lobby-role-row").filter({ has: role("normal") }).locator(".lobby-role-card").evaluateAll(cards =>
+        cards.map(card => card.dataset.roleId))).toEqual(["normal", "normal-reversed"]);
+      expect(await start.getAttribute("data-role-id")).toBe("cursed-debt");
+      await page.setViewportSize({ width: 820, height: 900 });
+      await group("cursed").waitFor();
+      expect(await group("cursed").getAttribute("aria-selected")).toBe("true");
+      await group("upright").click();
+      await role("normal").click();
+      await group("special").click();
+      expect(await start.textContent()).toContain("继续游戏");
+      await start.click();
+      expect(await page.evaluate(() => {
+        const store = (window as unknown as SaveWindow).saveStore;
+        return { id: store.getCurrentRunId(), role: store.getState().selectedRoleId, phase: store.getState().phase,
+          talent: store.getState().roleTalents?.levels["first-month-drive"],
+          starts: store.getLobbyState().roleProgress.normal.startedRuns, debtSave: store.hasRoleSave("cursed-debt") };
+      })).toEqual({ id: runId, role: "normal", phase: "playing", talent: 1, starts: 1, debtSave: false });
+    } finally { await page.close(); }
+  }, 30_000);
+
   it("resumes after reload, rewinds through settings from the ending, then settles exactly once", async () => {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     const base = server.resolvedUrls!.local[0]!;

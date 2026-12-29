@@ -1,5 +1,7 @@
 import { startGameFromLobby } from "./helpers/v2-start-game";
 import { DATA_EPOCH } from "../src/core/v2-data-epoch";
+import { getRoleDefinition } from "../src/core/v2-progression";
+import { getRoleProfileSummary } from "../src/core/v2-role-lobby-meta";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
@@ -56,12 +58,13 @@ describe("mobile navigation and readable status", () => {
     } finally { await page.close(); }
   }, 30_000);
 
-  it.each([320, 390, 1440])("keeps the chosen card and the full rewinder description visible at %spx", async width => {
+  it.each([320, 390, 1440])("keeps the chosen card and the full special role descriptions visible at %spx", async width => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true });
     const url = server.resolvedUrls!.local[0]!;
     await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
     try {
       await page.goto(url);
+      if (width <= 820) await page.locator('[data-ui-role-group="special"]').tap();
       const strip = page.locator(".lobby-role-list");
       const card = strip.locator('[data-role-id="rewinder"]');
       await card.tap();
@@ -74,7 +77,12 @@ describe("mobile navigation and readable status", () => {
       await page.locator("[data-ui-role-history-page]").tap();
       await expect.poll(inView).toBe(true);
       const pager = page.locator(".lobby-role-rail .pager-arrow");
-      expect(await pager.evaluateAll(arrows => arrows[0].getBoundingClientRect().top === arrows[1].getBoundingClientRect().top)).toBe(true);
+      if (width > 820) {
+        expect(await pager.evaluateAll(arrows => arrows[0].getBoundingClientRect().top === arrows[1].getBoundingClientRect().top)).toBe(true);
+      } else {
+        expect(await pager.first().isVisible()).toBe(false);
+        expect(await page.locator('[data-ui-role-group="special"]').getAttribute("aria-selected")).toBe("true");
+      }
       await page.locator("[data-rewinder-special]").tap();
       const rule = page.locator(".rewinder-preview-card .lobby-normal-tree-detail:visible p").last();
       expect(await rule.textContent()).toContain("8月归档");
@@ -82,8 +90,120 @@ describe("mobile navigation and readable status", () => {
       const bounds = await limit.boundingBox();
       const line = await rule.boundingBox();
       expect(line!.y + line!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height + 1);
+      await strip.locator('[data-role-id="research-captain"]').tap();
+      await page.locator('[data-tag-role-id="rich"]').tap();
+      const effect = page.locator(".captain-tag-effects:visible p").last();
+      expect(await effect.textContent()).toContain("非富可敌国成员");
+      expect(await effect.evaluate(el => el.getBoundingClientRect().bottom
+        <= el.closest(".lobby-talent-tree")!.getBoundingClientRect().bottom + 1)).toBe(true);
     } finally { await page.close(); }
-  });
+  }, 30_000);
+
+  it.each([320, 390, 736])("keeps all role groups legible and preserves paired positions at %spx", async width => {
+    const page = await browser.newPage({ viewport: { width, height: width === 736 ? 414 : width === 320 ? 568 : 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    try {
+      await page.goto(url);
+      const tabs = page.locator('.lobby-role-tabs [role="tab"]');
+      const cards = page.locator(".lobby-role-list .lobby-role-card");
+      const upright = ["normal", "rich", "genius", "teacher-child", "social", "chosen"] as const;
+      const groups = [
+        ["upright", "正位", upright, 3],
+        ["reversed", "逆位", upright.map(id => `${id}-reversed` as const), 3],
+        ["special", "特殊", ["research-captain", "rewinder"], 2],
+        ["cursed", "诅咒", ["special-finite-life", "special-fading-genius", "cursed-frail", "cursed-debt"], 2],
+      ] as const;
+      await tabs.first().waitFor();
+      expect((await tabs.allTextContents()).map(text => text.replace(/\s+/g, ""))).toEqual(groups.map(([, label, ids]) => label + ids.length));
+      if (width === 736) {
+        expect(await page.evaluate(() => document.querySelector(".lobby-role-rail")!.getBoundingClientRect().right
+          <= document.querySelector(".lobby-profile-art")!.getBoundingClientRect().left)).toBe(true);
+      }
+      for (const [group, label, ids, columns] of groups) {
+        const tab = page.locator(`[data-ui-role-group="${group}"]`);
+        if (group !== "upright") await tab.tap();
+        expect(await tab.getAttribute("aria-selected")).toBe("true");
+        expect(await cards.evaluateAll(nodes => nodes.map(node => node.dataset.roleId))).toEqual(ids);
+        const rects = await cards.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+        for (const [index, rect] of rects.entries()) {
+          expect(rect.left).toBeGreaterThanOrEqual(0);
+          expect(rect.right).toBeLessThanOrEqual(width);
+          expect(rect.height).toBeGreaterThanOrEqual(44);
+          expect(rect.left).toBeCloseTo(rects[index % columns].left);
+          expect(rect.top).toBeCloseTo(rects[index - index % columns].top);
+          if (index % columns) expect(rect.left).toBeGreaterThanOrEqual(rects[index - 1].right);
+          if (index >= columns) expect(rect.top).toBeGreaterThanOrEqual(rects[index - columns].bottom);
+        }
+        for (const id of ids) {
+          const button = page.locator(`.lobby-role-card[data-role-id="${id}"]`);
+          await button.tap();
+          expect(await button.getAttribute("aria-pressed")).toBe("true");
+          expect(await button.getAttribute("aria-label")).toContain(getRoleDefinition(id).name);
+          expect(await page.locator(".lobby-profile-art-name").innerText()).toBe(getRoleDefinition(id).name);
+          const summary = page.locator(".lobby-profile-summary");
+          expect(await summary.innerText()).toBe(getRoleProfileSummary(id));
+          expect(await summary.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+            && [...document.querySelectorAll(".lobby-role-list, .lobby-profile-summary, .lobby-unlock-goal")].every(el =>
+              el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)), `overflow for ${id}`).toBe(true);
+          const playable = id === "normal" || group === "cursed";
+          expect(await page.locator(".lobby-role-status").innerText()).toBe(`${playable ? "已选" : "预览"} · ${label}`);
+          expect(await page.locator(".lobby-start-button").isEnabled()).toBe(playable);
+          expect(await page.locator("#lobby-unlock-goal").isVisible()).toBe(!playable);
+          if (playable) {
+            const start = page.locator('[data-action="start-game"]');
+            expect(await start.getAttribute("data-role-id")).toBe(id);
+            expect(await start.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), id).toBe(true);
+          }
+          if (width === 320) {
+            expect(await summary.evaluate(el => el.getBoundingClientRect().top >= Math.max(
+              ...[...document.querySelectorAll(".lobby-portrait-card, .lobby-start-button, .lobby-unlock-goal")]
+                .map(item => item.getBoundingClientRect().bottom),
+            )), id).toBe(true);
+          }
+        }
+      }
+    } finally { await page.close(); }
+  }, 30_000);
+
+  it.each([390, 1440])("opens a locked portrait without changing the selection and restores focus at %spx", async width => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: width === 390 ? "reduce" : "no-preference" });
+    const url = server.resolvedUrls!.local[0]!;
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    try {
+      await page.goto(url);
+      if (width <= 820) {
+        await page.locator('[data-ui-role-group="upright"]').press("ArrowRight");
+        expect(await page.locator('.lobby-role-tabs [aria-selected="true"]:focus').getAttribute("data-ui-role-group")).toBe("reversed");
+        expect(await page.locator('[data-action="start-game"]').getAttribute("data-role-id")).toBe("normal");
+      }
+      await page.locator('.lobby-role-card[data-role-id="normal-reversed"]').click();
+      const portrait = page.locator(".lobby-profile-art > button.lobby-portrait-card");
+      const dialog = page.locator("dialog.lobby-portrait-dialog[open]");
+      const image = portrait.locator("img");
+      const src = await image.getAttribute("src");
+      expect(await portrait.getAttribute("data-portrait-tone")).toBe("reversed");
+      await portrait.press("Enter");
+      await dialog.waitFor();
+      const art = dialog.locator('[data-portrait-tone="reversed"]');
+      expect(await art.evaluate(el => getComputedStyle(el, "::after").animationName)).toBe(width === 390 ? "none" : "lobby-portrait-sheen-a");
+      const enlarged = art.locator("img");
+      await enlarged.evaluate((image: HTMLImageElement) => image.decode());
+      expect(await enlarged.getAttribute("src")).toBe(src);
+      expect((await enlarged.boundingBox())!.width).toBeGreaterThan((await image.boundingBox())!.width);
+      expect(await dialog.locator(".lobby-portrait-frame").isVisible()).toBe(true);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await expect.poll(() => portrait.evaluate(el => el === document.activeElement)).toBe(true);
+      await portrait.click();
+      await dialog.locator("[data-ui-close-portrait]").click();
+      await dialog.waitFor({ state: "hidden" });
+      expect(await page.locator(".lobby-role-card.is-selected").getAttribute("data-role-id")).toBe("normal-reversed");
+      expect(await page.locator("#lobby-unlock-goal").innerText()).toContain("获得电动按摩椅");
+      expect(await page.locator(".lobby-start-button").isDisabled()).toBe(true);
+    } finally { await page.close(); }
+  }, 30_000);
 
   it.each([320, 390, 430])("keeps %spx status compact, pending events reachable, and touch tooltips dismissible", async width => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true });

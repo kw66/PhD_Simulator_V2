@@ -7,6 +7,9 @@ import type { AcademicArchiveAct } from "./v2-render-rewinder-academic";
 
 export type PlayTabId = "events" | "workstation" | "relationship" | "shop" | "research" | "talent" | "settings";
 export type RoleRailViewId = "achievements" | "messages" | "announcements";
+export type LobbyRoleGroup = "upright" | "reversed" | "special" | "cursed";
+/** Browsing is local to the lobby. A desktop page or a phone group never selects a role. */
+export type LobbyRoleView = number | LobbyRoleGroup;
 export type TalentPanelTabId = "character" | "relation" | "equip" | "growth" | "publication";
 export type ShopUpgradeNoticeTab = Extract<ShopTabId, "ai" | "coffee">;
 export type ResearchSortMode = "year" | "citations";
@@ -31,6 +34,7 @@ export interface PlayRenderUiState {
   activeRoleRailView?: RoleRailViewId;
   announcementPageIndex?: number;
   roleHistoryPageIndex?: number;
+  lobbyRoleView?: LobbyRoleView;
   rewinderStartYear?: number;
   talentTreePageIndex?: number;
   talentTreeSelectedNodeByPage?: readonly number[];

@@ -1,12 +1,16 @@
 /* The selected illustration is framed independently from the small role picker. */
-.lobby-page .lobby-profile-art > .lobby-portrait-card {
-  --portrait-frame-width: 4px;
-  --portrait-image-height: 346px;
+[data-portrait-tone] {
   --portrait-frame-color: #ba9856;
   --portrait-frame-light: #f5e3ac;
   --portrait-frame-dark: #77603b;
   --portrait-frame-glow: #e4c47b;
   --portrait-frame-shadow: #67563566;
+}
+
+.lobby-page .lobby-profile-art > .lobby-portrait-card,
+.lobby-portrait-zoom-art {
+  --portrait-frame-width: 4px;
+  --portrait-image-height: 346px;
   position: relative;
   isolation: isolate;
   display: block;
@@ -21,14 +25,14 @@
   background: var(--portrait-frame-dark);
   color: inherit;
   box-shadow: 0 0 0 1px var(--portrait-frame-dark), 0 0 0 2px var(--portrait-frame-light), 0 0 0 3px var(--portrait-frame-shadow), 0 5px 12px rgba(40, 47, 36, .18);
-  cursor: pointer;
+  cursor: zoom-in;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transform-origin: center 65%;
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
-.lobby-page .lobby-profile-art > .lobby-portrait-card[data-portrait-tone="reversed"] {
+[data-portrait-tone="reversed"] {
   --portrait-frame-color: #8564aa;
   --portrait-frame-light: #e4cdf7;
   --portrait-frame-dark: #4c366d;
@@ -36,7 +40,7 @@
   --portrait-frame-shadow: #56397266;
 }
 
-.lobby-page .lobby-profile-art > .lobby-portrait-card[data-portrait-tone="special"] {
+[data-portrait-tone="special"] {
   --portrait-frame-color: #5a89b7;
   --portrait-frame-light: #d0eaf9;
   --portrait-frame-dark: #315b7c;
@@ -44,7 +48,7 @@
   --portrait-frame-shadow: #375e7b66;
 }
 
-.lobby-page .lobby-profile-art > .lobby-portrait-card[data-portrait-tone="cursed"] {
+[data-portrait-tone="cursed"] {
   --portrait-frame-color: #864a52;
   --portrait-frame-light: #d7a0a0;
   --portrait-frame-dark: #4e272e;
@@ -65,7 +69,7 @@
   user-select: none;
 }
 
-.lobby-page .lobby-portrait-frame {
+.lobby-portrait-frame {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -81,26 +85,85 @@
   filter: drop-shadow(0 1px 1px var(--portrait-frame-dark));
 }
 
-.lobby-page .portrait-frame-outline { stroke-width: 2; opacity: .9; }
-.lobby-page .portrait-frame-rail { stroke-width: 2.2; }
-.lobby-page .portrait-frame-inner { stroke-width: 1.4; opacity: .65; }
-.lobby-page .portrait-frame-fill { fill: currentColor; stroke-width: 1; }
-.lobby-page .portrait-frame-side { fill: var(--portrait-frame-dark); stroke-width: 1.8; }
-.lobby-page .portrait-frame-crest { fill: var(--portrait-frame-dark); }
-.lobby-page .portrait-frame-corner { stroke-width: 2.4; }
-.lobby-page [data-portrait-tone="reversed"] .portrait-frame-corner { stroke-linejoin: miter; }
-.lobby-page [data-portrait-tone="cursed"] .portrait-frame-inner { stroke-dasharray: 64 7 13 9; }
-.lobby-page [data-portrait-tone="special"] .portrait-frame-inner { stroke-dasharray: 4 7; }
+.portrait-frame-outline { stroke-width: 2; opacity: .9; }
+.portrait-frame-rail { stroke-width: 2.2; }
+.portrait-frame-inner { stroke-width: 1.4; opacity: .65; }
+.portrait-frame-fill { fill: currentColor; stroke-width: 1; }
+.portrait-frame-side { fill: var(--portrait-frame-dark); stroke-width: 1.8; }
+.portrait-frame-crest { fill: var(--portrait-frame-dark); }
+.portrait-frame-corner { stroke-width: 2.4; }
+[data-portrait-tone="reversed"] .portrait-frame-corner { stroke-linejoin: miter; }
+[data-portrait-tone="cursed"] .portrait-frame-inner { stroke-dasharray: 64 7 13 9; }
+[data-portrait-tone="special"] .portrait-frame-inner { stroke-dasharray: 4 7; }
 
-.lobby-page .lobby-portrait-card::before,
-.lobby-page .lobby-portrait-card::after {
+.lobby-portrait-zoom-mark {
+  position: absolute;
+  right: 6%;
+  bottom: 3.5%;
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  z-index: 4;
+  border-radius: 4px;
+  background: #171c1cd6;
+  color: #fff3d1;
+  pointer-events: none;
+}
+.lobby-portrait-zoom-mark svg { width: .8em; height: .8em; }
+
+html:has(.lobby-portrait-dialog[open]) { overflow: hidden; }
+.lobby-portrait-dialog {
+  width: fit-content;
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 8px;
+  border: 0;
+  margin: auto;
+  overflow: visible;
+  background: none;
+  color: #fff7e4;
+}
+.lobby-portrait-dialog::backdrop {
+  background: #09192adc;
+  backdrop-filter: blur(5px);
+}
+.lobby-portrait-dialog button {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: inherit;
+  font: 600 15px/1.5 var(--ui-font-cjk);
+  letter-spacing: .04em;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  padding: 0;
+  cursor: zoom-out;
+}
+.lobby-portrait-dialog button:focus-visible { outline: 2px solid #fff0c7; outline-offset: 7px; }
+.lobby-portrait-dialog .lobby-portrait-zoom-art {
+  width: max-content;
+  cursor: zoom-out;
+}
+.lobby-portrait-zoom-art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 44px);
+  max-height: calc(100dvh - 86px);
+  border-radius: 5px;
+}
+
+:is(.lobby-portrait-card, .lobby-portrait-zoom-art)::before,
+:is(.lobby-portrait-card, .lobby-portrait-zoom-art)::after {
   content: "";
   position: absolute;
   z-index: 2;
   pointer-events: none;
 }
 
-.lobby-page .lobby-portrait-card::before {
+:is(.lobby-portrait-card, .lobby-portrait-zoom-art)::before {
   inset: 1px;
   border: 1px solid var(--portrait-frame-dark);
   border-radius: 5px;
@@ -108,7 +171,7 @@
   opacity: .65;
 }
 
-.lobby-page .lobby-portrait-card::after {
+:is(.lobby-portrait-card, .lobby-portrait-zoom-art)::after {
   inset: -20% -80%;
   background: linear-gradient(112deg, transparent 39%, rgba(255, 249, 224, .24) 48%, rgba(255, 255, 244, .42) 50%, rgba(255, 249, 224, .16) 53%, transparent 62%);
   opacity: 0;
@@ -136,7 +199,7 @@
   }
 }
 
-.lobby-page .lobby-portrait-card.is-shimmer-a::after {
+:is(.lobby-portrait-card, .lobby-portrait-zoom-art).is-shimmer-a::after {
   animation: lobby-portrait-sheen-a 650ms ease-out;
 }
 
@@ -181,5 +244,5 @@
     transform: none;
   }
 
-  .lobby-page .lobby-portrait-card::after { animation: none; }
+  :is(.lobby-portrait-card, .lobby-portrait-zoom-art)::after { animation: none; }
 }

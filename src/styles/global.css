@@ -2407,50 +2407,8 @@ button.pager-arrow:disabled {
 }
 
 .lobby-start-lock {
-  position: relative;
   display: inline-flex;
   border-radius: 6px;
-  cursor: help;
-}
-
-.lobby-start-lock .lobby-start-button {
-  pointer-events: none;
-}
-
-.lobby-start-lock:focus-visible {
-  outline: 2px solid rgba(107, 93, 68, 0.6);
-  outline-offset: 3px;
-}
-
-.lobby-start-lock::after {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 8px);
-  right: 0;
-  width: max-content;
-  max-width: min(280px, calc(100vw - 24px));
-  padding: 7px 9px;
-  border: 1px solid rgba(69, 65, 55, 0.2);
-  border-radius: 4px;
-  background: rgba(52, 51, 46, 0.97);
-  color: rgba(255, 252, 242, 0.97);
-  box-shadow: 0 5px 12px rgba(24, 30, 27, 0.18);
-  content: attr(data-tooltip);
-  font-family: var(--ui-font-cjk);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.45;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition: opacity 120ms ease, transform 120ms ease;
-  white-space: normal;
-}
-
-.lobby-start-lock:hover::after,
-.lobby-start-lock:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .lobby-start-button.is-disabled,
@@ -2492,17 +2450,13 @@ button.pager-arrow:disabled {
 }
 
 .lobby-profile-summary {
-  display: -webkit-box;
   max-width: none;
-  overflow: hidden;
   color: var(--setup-body-color);
   font-family: var(--ui-font-cjk);
-  font-size: var(--setup-body-size);
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.62;
   margin: 0;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
 .lobby-profile-growth-card {
@@ -4120,7 +4074,6 @@ button.pager-arrow:disabled {
 }
 
 /* Keep every custom hover explanation visually consistent. */
-.lobby-start-lock::after,
 .lobby-growth-level-hint::after,
 .lobby-growth-multiplier-hint::after,
 .lobby-talent-points-hint::after,
@@ -11186,27 +11139,6 @@ button[data-card-icon-action]:focus-visible {
   .play-page[data-scale-mode="fixed"] .play-left-rail,
   .play-page[data-scale-mode="fixed"] .play-right-rail {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lobby-page[data-scale-mode="fixed"] .lobby-role-list {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-  }
-
-  .lobby-page[data-scale-mode="fixed"] .lobby-role-row {
-    display: contents;
-  }
-
-  .lobby-page[data-scale-mode="fixed"] .lobby-role-card {
-    flex: 0 0 108px;
-    scroll-snap-align: start;
-  }
-
-  .lobby-page[data-scale-mode="fixed"] .lobby-profile-info-head {
-    flex-wrap: wrap;
   }
 
   .lobby-page[data-scale-mode="fixed"] .lobby-role-rail,

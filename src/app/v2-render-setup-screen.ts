@@ -40,7 +40,7 @@ import { renderLobbyAnnouncementRailView } from "./v2-render-announcements";
 import { renderAchievementCard } from "./v2-render-achievement-progress";
 import { getAchievementGlobalCompletion } from "./v2-achievement-stats";
 import { getAchievementScopeLabels, isAchievementCompleted } from "../core/v2-achievement-scope";
-import type { RoleRailViewId } from "./v2-render-types";
+import type { LobbyRoleGroup, LobbyRoleView, RoleRailViewId } from "./v2-render-types";
 import { renderCaptainTags } from "./v2-render-captain-tags";
 import { renderRewinderPreview } from "./v2-render-rewinder";
 import { getNextRewinderCycleNumber } from "../core/v2-rewinder-cycle";
@@ -50,12 +50,14 @@ import { getSelectedCurseDifficulty, getUnlockedCurseDifficulty } from "../core/
 import { isCursedRole } from "../core/v2-curse-system";
 import { getExtremeRewards } from "../core/v2-extreme-rewards";
 import { ENABLE_LOCAL_PLAYGROUND } from "../core/v2-development-flags";
-import { renderLobbyPortrait } from "./v2-lobby-portrait";
+import { getLobbyRoleGroup, renderLobbyPortrait } from "./v2-lobby-portrait";
 import "../styles/lobby-profile-layout.css";
 import "../styles/campus-lobby.css";
 
-const SPECIAL_ROLE_IDS = new Set<RoleId>(["rewinder", "research-captain"]);
-const CURSED_ROLE_IDS = new Set<RoleId>(["cursed-frail", "cursed-debt", "special-finite-life", "special-fading-genius"]);
+const ROLE_GROUP_LABELS: Record<LobbyRoleGroup, string> = {
+  upright: "正位", reversed: "逆位", special: "特殊", cursed: "诅咒",
+};
+export const LOBBY_ROLE_GROUPS = Object.keys(ROLE_GROUP_LABELS) as LobbyRoleGroup[];
 function hasDesignedTalentTree(roleId: RoleId): roleId is keyof typeof DESIGNED_TALENT_TREES {
   return Object.hasOwn(DESIGNED_TALENT_TREES, roleId);
 }
@@ -80,42 +82,6 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function getRoleToneClass(roleId: RoleId): string {
-  if (SPECIAL_ROLE_IDS.has(roleId)) {
-    return " tone-special";
-  }
-
-  if (CURSED_ROLE_IDS.has(roleId)) {
-    return " tone-cursed";
-  }
-
-  return getRoleDefinition(roleId).mode === "reversed" ? " tone-reversed" : " tone-upright";
-}
-
-function getRoleModeLabel(roleId: RoleId): string {
-  if (SPECIAL_ROLE_IDS.has(roleId)) {
-    return "特殊";
-  }
-
-  if (CURSED_ROLE_IDS.has(roleId)) {
-    return "诅咒";
-  }
-
-  return getRoleDefinition(roleId).mode === "reversed" ? "逆位" : "正位";
-}
-
-function getRoleModeClass(roleId: RoleId): string {
-  if (SPECIAL_ROLE_IDS.has(roleId)) {
-    return "is-special";
-  }
-
-  if (CURSED_ROLE_IDS.has(roleId)) {
-    return "is-cursed";
-  }
-
-  return getRoleDefinition(roleId).mode === "reversed" ? "is-reversed" : "is-upright";
-}
-
 function isLobbyAchievementUnlocked(
   accountProfile: AccountProfile,
   achievement: RoleAchievementDefinition,
@@ -135,25 +101,28 @@ function renderRoleCardLevelBadge(roleId: RoleId, level: number, owned: boolean)
   return `<span class="lobby-role-card-level-badge">Lv ${renderAnimatedNumber(`role:${roleId}:card:level`, level)}</span>`;
 }
 
-function renderRoleCard(roleId: RoleId, accountProfile: AccountProfile, selectedRoleId: RoleId): string {
+function renderRoleCard(roleId: RoleId, accountProfile: AccountProfile, compact = false): string {
   const role = getRoleDefinition(roleId);
   const progress = accountProfile.roleProgress[roleId];
   const owned = isRoleOwned(accountProfile, roleId);
-  const toneClass = getRoleToneClass(roleId);
+  const selectedRoleId = accountProfile.selectedLobbyRoleId;
+  const group = getLobbyRoleGroup(roleId);
+  const name = escapeHtml(compact && group === "reversed" ? role.name.split("·")[0]! : role.name);
+  const cardName = !compact && group === "reversed" ? `<span>${name.replace("·", "·<wbr>")}</span>` : name;
   const selectedClass = selectedRoleId === roleId ? " is-selected" : "";
   const statusClass = owned ? " is-owned" : " is-locked";
   const level = getDisplayedRoleLevel(progress.level);
 
   return `
     <button
-      class="lobby-role-card${toneClass}${selectedClass}${statusClass}"
+      class="lobby-role-card tone-${group}${selectedClass}${statusClass}"
       type="button"
       data-action="select-role"
       data-role-id="${escapeHtml(role.id)}"
       aria-pressed="${selectedRoleId === roleId ? "true" : "false"}"
-      aria-label="${escapeHtml(`${role.name}，${getRoleModeLabel(roleId)}，${owned ? `等级${level}` : "未解锁"}`)}"
+      aria-label="${escapeHtml(`${role.name}，${ROLE_GROUP_LABELS[group]}，${owned ? `等级${level}` : "未解锁"}`)}"
     >
-      <strong class="lobby-role-card-name">${escapeHtml(role.name)}</strong>
+      <strong class="lobby-role-card-name">${cardName}</strong>
       <div class="lobby-role-card-portrait-shell">
         <img
           class="lobby-role-card-portrait"
@@ -167,16 +136,14 @@ function renderRoleCard(roleId: RoleId, accountProfile: AccountProfile, selected
         />
       </div>
       <div class="lobby-role-card-meta">
-        <div class="lobby-role-card-mode-band ${getRoleModeClass(roleId)}">
-          <span>${getRoleModeLabel(roleId)}</span>
-        </div>
+        ${compact ? "" : `<div class="lobby-role-card-mode-band is-${group}"><span>${ROLE_GROUP_LABELS[group]}</span></div>`}
         ${renderRoleCardLevelBadge(roleId, level, owned)}
       </div>
     </button>
   `;
 }
 
-function renderRolePager(accountProfile: AccountProfile): string {
+function renderRolePager(currentPage: number): string {
   const pageCount = getLobbyRolePageCount();
 
   return `
@@ -187,23 +154,57 @@ function renderRolePager(accountProfile: AccountProfile): string {
         aria-label="上一页"
         data-action="change-lobby-role-page"
         data-delta="-1"
-        ${accountProfile.lobbyRolePage <= 0 ? "disabled" : ""}
+        ${currentPage <= 0 ? "disabled" : ""}
       >
         <i data-lucide="chevron-left" aria-hidden="true"></i>
       </button>
-      ${renderLobbyPageDots(pageCount, accountProfile.lobbyRolePage, "change-lobby-role-page")}
+      ${renderLobbyPageDots(pageCount, currentPage, "change-lobby-role-page")}
       <button
         class="lobby-page-button pager-arrow"
         type="button"
         aria-label="下一页"
         data-action="change-lobby-role-page"
         data-delta="1"
-        ${accountProfile.lobbyRolePage >= pageCount - 1 ? "disabled" : ""}
+        ${currentPage >= pageCount - 1 ? "disabled" : ""}
       >
         <i data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
     </div>
   `;
+}
+
+export function renderLobbyRolePicker(account: AccountProfile, view: LobbyRoleView): string {
+  const roles = getRoleOptions();
+  const ownedCount = roles.filter(role => isRoleOwned(account, role.id)).length;
+  const header = `<div class="lobby-panel-header">
+    <div class="lobby-panel-title-block">
+      <h2><i data-lucide="book-open" aria-hidden="true"></i>角色图鉴</h2>
+      <span class="lobby-role-owned-count lobby-meta-count">已收录 ${ownedCount} / ${roles.length}${ENABLE_LOCAL_PLAYGROUND ? ' · <span data-local-playground title="全角色满级、诅咒全难度解锁；独立测试存档，不上传数据">本地测试</span>' : ""}</span>
+    </div>
+    ${typeof view === "number" ? `<div class="lobby-panel-header-meta">${renderRolePager(view)}</div>` : ""}
+  </div>`;
+  if (typeof view === "number") {
+    const rows = getLobbyRolePageRows({ ...account, lobbyRolePage: view });
+    return `${header}<div class="lobby-role-list" data-role-page="${view}">
+      ${rows.map(row => `<div class="lobby-role-row">${row.map(id => renderRoleCard(id, account)).join("")}</div>`).join("")}
+    </div>`;
+  }
+  // Keep the desktop pairing as the source of truth for both phone grids.
+  const groups: Record<LobbyRoleGroup, RoleId[]> = { upright: [], reversed: [], special: [], cursed: [] };
+  for (let page = 0; page < getLobbyRolePageCount(); page++) {
+    for (const row of getLobbyRolePageRows({ ...account, lobbyRolePage: page })) {
+      for (const id of row) groups[getLobbyRoleGroup(id)].push(id);
+    }
+  }
+  return `${header}
+    <div class="lobby-role-tabs" role="tablist" aria-label="角色分类">
+      ${LOBBY_ROLE_GROUPS.map(group => `<button type="button" role="tab" id="lobby-role-tab-${group}"
+        data-ui-role-group="${group}" aria-selected="${view === group}" aria-controls="lobby-role-group-panel"
+        tabindex="${view === group ? 0 : -1}">${ROLE_GROUP_LABELS[group]} <small>${groups[group].length}</small></button>`).join("")}
+    </div>
+    <div id="lobby-role-group-panel" class="lobby-role-list" role="tabpanel" aria-labelledby="lobby-role-tab-${view}" data-role-group="${view}">
+      ${groups[view].map(id => renderRoleCard(id, account, true)).join("")}
+    </div>`;
 }
 
 function renderLobbyPageDots(pageCount: number, currentPage: number, action: string): string {
@@ -311,7 +312,7 @@ function renderGrowthProgress(
   experienceMultiplier = DEFAULT_ROLE_EXP_GAIN_MULTIPLIER,
 ): string {
   const expTarget = pointSummary.nextExp;
-  const usesTalentPoints = !SPECIAL_ROLE_IDS.has(viewModel.role.id) && !isCursedRole(viewModel.role.id);
+  const usesTalentPoints = getLobbyRoleGroup(viewModel.role.id) !== "special" && !isCursedRole(viewModel.role.id);
   const passiveLevelHint = isCursedRole(viewModel.role.id) ? "四个诅咒难度均可自由选择，无需加点" : "";
   const passiveTalentHint = viewModel.role.id === "research-captain" ? "标签等级跟随对应基础角色等级"
     : viewModel.role.id === "rewinder" ? "每次挑战一个学年，8月归档，9月承接上一年成果" : "四个诅咒难度均可自由选择";
@@ -368,13 +369,17 @@ function renderProfileInfoPanel(viewModel: LobbySelectedRoleViewModel, allocatio
   return `
     <section class="lobby-profile-info">
       <div class="lobby-profile-info-head">
-        <h1 class="lobby-profile-art-name">${escapeHtml(viewModel.role.name)}</h1>
+        <div class="lobby-role-identity" aria-live="polite" aria-atomic="true">
+          <span class="lobby-role-status">${viewModel.unlockState.owned ? "已选" : "预览"} · ${ROLE_GROUP_LABELS[getLobbyRoleGroup(viewModel.role.id)]}</span>
+          <h1 class="lobby-profile-art-name">${escapeHtml(viewModel.role.name)}</h1>
+        </div>
         <div class="lobby-profile-action-group">
           <a class="lobby-official-replays-button" href="?replay=official" target="_blank" rel="noopener"><strong>录像与攻略</strong></a>
           ${viewModel.unlockState.owned
             ? `<button class="lobby-start-button" type="button" data-action="start-game" data-role-id="${escapeHtml(viewModel.role.id)}"${viewModel.role.id === "rewinder" ? ` data-rewinder-start-year="${rewinderStartYear}"` : ""}${isSaveLoading ? ' disabled aria-busy="true"' : ""}><span class="lobby-start-button-label">${isSaveLoading ? "读取中…" : hasRoleSave ? viewModel.role.id === "rewinder" ? "继续本学年" : "继续游戏" : viewModel.role.id === "rewinder" ? `开始第${rewinderStartYear}学年` : "开始游戏"}</span><i class="lobby-start-button-arrow" data-lucide="arrow-right" aria-hidden="true"></i></button>`
-            : `<span class="lobby-start-lock" role="group" tabindex="0" aria-label="${escapeHtml(unlockHint)}" data-tooltip="${escapeHtml(unlockHint)}"><button class="lobby-start-button is-disabled" type="button" disabled aria-label="角色尚未解锁"><span class="lobby-start-button-label">未解锁</span><i data-lucide="lock" aria-hidden="true"></i></button></span>`}
+            : `<span class="lobby-start-lock" role="group" aria-describedby="lobby-unlock-goal"><button class="lobby-start-button is-disabled" type="button" disabled aria-label="角色尚未解锁"><span class="lobby-start-button-label">未解锁</span><i data-lucide="lock" aria-hidden="true"></i></button></span>`}
         </div>
+        ${viewModel.unlockState.owned ? "" : `<p class="lobby-unlock-goal" id="lobby-unlock-goal">${escapeHtml(unlockHint)}</p>`}
       </div>
       <p class="lobby-profile-summary">${escapeHtml(viewModel.lobby.summary)}</p>
       <div class="lobby-profile-stat-columns">
@@ -679,10 +684,9 @@ export function renderSetupScreen(
   isSaveLoading = false,
   roleHistoryPageIndex = 0,
   rewinderStartYear?: number,
+  lobbyRoleView: LobbyRoleView = accountProfile.lobbyRolePage,
 ): string {
   const selectedRoleId = accountProfile.selectedLobbyRoleId;
-  const ownedCount = getRoleOptions().filter((role) => isRoleOwned(accountProfile, role.id)).length;
-  const rolePageRows = getLobbyRolePageRows(accountProfile);
 
   return `
     <main class="lobby-page" data-phase="setup" data-scale-mode="fixed">
@@ -692,22 +696,7 @@ export function renderSetupScreen(
             <section class="lobby-grid">
               <aside class="lobby-role-rail">
                 <div class="lobby-panel lobby-role-panel">
-                  <div class="lobby-panel-header">
-                    <div class="lobby-panel-title-block">
-                      <h2><i data-lucide="book-open" aria-hidden="true"></i>角色图鉴</h2>
-                      <span class="lobby-role-owned-count lobby-meta-count">已收录 ${ownedCount} / ${getRoleOptions().length}${ENABLE_LOCAL_PLAYGROUND ? ' · <span data-local-playground title="全角色满级、诅咒全难度解锁；独立测试存档，不上传数据">本地测试</span>' : ""}</span>
-                    </div>
-                    <div class="lobby-panel-header-meta">
-                      ${renderRolePager(accountProfile)}
-                    </div>
-                  </div>
-                  <div class="lobby-role-list" data-role-page="${accountProfile.lobbyRolePage}">
-                    ${rolePageRows.map((row) => `
-                      <div class="lobby-role-row">
-                        ${row.map((roleId) => renderRoleCard(roleId, accountProfile, selectedRoleId)).join("")}
-                      </div>
-                    `).join("")}
-                  </div>
+                  ${renderLobbyRolePicker(accountProfile, lobbyRoleView)}
                 </div>
               </aside>
 
