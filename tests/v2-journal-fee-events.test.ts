@@ -51,6 +51,7 @@ describe("player journal fee events", () => {
     const longHistory = { ...timeline, scoreHistory: Array.from({ length: 25 }, (_, index) => ({ totalMonths: index + 1, score: 90 + index * 2 })) };
     const html = renderJournalAcceptanceEvent(longHistory, "");
     expect(html).toContain("journal-chart-scroll");
+    expect(html).toContain('role="region" aria-label="期刊投稿分数走势图"');
     expect(html.match(/class="journal-chart-dot/g)).toHaveLength(25);
     expect(html).not.toContain("<ol>");
     expect(html).toContain('width="946"');

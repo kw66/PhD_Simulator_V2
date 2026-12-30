@@ -1,5 +1,6 @@
 import { recordPersonalIncome } from "./v2-money";
 import { roundAttribute } from "./v2-attribute-format";
+import { withGameRandomPreview } from "./v2-game-random";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
 import { recordAchievementSanCapGain } from "./v2-achievement-runtime-types";
 import { getEffectiveSocial } from "./v2-effective-attributes";
@@ -595,10 +596,21 @@ export function applyMonthStartSubscriptions(
     }, {});
   }
   if (activated.readingDetails.length > 0) {
-    const sanDelta = nextState.player.san - beforeActivation.player.san;
-    const researchDelta = nextState.player.research - beforeActivation.player.research;
-    const stats: Partial<PlayerStats> = { san: sanDelta };
-    if (researchDelta !== 0) stats.research = researchDelta;
+    const stats: Partial<PlayerStats> = {};
+    if (usesGameplayRulesFrom("20261231-r77")) {
+      for (const stat of PLAYER_STAT_IDS) {
+        const change = nextState.player[stat] - beforeActivation.player[stat];
+        const delta = stat === "money" ? roundMoney(change) : roundAttribute(change);
+        if (delta !== 0 || stat === "san") stats[stat] = delta;
+      }
+      // Gold Power already recorded its cost in paySanCost. Display it without booking it twice.
+      const paid = (nextState.personalSpending ?? 0) - (beforeActivation.personalSpending ?? 0);
+      resolution.recordedPersonalSpending = roundMoney((resolution.recordedPersonalSpending ?? 0) + paid);
+    } else {
+      stats.san = nextState.player.san - beforeActivation.player.san;
+      const researchDelta = nextState.player.research - beforeActivation.player.research;
+      if (researchDelta !== 0) stats.research = researchDelta;
+    }
     appendObservedAiEffect(resolution, {
       id: "ai-automatic-reading",
       name: "Kimi 自动阅读",
@@ -705,6 +717,11 @@ export function applyMonthlyEffects(state: GameState): AppliedMonthlyEffects {
 }
 
 export function previewNextMonthEffects(state: GameState): MonthlyEffectResolution {
+  // A favor milestone can generate a paper during a year-end preview.
+  return withGameRandomPreview(state, () => previewNextMonthEffectsInternal(state));
+}
+
+function previewNextMonthEffectsInternal(state: GameState): MonthlyEffectResolution {
   if (state.phase === "finished" || state.totalMonths >= state.maxMonths) {
     return { items: [], totals: emptyTotals(), player: { ...state.player } };
   }
@@ -723,26 +740,31 @@ export function previewNextMonthEffects(state: GameState): MonthlyEffectResoluti
   const nextTotalMonths = state.totalMonths + 1;
   const calendar = getCalendarForTotalMonths(nextTotalMonths, state.degree);
   const inherited = settleLabResearchGrowth(settleFellowAcademicYear(state));
-  const annual = settleRoleTalentYearEnd(inherited);
-  const yearEnd = settleRoleTalentMonthEnd(annual);
   const lifecycleItems: MonthlyEffectItem[] = [];
   if (state.selectedRoleId === "research-captain" && state.captainState) lifecycleItems.push({
     id: "monthly-captain-labels", name: "统御者", source: "成员标签", stats: {}, appliedStats: {},
     label: "标签补给与成长", note: "下月按成员标签结算经费、收入和成长；最低者逐次重选，并列随机，未计入下方合计",
   });
-  const observe = (before: GameState, after: GameState, id: string, name: string): void => {
+  const observe = (before: GameState, after: GameState, id: string, name: string, source = "角色天赋"): void => {
     const stats: Partial<PlayerStats> = {};
     for (const stat of PLAYER_STAT_IDS) {
       const delta = Number((after.player[stat] - before.player[stat]).toFixed(10));
       if (delta !== 0) stats[stat] = delta;
     }
-    if (Object.keys(stats).length > 0) lifecycleItems.push({ id, name, source: "角色天赋", stats, appliedStats: { ...stats } });
+    if (Object.keys(stats).length > 0) lifecycleItems.push({ id, name, source, stats, appliedStats: { ...stats } });
   };
   observe(state, inherited, "annual-lab-growth", "实验室传承");
+  const annual = settleRoleTalentYearEnd(inherited, {
+    onGrowth(before, after, id, name) {
+      const key = id === "learning-by-osmosis" ? "annual-role-growth-osmosis" : "annual-role-growth";
+      observe(before, after, key, name);
+    },
+    onPublicationGrowth(before, after, id, name) {
+      observe(before, after, `annual-publication-${id}`, name, "发表天赋");
+    },
+  });
+  const yearEnd = settleRoleTalentMonthEnd(annual);
   const hasRotatingCapCurse = usesGameplayRulesFrom("20261024-r50") && state.selectedRoleId === "chosen-reversed";
-  observe(inherited, annual, "annual-role-growth", state.selectedRoleId === "normal" ? "厚积薄发"
-    : state.selectedRoleId === "normal-reversed" ? "岁岁有成"
-    : state.selectedRoleId === "genius" ? "学而不倦" : hasRotatingCapCurse ? "渐入佳境" : "齐头并进");
   if (yearEnd.sanCap > annual.sanCap) lifecycleItems.push({
     id: "monthly-role-idle-cap", name: "日渐圆润", source: "角色天赋", stats: {}, appliedStats: {},
     label: `SAN上限 +${yearEnd.sanCap - annual.sanCap}`, note: "月末未使用常规行动",
@@ -784,11 +806,14 @@ export function previewNextMonthEffects(state: GameState): MonthlyEffectResoluti
       });
     }
   }
-  if (nextMonthState.sanCap > beforeMonthlyTalents.sanCap) lifecycleItems.push({
-    id: "monthly-role-san-cap", name: "触底反弹", source: "角色天赋", stats: {}, appliedStats: {},
-    label: `SAN上限 +${nextMonthState.sanCap - beforeMonthlyTalents.sanCap}`,
-    note: "下个月初恢复SAN上限",
-  });
+  if (nextMonthState.sanCap > beforeMonthlyTalents.sanCap) {
+    const healthMilestone = state.selectedRoleId === "chosen";
+    lifecycleItems.push({
+      id: "monthly-role-san-cap", name: healthMilestone ? "心宽体健" : "触底反弹", source: "角色天赋", stats: {}, appliedStats: {},
+      label: `SAN上限 +${roundAttribute(nextMonthState.sanCap - beforeMonthlyTalents.sanCap)}`,
+      note: healthMilestone ? "下月初疾病概率首次达到新的 -50% 档位" : "下个月初恢复SAN上限",
+    });
+  }
   const actionBonus = nextMonthState.roleTalents?.monthlyActionBonus ?? 0;
   if (state.selectedRoleId === "normal" && state.degree === "phd" && actionBonus > 0) lifecycleItems.push({
     id: "monthly-role-actions", name: "勤能补拙", source: "角色天赋", stats: {}, appliedStats: {},

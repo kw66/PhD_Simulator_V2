@@ -1,6 +1,6 @@
 import { DEBUG_COMPLETED_EVENT_IDS, DEBUG_EVENT_GROUPS, DEBUG_MONTH_DELTAS, DEBUG_STAT_GROUPS } from "../core/v2-debug-tools";
 import { getAcademicCalendarMonth, getAcademicCalendarYear } from "../core/v2-calendar";
-import { getResearchCap } from "../core/v2-research-cap-system";
+import { getPlayerAttributeCap } from "../core/v2-player-attributes";
 import type { GameState } from "../core/v2-types";
 import { DEBUG_ENDINGS } from "../core/v2-debug-endings";
 
@@ -27,7 +27,8 @@ export function renderDebugPanel(state: GameState | null, connected: boolean, co
     : state?.phase === "setup" ? "请在主窗口开始游戏"
     : state?.phase === "finished" ? "本轮已结束" : "已连接主游戏";
   const attributes = DEBUG_STAT_GROUPS.map((group) => {
-    const cap = group.statId === "san" ? state?.sanCap : group.statId === "research" ? state ? getResearchCap(state.researchCapacityState) : null : group.statId === "money" ? null : 20;
+    const cap = !state || group.statId === "money" ? null
+      : group.statId === "san" ? state.sanCap : getPlayerAttributeCap(state, group.statId);
     return `<div class="debug-popup-stat-row"><strong>${escapeHtml(group.label)} <b data-debug-value="${group.statId}">${state?.player[group.statId] ?? "—"}${cap == null ? "" : `/${cap}`}</b></strong>
       <div class="debug-popup-buttons">${group.deltas.map((delta) => button(`${delta > 0 ? "+" : ""}${delta}`, "debug-adjust-stat", { "debug-stat-id": group.statId, delta })).join("")}</div></div>`;
   }).join("");

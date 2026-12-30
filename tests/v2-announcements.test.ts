@@ -7,16 +7,29 @@ import { createDefaultAccountProfile } from "../src/core/v2-lobby";
 
 describe("game announcements", () => {
   it("summarizes the latest mechanisms within the six-item page limit", () => {
-    expect(GAME_ANNOUNCEMENTS.slice(0, 7).map((entry) => entry.date)).toEqual(["2026-12-22", "2026-12-20", "2026-12-14", "2026-12-07", "2026-11-20", "2026-11-19", "2026-11-18"]);
+    const pageForDate = (date: string) => {
+      const index = GAME_ANNOUNCEMENTS.findIndex(entry => entry.date === date);
+      expect(index).toBeGreaterThanOrEqual(0);
+      return renderAnnouncementPage(index);
+    };
+    expect(GAME_ANNOUNCEMENTS.slice(0, 4).map(entry => entry.date)).toEqual(["2026-12-31", "2026-12-30", "2026-12-29", "2026-12-28"]);
+    for (const text of ["燃烧生命α", "左右逢源", "朝夕相处", "耳濡目染", "心宽体健", "金之力", "Kimi", "测试窗口", "分数走势图"]) {
+      expect(pageForDate("2026-12-31")).toContain(text);
+    }
+    expect(pageForDate("2026-12-30")).toContain("空想·天选之人");
+    for (const text of ["放大立绘", "工作站", "送审稿", "加成", "续玩", "小红书"]) {
+      expect(pageForDate("2026-12-29")).toContain(text);
+    }
+    expect(pageForDate("2026-12-28")).toContain("录像校验");
     for (const text of ["非诅咒角色", "以前通关的也算", "12 份官方录像", "AI 读研大赛", "60 分", "换选题"]) {
-      expect(renderAnnouncementPage(0)).toContain(text);
+      expect(pageForDate("2026-12-22")).toContain(text);
     }
-    const latestPage = renderAnnouncementPage(1);
+    const extremePage = pageForDate("2026-12-20");
     for (const text of ["极限", "Ⅴ级成就", "80 点 SAN", "科研能力为 7.5", "70 金币", "12 倍", "33.03"]) {
-      expect(latestPage).toContain(text);
+      expect(extremePage).toContain(text);
     }
-    expect(latestPage).toContain('href="https://github.com/kw66/PhD_Simulator_V2#ai-grad-cup"');
-    const contestPage = renderAnnouncementPage(GAME_ANNOUNCEMENTS.findIndex(entry => entry.date === "2026-12-14"));
+    expect(extremePage).toContain('href="https://github.com/kw66/PhD_Simulator_V2#ai-grad-cup"');
+    const contestPage = pageForDate("2026-12-14");
     expect(contestPage).toContain('href="https://github.com/kw66/PhD_Simulator_V2#ai-grad-cup"');
     expect(contestPage).toContain("Gemini 4 Neon 和 Hydrogen");
     for (const page of [0, 1, 2]) {
@@ -74,7 +87,7 @@ describe("game announcements", () => {
     for (const topic of ["5月处理转博", "月末判断毕业", "注册费", "失败预警", "生活费", "2000字", "同学钱包", "角色经验", "十二项发表里程碑", "六个AI系列"]) {
       expect(text).toContain(topic);
     }
-    expect(GAME_ANNOUNCEMENTS.length).toBeLessThanOrEqual(36);
+    expect(GAME_ANNOUNCEMENTS.length).toBeLessThanOrEqual(40);
   });
 
   it("adds a third lobby tab without replacing the selected role or start button", () => {

@@ -8,7 +8,7 @@ import { attachPaperPublication, recordPaperAcceptances } from "./v2-publication
 import { applyPublicationTalentRewards } from "./v2-publication-talent";
 import { getRoleTalentLevel } from "./v2-role-talent-state";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
-import { recordTalentTrigger } from "./v2-talent-history";
+import { recordTalentTrigger, type TalentGrowthObserver } from "./v2-talent-history";
 import { applyPaperReviewSettlement } from "./v2-publication-system";
 import { getReviewStrictnessMultiplier, resolvePaperReview } from "./v2-paper-rules";
 import { getConferenceInfo } from "./v2-conference-catalog";
@@ -56,7 +56,7 @@ export function settleAppropriatedFellowPaper(state: GameState, fellow: FellowPr
 }
 
 /** These are real first-author publications; claiming a milestone never consumes a draft slot. */
-export function settleTeacherChildFavorMilestones(state: GameState, random: () => number = gameRandom): GameState {
+export function settleTeacherChildFavorMilestones(state: GameState, random: () => number = gameRandom, onPublicationGrowth?: TalentGrowthObserver): GameState {
   if (!usesGameplayRulesFrom("20261023-r28") || state.selectedRoleId !== "teacher-child"
     || state.phase !== "playing" || !state.roleTalents) return state;
 
@@ -96,7 +96,7 @@ export function settleTeacherChildFavorMilestones(state: GameState, random: () =
       reason: `导师好感达到${milestone.favor}`,
       effects: [`获赠一作${milestone.target}类论文《${recorded.title}》`, `科研分+${SCORE_BY_TARGET[milestone.target]}`],
     });
-    state = applyPaperMastery(applyPublicationTalentRewards(state));
+    state = applyPaperMastery(applyPublicationTalentRewards(state, random, onPublicationGrowth));
   }
   return state;
 }

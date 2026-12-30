@@ -56,7 +56,7 @@ export function paySanCost(state: GameState, cost: number, options: SanPaymentOp
   }, quote.moneyCost));
 }
 
-export function formatSanPayment(quote: SanPaymentQuote): string {
+export function formatSanPayment(quote: Pick<SanPaymentQuote, "sanCost" | "moneyCost" | "sanCapCost">): string {
   if (!usesGameplayRulesFrom("20261021-r13")) {
     return [quote.sanCost > 0 ? `SAN -${quote.sanCost}` : "", quote.moneyCost > 0 ? `金币 -${quote.moneyCost}（金之力α）` : "",
       quote.sanCapCost > 0 ? `SAN上限 -${quote.sanCapCost}（燃烧生命β）` : ""].filter(Boolean).join("，") || "SAN -0";

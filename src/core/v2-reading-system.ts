@@ -24,6 +24,7 @@ export interface ReadPaperActionResolution {
   requestedCount: number;
   appliedCount: number;
   totalSanCost: number;
+  totalMoneyCost: number;
   totalIdeaBonus: number;
   researchGain: number;
   /** Every 10th read that tried to add research, and how many of those points the tier resisted. */
@@ -180,6 +181,7 @@ export function applyReadPaperActions(
       requestedCount: count,
       appliedCount: 0,
       totalSanCost: 0,
+      totalMoneyCost: 0,
       totalIdeaBonus: 0,
       researchGain: 0,
       researchMilestones: 0,
@@ -258,6 +260,7 @@ export function applyReadPaperActions(
     requestedCount: count,
     appliedCount,
     totalSanCost,
+    totalMoneyCost,
     totalIdeaBonus,
     researchGain,
     researchMilestones,

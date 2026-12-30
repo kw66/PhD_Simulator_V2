@@ -9,7 +9,7 @@ import { createGrantedPublishedPaper } from "./v2-publication-rules";
 import { settleGreedReset } from "./v2-role-talent-greed";
 import { recordLabFinance } from "./v2-lab-finance-ledger";
 import { formatMoney, roundMoney } from "./v2-money";
-import { describeTalentChange, recordTalentTrigger } from "./v2-talent-history";
+import { describeTalentChange, recordTalentTrigger, type TalentGrowthObserver } from "./v2-talent-history";
 import { applyPlayerAttributeChange, getPlayerAttributeCap } from "./v2-player-attributes";
 import { getRoleKindReviewerBonus, getRoleTalentLevel, type PlayerAttribute } from "./v2-role-talent-state";
 import { applyTierResist, createSlothSanBuff } from "./v2-sanity-rules";
@@ -222,36 +222,44 @@ export function applyRoleTalentPhdTransfer(before: GameState, after: GameState):
   return state;
 }
 
-export function settleRoleTalentYearEnd(state: GameState): GameState {
+export function settleRoleTalentYearEnd(state: GameState, preview?: {
+  onGrowth: TalentGrowthObserver;
+  onPublicationGrowth: TalentGrowthObserver;
+}): GameState {
   if (!state.roleTalents || state.month !== 12 || state.roleTalents.lastAnnualSettlement === state.year) return state;
   state = { ...state, roleTalents: { ...state.roleTalents, lastAnnualSettlement: state.year } };
+  const grow = (id: string, name: string, changes: Partial<Record<PlayerAttribute, number>>, reason = "学年结束") => {
+    const before = state;
+    state = logTalent(before, addAttributes(before, changes), id, name, reason);
+    preview?.onGrowth(before, state, id, name);
+  };
   if (state.selectedRoleId === "normal-reversed" && usesGameplayRulesFrom("20261024-r51")) {
     const rank = level(state, "sloth-annual-growth");
-    state = logTalent(state, addAttributes(state, { research: rank, social: rank, favor: rank }), "sloth-annual-growth", "岁岁有成", "学年结束");
+    grow("sloth-annual-growth", "岁岁有成", { research: rank, social: rank, favor: rank });
   }
-  if (state.selectedRoleId === "genius") state = logTalent(state, addAttributes(state, { research: level(state, "tireless-scholar") }), "tireless-scholar", "学而不倦", "学年结束");
-  if (state.selectedRoleId === "social") state = logTalent(state, addAttributes(state, { social: level(state, "growing-connections") }), "growing-connections", "左右逢源", "学年结束");
-  if (state.selectedRoleId === "teacher-child") state = logTalent(state, addAttributes(state, { favor: level(state, "growing-familiarity") }), "growing-familiarity", "朝夕相处", "学年结束");
+  if (state.selectedRoleId === "genius") grow("tireless-scholar", "学而不倦", { research: level(state, "tireless-scholar") });
+  if (state.selectedRoleId === "social") grow("growing-connections", "左右逢源", { social: level(state, "growing-connections") });
+  if (state.selectedRoleId === "teacher-child") grow("growing-familiarity", "朝夕相处", { favor: level(state, "growing-familiarity") });
   if (state.selectedRoleId === "teacher-child" && usesGameplayRulesFrom("20261023-r28")) {
-    state = logTalent(state, addAttributes(state, { research: precise(Math.max(0, state.player.favor) * 0.1 * level(state, "learning-by-osmosis")) }), "learning-by-osmosis", "耳濡目染", "学年结束");
-    state = settleTeacherChildFavorMilestones(state);
+    grow("learning-by-osmosis", "耳濡目染", { research: precise(Math.max(0, state.player.favor) * 0.1 * level(state, "learning-by-osmosis")) });
+    state = settleTeacherChildFavorMilestones(state, gameRandom, preview?.onPublicationGrowth);
   }
   if (state.selectedRoleId === "chosen-reversed" && usesGameplayRulesFrom("20261024-r50")) {
     const rank = level(state, "annual-highest-growth");
     const maximum = Math.max(...ATTRIBUTES.map(stat => state.player[stat]));
     const changes = Object.fromEntries(ATTRIBUTES.map(stat => [stat, state.player[stat] === maximum ? rank : 0]));
-    state = logTalent(state, addAttributes(state, changes), "annual-highest-growth", "渐入佳境", "学年结束，提升所有并列最高项");
+    grow("annual-highest-growth", "渐入佳境", changes, "学年结束，提升所有并列最高项");
   }
   if (state.degree !== "phd") return state;
   if (state.selectedRoleId === "normal") {
     const rank = level(state, "epiphany");
-    state = logTalent(state, addAttributes(state, { research: rank, social: rank, favor: rank }), "epiphany", "厚积薄发", "博士学年结束");
+    grow("epiphany", "厚积薄发", { research: rank, social: rank, favor: rank }, "博士学年结束");
   }
   if (state.selectedRoleId === "chosen") {
     const rank = level(state, "balanced-growth");
     const minimum = Math.min(...ATTRIBUTES.map((stat) => state.player[stat]));
     const changes = Object.fromEntries(ATTRIBUTES.map((stat) => [stat, state.player[stat] === minimum ? rank : 0]));
-    state = logTalent(state, addAttributes(state, changes), "balanced-growth", "齐头并进", "学年结束，提升所有并列最低项");
+    grow("balanced-growth", "齐头并进", changes, "学年结束，提升所有并列最低项");
   }
   return state;
 }

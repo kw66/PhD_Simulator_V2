@@ -4,7 +4,7 @@ import { projectFellowCoauthoredPapers, settleFellowCoauthoredPapers } from "./v
 import { settlePublishedImageMisuse } from "./v2-academic-integrity";
 import { getResearchCap } from "./v2-research-cap-system";
 import { applyPlayerAttributeChange } from "./v2-player-attributes";
-import { describeResistedTalentReward, describeTalentReward, recordTalentTrigger } from "./v2-talent-history";
+import { describeResistedTalentReward, describeTalentReward, recordTalentTrigger, type TalentGrowthObserver } from "./v2-talent-history";
 import type { GameState, Paper } from "./v2-types";
 
 export interface PublicationTalentReward {
@@ -81,7 +81,7 @@ export function getPublicationTalentChecklist(state: GameState): PublicationTale
  * previous point left. Settling item by item in order is the same as resisting
  * the merged batch point by point. Research cap bonuses land first.
  */
-function resolvePublicationTalentRewards(state: GameState) {
+function resolvePublicationTalentRewards(state: GameState, onGrowth?: TalentGrowthObserver) {
   const claimed = new Set(state.publicationTalentState?.claimedIds ?? []);
   const newlyCompleted = getPublicationTalentChecklist(state).filter((item) => item.completed && !claimed.has(item.id));
 
@@ -94,6 +94,7 @@ function resolvePublicationTalentRewards(state: GameState) {
   let rewardedState: GameState = { ...state, researchCapacityState };
   let researchCap = getResearchCap(state.researchCapacityState);
   const records = newlyCompleted.map((item) => {
+    const beforeReward = rewardedState;
     const effects: string[] = [];
     if (item.reward.san !== 0) {
       const before = rewardedState.player.san;
@@ -112,6 +113,7 @@ function resolvePublicationTalentRewards(state: GameState) {
       researchCap += item.reward.researchCap;
       effects.push(describeTalentReward("科研上限", item.reward.researchCap, before, researchCap));
     }
+    onGrowth?.(beforeReward, rewardedState, item.id, item.name);
     return { item, effects };
   });
 
@@ -128,8 +130,8 @@ export function projectPublicationTalentRewards(state: GameState): GameState {
   return resolvePublicationTalentRewards(projectFellowCoauthoredPapers(settlePublishedImageMisuse(state))).state;
 }
 
-export function applyPublicationTalentRewards(state: GameState, _random: () => number = gameRandom): GameState {
-  const resolved = resolvePublicationTalentRewards(settleFellowCoauthoredPapers(settlePublishedImageMisuse(state)));
+export function applyPublicationTalentRewards(state: GameState, _random: () => number = gameRandom, onGrowth?: TalentGrowthObserver): GameState {
+  const resolved = resolvePublicationTalentRewards(settleFellowCoauthoredPapers(settlePublishedImageMisuse(state)), onGrowth);
   let recordedState = resolved.state;
   for (const { item, effects } of resolved.records) {
     recordedState = recordTalentTrigger(recordedState, `publication:${item.id}`, {

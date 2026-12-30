@@ -1689,7 +1689,9 @@ function renderWorkstationPaperResearchActions(
     const experimentCost = type === "experiment"
       ? getResearchExperimentCostBreakdown(state)
       : { total: 0, advisorFunding: 0, playerMoney: 0 };
-    const payment = quoteSanPayment(consumeActiveOperation({ ...state, player: { ...state.player, money: state.player.money - experimentCost.playerMoney } }, type), preview.sanCost);
+    // Gold Power checks the remaining balance after the same cent rounding as applyResearchOperation.
+    const availableMoney = roundMoney(state.player.money - experimentCost.playerMoney);
+    const payment = quoteSanPayment(consumeActiveOperation({ ...state, player: { ...state.player, money: availableMoney } }, type), preview.sanCost);
     const [shortReason, disabledReason = shortReason] = !paper ? [noPaperReason]
       : !prerequisiteMet ? [type === "experiment" ? "先想idea" : "先做实验"]
         : !preview.allowed ? ["行动用完", "本月没有可用行动"]
@@ -1989,10 +1991,15 @@ function renderEnhancedWorkstationSection(state: GameState): string {
   const workActionAttributes = workPreview.allowed
     ? 'data-action="part-time-work"'
     : `disabled aria-disabled="true"${workDisabledText ? ` title="${escapeHtml(workDisabledText)}"` : ""}`;
-  const restSanGain = getRoleRestSanGain(state);
-  const restActionAttributes = state.actionState.used >= state.actionState.limit
-      ? 'disabled aria-disabled="true" title="本月行动次数已用尽"'
-      : 'data-action="rest"';
+  const restAllowance = getActiveOperationAllowance(state, "rest");
+  const restSanGain = restAllowance.usesTalentAction
+    ? Math.min(getRoleRestSanGain(state), Math.max(0, state.sanCap - 1 - state.player.san))
+    : getRoleRestSanGain(state);
+  const restActionAttributes = restAllowance.allowed
+    ? 'data-action="rest"'
+    : 'disabled aria-disabled="true" title="本月行动次数已用尽"';
+  const restCost = restAllowance.usesTalentAction
+    ? '<span class="workstation-expense" title="燃烧生命α消耗 1 点 SAN 上限">SAN上限-1</span> · ' : "";
   const remainingActions = Math.max(0, state.actionState.limit - state.actionState.used);
 
   const html = `
@@ -2020,9 +2027,9 @@ function renderEnhancedWorkstationSection(state: GameState): string {
               <span class="workstation-action-main">
                 <span class="workstation-action-icon" aria-hidden="true">🛋</span>
                 <span class="btn-desc">休息</span>
-                ${renderWorkstationRequirement(remainingActions ? "" : "行动用完")}
+                ${renderWorkstationRequirement(restAllowance.allowed ? "" : "行动用完")}
               </span>
-              <span class="btn-effect">SAN+${renderAnimatedAttributeNumber("workstation:rest:san-gain", restSanGain)}</span>
+              <span class="btn-effect">${restCost}SAN+${renderAnimatedAttributeNumber("workstation:rest:san-gain", restSanGain)}</span>
             </button>
             ${renderWorkstationPaperResearchActions(state, selection)}
           </div>
@@ -3933,8 +3940,9 @@ function renderCenterShell(state: GameState, uiState: PlayRenderUiState = {}): s
     && getActiveOperationAllowance(state, "idea").usesAiResearchBonus;
   const aiResearchActionCount = aiResearchActionAvailable ? 1 : 0;
   const submittablePaperCount = getSubmittablePaperCount(state);
-  const researchActionCount = remainingResearchActions + aiResearchActionCount + submittablePaperCount;
-  const researchActionLabel = `行动点 ${remainingResearchActions} · AI行动 ${aiResearchActionCount} 次 · 可投稿 ${submittablePaperCount} 篇`;
+  const alphaAvailable = researchActionsAvailable && getActiveOperationAllowance(state, "rest").usesTalentAction;
+  const researchActionCount = remainingResearchActions + aiResearchActionCount + Number(alphaAvailable) + submittablePaperCount;
+  const researchActionLabel = `行动点 ${remainingResearchActions} · AI行动 ${aiResearchActionCount} 次${alphaAvailable ? " · 燃烧生命α 1 次" : ""} · 可投稿 ${submittablePaperCount} 篇`;
   const relationshipActionCount = getAvailableRelationshipActionCount(state);
   const availablePromotionCount = getAvailablePromotionCount(state);
   const activeEventId = uiState.isEventContentOpen ? (uiState.activeEventId ?? null) : null;

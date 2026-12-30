@@ -1,5 +1,7 @@
 import { polishUnsubmittedPapers, type AiModelOffer } from "./v2-ai-shop";
 import { formatReadingResearchOutcome, applyReadPaperActions } from "./v2-reading-system";
+import { formatSanPayment } from "./v2-role-talent-costs";
+import { usesGameplayRulesFrom } from "./v2-rule-context";
 import type { GameState } from "./v2-types";
 
 export interface AiActivationEffectsResolution {
@@ -41,9 +43,11 @@ export function applyAiActivationEffects(
     const completion = reading.appliedCount < requestedReads
       ? `自动看论文 ${reading.appliedCount}/${requestedReads} 次`
       : `自动看论文 ${reading.appliedCount} 次`;
-    const sanText = `SAN -${reading.totalSanCost}`;
+    const paymentText = usesGameplayRulesFrom("20261231-r77")
+      ? formatSanPayment({ sanCost: reading.totalSanCost, moneyCost: reading.totalMoneyCost, sanCapCost: 0 })
+      : `SAN -${reading.totalSanCost}`;
     const researchText = formatReadingResearchOutcome(reading);
-    readingDetails.push(`${model.name} ${completion}，${sanText}，下次想 idea +${reading.totalIdeaBonus}${researchText ? `，${researchText}` : ""}`);
+    readingDetails.push(`${model.name} ${completion}，${paymentText}，下次想 idea +${reading.totalIdeaBonus}${researchText ? `，${researchText}` : ""}`);
   }
 
   return { nextState, polishDetails, readingDetails };

@@ -87,6 +87,18 @@ describe("independent debug window", () => {
     expect(html).toContain("年会活动");
   });
 
+  it("uses the current caps for all three attributes, including overflow and fractional bonuses", () => {
+    const state = createStartedGameState("chosen-reversed");
+    Object.assign(state.player, { research: 20, social: 19, favor: 21 });
+    state.researchCapacityState.otherCapBonus = -2;
+    state.roleTalents!.capBonuses = { social: -1, favor: 1.5 };
+    const html = renderDebugPanel(state, true);
+    expect(html).toContain('data-debug-value="research">20/18</b>');
+    expect(html).toContain('data-debug-value="social">19/19</b>');
+    expect(html).toContain('data-debug-value="favor">21/21.5</b>');
+    expect(renderDebugPanel(null, false)).toContain('data-debug-value="favor">—</b>');
+  });
+
   it("includes every former debug control and displays current game attributes", () => {
     const state = createStartedGameState("normal");
     state.player.money = 42;

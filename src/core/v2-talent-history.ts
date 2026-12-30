@@ -3,6 +3,9 @@ import { formatAttributeDetail } from "./v2-attribute-format";
 import { usesGameplayRulesFrom } from "./v2-rule-context";
 import type { GameState } from "./v2-types";
 
+/** Preview each reward at the point it is applied, before another talent changes the same stat. */
+export type TalentGrowthObserver = (before: GameState, after: GameState, id: string, name: string) => void;
+
 export interface TalentTriggerRecord {
   name: string;
   recipient: string;

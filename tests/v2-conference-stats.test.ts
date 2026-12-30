@@ -416,7 +416,7 @@ describe("global conference statistics", () => {
     expect(sql).toContain("on conflict (id) do nothing");
     expect(sql).toContain("enable row level security");
     expect(sql).toContain("revoke all on public.phd_simulator_v2_conference_reviews from public, anon, authenticated");
-    expect(sql.match(/security definer\nset search_path = ''/g)).toHaveLength(2);
+    expect(sql.match(/security definer\r?\nset search_path = ''/g)).toHaveLength(2);
     expect(sql).not.toMatch(/grant\s+(select|insert|update|delete)\b/i);
     expect(sql).not.toMatch(/create extension|pgcrypto|nickname|paper_title/i);
   });
