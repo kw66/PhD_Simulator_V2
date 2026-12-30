@@ -95,7 +95,6 @@ import {
   getMonthLimitByDegree,
   isPreEnrollmentState,
 } from "../core/v2-progression";
-import { getResearchCap } from "../core/v2-research-cap-system";
 import {
   getReadingIdeaBonus,
   previewReadPaperAction,
@@ -798,7 +797,6 @@ function renderCurrencyActions(state: GameState): string {
 }
 
 function renderLeftRail(state: GameState): string {
-  const researchCap = getResearchCap(state.researchCapacityState);
   const effectBuckets = buildEffectBuckets(state);
   const role = getRoleDefinition(state.selectedRoleId);
   const playerName = state.playerName?.trim();
@@ -809,7 +807,7 @@ function renderLeftRail(state: GameState): string {
     <aside class="play-left-rail new-left-container">
       <div class="new-attr-panel" id="new-attr-panel">
         ${renderAttrItem("🧠", "SAN值", state.player.san, state.sanCap, "san", "san", state.illnessProbability, state.player.san, state)}
-        ${renderAttrItem("💡", "科研能力", state.player.research, Math.max(researchCap, 20), "research", "research", 0, getEffectiveResearch(state), state)}
+        ${renderAttrItem("💡", "科研能力", state.player.research, getPlayerAttributeCap(state, "research"), "research", "research", 0, getEffectiveResearch(state), state)}
         ${renderAttrItem("🤝", "社交能力", state.player.social, getPlayerAttributeCap(state, "social"), "social", "social", 0, getEffectiveSocial(state), state)}
         ${renderAttrItem("👨‍🏫", "导师好感", state.player.favor, getPlayerAttributeCap(state, "favor"), "favor", "favor", 0, state.player.favor, state)}
         <div class="new-attr-item new-currency-item" data-player-stat="money" data-stat-value="${roundMoney(state.player.money)}" aria-label="${escapeHtml(`${displayName}，${role.name}，金币 ${formatMoney(state.player.money)}`)}">

@@ -5663,6 +5663,17 @@ describe("v2 render lobby shell", () => {
     expect(state).toEqual(before);
   });
 
+  it.each([19, 18, 0, 22])("shows the actual research cap of %i for chosen-reversed", (cap) => {
+    const state = createAdmittedTestState();
+    state.selectedRoleId = "chosen-reversed";
+    state.player.research = 19;
+    state.researchCapacityState.otherCapBonus = cap - state.researchCapacityState.baseCap;
+    const research = renderApp(state).split('data-player-stat="research"')[1]!.split('data-player-stat="social"')[0]!;
+    expect(research).toContain(`data-stat-cap="${cap}"`);
+    expect(research).toContain(`class="new-attr-value">19/${cap}</span>`);
+    expect(research).toContain(`aria-label="科研能力 19/${cap}，`);
+  });
+
   it("formats attribute records independently from money while retaining raw animation values", () => {
     const account = createDefaultAccountProfile();
     Object.assign(account.roleProgress.normal.historyBest, { research: 5.999, social: 8.672, favor: 0.004, money: 12.345 });
